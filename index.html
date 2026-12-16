@@ -19,7 +19,17 @@
 <iframe id="app" title="OA Coaching" allow="camera; clipboard-write; fullscreen"></iframe>
 <script>
 var APP='https://script.google.com/macros/s/AKfycbzAN-anuhFNSsF2MR3YVmNGTY-BiDOHmfamnxE_EcMD2kpB__MWl9ei4lP3L_11-4U/exec';
-var code=new URLSearchParams(location.search).get('code')||'';
+var K='oa_code',OUT='oa_out',ok=function(c){return /^[A-Za-z0-9]{1,32}$/.test(c||'');};
+var ls=function(f){try{return f(localStorage);}catch(e){return '';}};
+var q=new URLSearchParams(location.search).get('code')||'';
+var st=ls(function(l){return l.getItem(K)||'';});
+var out=ls(function(l){return l.getItem(OUT)||'';});
+var code=(ok(q)&&!out)?q:(ok(st)?st:'');
+window.addEventListener('message',function(e){
+if(!/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(e.origin))return;
+var d=e.data;if(!d||d.oa!=='code')return;
+ls(function(l){if(ok(d.code)){l.setItem(K,d.code);l.removeItem(OUT);}else if(d.code===''){l.removeItem(K);l.setItem(OUT,'1');}});
+});
 document.getElementById('app').src=APP+(code?'?code='+encodeURIComponent(code):'');
 </script>
 </body>
