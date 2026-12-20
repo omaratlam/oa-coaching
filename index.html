@@ -14,8 +14,17 @@
 <link rel="icon" type="image/png" sizes="192x192" href="upload-a72f9b2f09a1e2ec.png">
 <link rel="apple-touch-icon" sizes="180x180" href="upload-f454438431b5237b.png">
 <style>
-html,body{margin:0;height:100%;background:#000;overflow:hidden;transition:background .2s;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
-iframe{position:fixed;top:0;left:0;width:100%;height:100%;border:0}
+html,body{margin:0;height:100%;background:#000;overflow:hidden;transition:background .2s;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:#f8fafc}
+iframe{position:fixed;top:0;left:0;width:100%;height:100%;border:0;display:none}
+#oaLoginShell{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:18px;background:radial-gradient(ellipse 65% 40% at 50% 0%,rgba(250,204,21,.16),transparent 70%),#000}
+.oa-card{width:100%;max-width:380px;background:#111319;border:1px solid #222634;border-radius:20px;padding:30px 24px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.6)}
+.oa-title{font-size:21px;font-weight:900;margin:12px 0 6px;color:#fff}
+.oa-sub{font-size:13px;color:#94a3b8;margin:0 0 20px}
+.oa-input{width:100%;box-sizing:border-box;padding:14px 16px;border-radius:12px;border:1px solid #2a3040;background:#0b0d12;color:#fff;font-size:15px;text-align:center;outline:none;transition:border-color .15s}
+.oa-input:focus{border-color:#facc15}
+.oa-btn{width:100%;margin-top:14px;padding:14px;border:0;border-radius:12px;background:#facc15;color:#111827;font-size:15px;font-weight:900;cursor:pointer;transition:background .15s}
+.oa-btn:hover{background:#fde047}
+.oa-err{color:#f43f5e;font-size:12px;margin-top:10px;min-height:18px;font-weight:700}
 #oaInstallBar{position:fixed;left:12px;right:12px;bottom:14px;max-width:440px;margin:0 auto;z-index:9999;background:rgba(17,24,39,.96);color:#f8fafc;border:1.5px solid #facc15;border-radius:18px;padding:12px 14px;box-shadow:0 16px 40px rgba(0,0,0,.55);display:none;align-items:center;gap:10px;backdrop-filter:blur(10px);direction:rtl}
 #oaInstallBar img{width:42px;height:42px;border-radius:11px;flex-shrink:0}
 #oaInstallBar .txt{flex:1;min-width:0}
@@ -41,7 +50,23 @@ iframe{position:fixed;top:0;left:0;width:100%;height:100%;border:0}
 </script>
 </head>
 <body>
+
+<div id="oaLoginShell">
+  <div class="oa-card">
+    <svg width="72" height="48" viewBox="0 0 80 54" aria-label="OA Coaching">
+      <circle cx="23" cy="27" r="17" fill="#dc2626"/>
+      <path d="M40 44 L53 8 L63 8 L76 44 L65 44 L62.5 36.5 L53.5 36.5 L51 44 Z M55.8 29 L60.2 29 L58 21.5 Z" fill="#facc15"/>
+    </svg>
+    <h1 class="oa-title">أهلاً بك في OA Coaching</h1>
+    <p class="oa-sub">اكتب الكود الخاص بك لفتح برنامجك الشخصي</p>
+    <input id="oaCodeInput" class="oa-input" type="text" autocomplete="off" placeholder="اكتب الكود" />
+    <button id="oaLoginBtn" class="oa-btn" type="button">دخول للبرنامج</button>
+    <div id="oaLoginErr" class="oa-err"></div>
+  </div>
+</div>
+
 <iframe id="app" title="OA Coaching" allow="camera; clipboard-write; fullscreen"></iframe>
+
 <div id="oaInstallBar">
   <img src="upload-a72f9b2f09a1e2ec.png" alt="OA">
   <div class="txt">
@@ -51,22 +76,70 @@ iframe{position:fixed;top:0;left:0;width:100%;height:100%;border:0}
   <button type="button" id="oaInstallBtn" style="display:none">تثبيت الآن</button>
   <button type="button" id="oaInstallClose" onclick="dismissOaInstall()">✕</button>
 </div>
+
 <script>
 var APP='https://script.google.com/macros/s/AKfycbzAN-anuhFNSsF2MR3YVmNGTY-BiDOHmfamnxE_EcMD2kpB__MWl9ei4lP3L_11-4U/exec';
-var K='oa_code',OUT='oa_out',TH='oa_theme',LG='oa_lang',ok=function(c){return /^[A-Za-z0-9]{1,32}$/.test(c||'');};
+var ADMIN_HASH='f339b8e89553997c5806f7ed90fa61a5d527dfd779ef751873e8af070111270e';
+var K='oa_code',OUT='oa_out',TH='oa_theme',LG='oa_lang',ADM='oa_admin_code';
+var ok=function(c){return /^[A-Za-z0-9_-]{1,32}$/.test(c||'');};
 var ls=function(f){try{return f(localStorage);}catch(e){return '';}};
-var q=new URLSearchParams(location.search).get('code')||'';
-var st=ls(function(l){return l.getItem(K)||'';});
-var out=ls(function(l){return l.getItem(OUT)||'';});
-var code=(ok(q)&&!out)?q:(ok(st)?st:'');
 var theme=ls(function(l){return l.getItem(TH)||'dark';});
 var lang=ls(function(l){return l.getItem(LG)||'ar';});
 window.__applyShellTheme(theme);
+
+function sha256Hex(str){
+  return crypto.subtle.digest('SHA-256', new TextEncoder().encode(str)).then(function(buf){
+    return Array.from(new Uint8Array(buf)).map(function(b){return b.toString(16).padStart(2,'0');}).join('');
+  });
+}
+function isAdminCode(raw){
+  var norm=String(raw||'').trim().toUpperCase();
+  if(!norm || !window.crypto || !crypto.subtle) return Promise.resolve(false);
+  return sha256Hex(norm).then(function(h){ return h===ADMIN_HASH; }).catch(function(){ return false; });
+}
+
+function showLogin(){
+  var frame=document.getElementById('app');
+  frame.style.display='none';
+  frame.src='about:blank';
+  document.getElementById('oaLoginShell').style.display='flex';
+}
+function openClientApp(code){
+  document.getElementById('oaLoginShell').style.display='none';
+  var frame=document.getElementById('app');
+  var params=[];
+  if(code)params.push('code='+encodeURIComponent(code));
+  if(theme==='light'||theme==='dark')params.push('theme='+theme);
+  if(lang==='ar'||lang==='en')params.push('lang='+lang);
+  frame.src=APP+(params.length?'?'+params.join('&'):'');
+  frame.style.display='block';
+}
+function routeCode(raw, saveIfClient){
+  var c=String(raw||'').trim();
+  if(!ok(c)){
+    document.getElementById('oaLoginErr').textContent='اكتب كود صحيح (حروف وأرقام فقط)';
+    return;
+  }
+  document.getElementById('oaLoginErr').textContent='';
+  isAdminCode(c).then(function(isAdm){
+    if(isAdm){
+      ls(function(l){ l.setItem(ADM, c); l.removeItem(OUT); });
+      location.replace('admin.html');
+    }else{
+      if(saveIfClient) ls(function(l){ l.setItem(K, c); l.removeItem(OUT); });
+      openClientApp(c);
+    }
+  });
+}
+
 window.addEventListener('message',function(e){
   if(!/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(e.origin))return;
   var d=e.data;if(!d)return;
   if(d.oa==='code'){
-    ls(function(l){if(ok(d.code)){l.setItem(K,d.code);l.removeItem(OUT);}else if(d.code===''){l.removeItem(K);l.setItem(OUT,'1');}});
+    ls(function(l){
+      if(ok(d.code)){l.setItem(K,d.code);l.removeItem(OUT);}
+      else if(d.code===''){l.removeItem(K);l.setItem(OUT,'1');showLogin();}
+    });
   }else if(d.oa==='theme'&&(d.theme==='light'||d.theme==='dark')){
     ls(function(l){l.setItem(TH,d.theme);});
     window.__applyShellTheme(d.theme);
@@ -74,11 +147,41 @@ window.addEventListener('message',function(e){
     ls(function(l){l.setItem(LG,d.lang);});
   }
 });
-var params=[];
-if(code)params.push('code='+encodeURIComponent(code));
-if(theme==='light'||theme==='dark')params.push('theme='+theme);
-if(lang==='ar'||lang==='en')params.push('lang='+lang);
-document.getElementById('app').src=APP+(params.length?'?'+params.join('&'):'');
+
+document.getElementById('oaLoginBtn').addEventListener('click',function(){
+  routeCode(document.getElementById('oaCodeInput').value, true);
+});
+document.getElementById('oaCodeInput').addEventListener('keydown',function(e){
+  if(e.key==='Enter') routeCode(e.target.value, true);
+});
+
+// Initial Boot Routing
+(function boot(){
+  var q=new URLSearchParams(location.search).get('code')||'';
+  var savedAdmin=ls(function(l){return l.getItem(ADM)||'';});
+  var st=ls(function(l){return l.getItem(K)||'';});
+  var out=ls(function(l){return l.getItem(OUT)||'';});
+
+  if(ok(q)){
+    isAdminCode(q).then(function(isAdm){
+      if(isAdm){ ls(function(l){ l.setItem(ADM, q); l.removeItem(OUT); }); location.replace('admin.html'); }
+      else if(!out){ openClientApp(q); }
+      else if(ok(st)){ openClientApp(st); }
+      else { showLogin(); }
+    });
+    return;
+  }
+  if(savedAdmin){
+    isAdminCode(savedAdmin).then(function(isAdm){
+      if(isAdm) location.replace('admin.html');
+      else if(ok(st)) openClientApp(st);
+      else showLogin();
+    });
+    return;
+  }
+  if(ok(st)){ openClientApp(st); return; }
+  showLogin();
+})();
 
 // ===== SMART 1-TAP PWA INSTALLER (Android 1-Tap + iOS Auto-Guide) =====
 if ('serviceWorker' in navigator) {

@@ -1,0 +1,1206 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>OA Coaching — لوحة تحكم الكوتش عمر</title>
+<meta name="apple-mobile-web-app-title" content="OA Admin">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta id="tcMeta" name="theme-color" content="#000000">
+<link rel="icon" type="image/png" sizes="192x192" href="upload-a72f9b2f09a1e2ec.png">
+<link rel="apple-touch-icon" sizes="180x180" href="upload-f454438431b5237b.png">
+<style>
+:root{
+  --bg:#050608;
+  --card:#111319;
+  --card-2:#171a23;
+  --border:#232735;
+  --fg:#f8fafc;
+  --muted:#94a3b8;
+  --gold:#facc15;
+  --gold-h:#fde047;
+  --gold-bg:rgba(250,204,21,.13);
+  --green:#22c55e;
+  --green-bg:rgba(34,197,94,.14);
+  --red:#f43f5e;
+  --red-bg:rgba(244,63,94,.14);
+  --sky:#38bdf8;
+  --sky-bg:rgba(56,189,248,.14);
+  --radius:16px;
+}
+html.light{
+  --bg:#f4f5f7;
+  --card:#ffffff;
+  --card-2:#f8fafc;
+  --border:#e2e8f0;
+  --fg:#0f172a;
+  --muted:#64748b;
+  --gold:#d97706;
+  --gold-h:#f59e0b;
+  --gold-bg:rgba(245,158,11,.13);
+  --green:#16a34a;
+  --green-bg:rgba(22,163,74,.12);
+  --red:#e11d48;
+  --red-bg:rgba(225,29,72,.12);
+  --sky:#0284c7;
+  --sky-bg:rgba(2,132,199,.12);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,'Segoe UI',Tahoma,'Noto Sans Arabic',sans-serif;font-size:14px;line-height:1.5;min-height:100%}
+a{color:inherit;text-decoration:none}
+button,input,select,textarea{font-family:inherit;font-size:13px;color:var(--fg)}
+input,select,textarea{background:var(--bg);border:1px solid var(--border);border-radius:11px;padding:9px 12px;width:100%;transition:border-color .15s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold)}
+.hidden{display:none !important}
+.wrap{max-width:1120px;margin:0 auto;padding-bottom:72px}
+
+/* Header */
+.topbar{position:sticky;top:0;z-index:40;background:var(--card);border-bottom:1px solid var(--border);padding:10px 14px}
+.topbar-in{max-width:1120px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand-txt{min-width:0}
+.brand-row{display:flex;align-items:center;gap:6px}
+.brand-name{font-weight:800;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.badge-gold{background:var(--gold-bg);color:var(--gold)}
+.badge-green{background:var(--green-bg);color:var(--green)}
+.badge-red{background:var(--red-bg);color:var(--red)}
+.badge-muted{background:rgba(148,163,184,.14);color:var(--muted)}
+.sub-muted{font-size:12px;color:var(--muted)}
+.actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;border-radius:11px;padding:8px 12px;font-weight:700;font-size:12px;cursor:pointer;border:1px solid var(--border);background:var(--card-2);color:var(--fg);transition:opacity .15s,border-color .15s,background .15s;white-space:nowrap}
+.btn:hover:not(:disabled){border-color:var(--gold)}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.btn-gold{background:#facc15;color:#0a0a0a;border-color:#facc15}
+.btn-gold:hover:not(:disabled){background:#fde047;border-color:#fde047}
+.btn-green{background:var(--green-bg);color:var(--green);border-color:rgba(34,197,94,.3)}
+.btn-red{background:var(--red-bg);color:var(--red);border-color:rgba(244,63,94,.25)}
+.btn-icon{padding:8px 10px}
+
+/* Layout */
+.pad{padding:14px}
+@media(min-width:640px){.pad{padding:20px}}
+.stack{display:flex;flex-direction:column;gap:14px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:14px}
+.subcard{background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:10px}
+.grid-kpi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(min-width:860px){.grid-kpi{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.grid-clients{display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:680px){.grid-clients{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1024px){.grid-clients{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.grid-2{display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:640px){.grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.grid-4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media(min-width:640px){.grid-4{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.grid-6{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@media(min-width:640px){.grid-6{grid-template-columns:repeat(6,minmax(0,1fr))}}
+
+/* Pills & Tabs */
+.scroll-x{display:flex;align-items:center;gap:7px;overflow-x:auto;white-space:nowrap;padding-bottom:2px;scrollbar-width:none}
+.scroll-x::-webkit-scrollbar{display:none}
+.pill{padding:7px 13px;border-radius:999px;font-size:12px;font-weight:700;border:1px solid var(--border);background:var(--card);color:var(--fg);cursor:pointer;flex-shrink:0}
+.pill.active{background:#facc15;color:#0a0a0a;border-color:#facc15}
+.tab-btn{padding:8px 13px;border-radius:11px;font-size:12px;font-weight:700;border:1px solid var(--border);background:var(--bg);color:var(--fg);cursor:pointer;flex-shrink:0}
+.tab-btn.active{background:#facc15;color:#0a0a0a;border-color:#facc15}
+
+/* Client Card */
+.kpi-card{text-align:right;cursor:pointer;transition:border-color .15s}
+.kpi-card:hover{border-color:var(--gold)}
+.kpi-val{font-size:24px;font-weight:900;margin-top:4px;font-variant-numeric:tabular-nums}
+.client-card{cursor:pointer;display:flex;flex-direction:column;gap:11px;transition:border-color .15s}
+.client-card:hover{border-color:var(--gold)}
+.avatar{width:40px;height:40px;border-radius:12px;background:var(--gold-bg);color:var(--gold);font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.row-between{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.row-start{display:flex;align-items:center;gap:10px;min-width:0}
+.trunc{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.num{font-variant-numeric:tabular-nums}
+.dot-unsaved{width:7px;height:7px;border-radius:50%;background:#dc2626;display:inline-block}
+
+/* Progress bar */
+.bar-track{width:100%;height:8px;border-radius:999px;background:var(--bg);overflow:hidden;display:flex}
+.bar-fill{height:100%;transition:width .2s}
+
+/* Banner */
+.banner-warn{background:var(--gold-bg);border:1px solid rgba(250,204,21,.35);border-radius:14px;padding:12px 14px;display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap}
+
+/* Modal */
+.modal-bg{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.68);backdrop-filter:blur(4px);display:flex;align-items:flex-end;justify-content:center;padding:0}
+@media(min-width:640px){.modal-bg{align-items:center;padding:16px}}
+.modal-box{width:100%;max-width:480px;max-height:88vh;overflow-y:auto;background:var(--card);border:1px solid var(--border);border-radius:20px 20px 0 0;padding:18px;display:flex;flex-direction:column;gap:12px}
+@media(min-width:640px){.modal-box{border-radius:20px}}
+
+/* Toast & Loader */
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:80;background:#111319;color:#facc15;border:1px solid rgba(250,204,21,.45);padding:10px 16px;border-radius:12px;font-size:12px;font-weight:800;box-shadow:0 12px 32px rgba(0,0,0,.45);white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
+.spinner{width:28px;height:28px;border:3px solid var(--border);border-top-color:#facc15;border-radius:50%;animation:spin .8s linear infinite;margin:0 auto}
+@keyframes spin{to{transform:rotate(360deg)}}
+label.lbl{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+</style>
+</head>
+<body>
+
+<!-- ==================== AUTH GATE (IF DIRECT VISIT WITHOUT SESSION) ==================== -->
+<div id="authGate" class="hidden" style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px">
+  <div class="card stack" style="width:100%;max-width:370px;padding:24px;text-align:center">
+    <div style="display:flex;flex-direction:column;align-items:center;gap:8px">
+      <svg width="64" height="44" viewBox="0 0 80 54" aria-label="OA">
+        <circle cx="23" cy="27" r="17" fill="#dc2626"/>
+        <path d="M40 44 L53 8 L63 8 L76 44 L65 44 L62.5 36.5 L53.5 36.5 L51 44 Z M55.8 29 L60.2 29 L58 21.5 Z" fill="#facc15"/>
+      </svg>
+      <div style="font-size:18px;font-weight:900">لوحة تحكم الكوتش عمر</div>
+      <div class="sub-muted">أدخل كود الأدمن الخاص بك للدخول</div>
+    </div>
+    <input id="gateInput" type="password" dir="ltr" placeholder="كود الكوتش" style="text-align:center;font-size:15px" />
+    <button id="gateBtn" class="btn btn-gold" style="padding:12px;font-size:14px">دخول الأدمن</button>
+    <a href="./" class="sub-muted" style="font-size:12px">← الرجوع لصفحة دخول العملاء</a>
+    <div id="gateErr" style="color:var(--red);font-size:12px;min-height:18px"></div>
+  </div>
+</div>
+
+<!-- ==================== MAIN APP ==================== -->
+<div id="appShell" class="hidden">
+  <header class="topbar">
+    <div class="topbar-in">
+      <div class="brand">
+        <svg width="36" height="25" viewBox="0 0 80 54" style="flex-shrink:0" aria-label="OA">
+          <circle cx="23" cy="27" r="17" fill="#dc2626"/>
+          <path d="M40 44 L53 8 L63 8 L76 44 L65 44 L62.5 36.5 L53.5 36.5 L51 44 Z M55.8 29 L60.2 29 L58 21.5 Z" fill="#facc15"/>
+        </svg>
+        <div class="brand-txt">
+          <div class="brand-row">
+            <span class="brand-name">كوتش عمر عتلم</span>
+            <span id="syncModeBadge" class="badge badge-gold">Admin</span>
+          </div>
+          <div id="syncSubLine" class="sub-muted trunc">OA Coaching • لوحة إدارة العملاء</div>
+        </div>
+      </div>
+      <div class="actions">
+        <button id="addClientBtn" class="btn btn-gold">+ عميل</button>
+        <button id="apiConfigBtn" class="btn btn-icon" title="إعدادات ربط الشيت">⚙️</button>
+        <button id="themeBtn" class="btn btn-icon" title="تبديل الوضع الفاتح/الداكن">☀️</button>
+        <button id="logoutBtn" class="btn btn-icon" title="تسجيل الخروج">خروج</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <!-- Setup Banner when API URL not linked yet -->
+    <div id="setupBanner" class="hidden pad" style="padding-bottom:0">
+      <div class="banner-warn">
+        <div style="flex:1;min-width:220px">
+          <div style="font-weight:800;color:var(--gold);font-size:13px">🔌 خطوة واحدة أخيرة لربط الشيت لايف (مجاني 100%)</div>
+          <div class="sub-muted" style="margin-top:3px">أنت حالياً في <strong>وضع المعاينة التجريبية</strong> (بيانات وهمية). اربط لينك الـ Web App بتاع <code>AdminCode.gs</code> عشان تشوف وتعدّل كل عملائك الحقيقيين في الاتجاهين!</div>
+        </div>
+        <button id="bannerConnectBtn" class="btn btn-gold">ربط الشيت الآن</button>
+      </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingBox" class="hidden pad" style="text-align:center;padding-top:60px">
+      <div class="spinner"></div>
+      <div class="sub-muted" style="margin-top:12px">جاري تحميل بيانات عملائك من Google Sheets...</div>
+    </div>
+
+    <!-- ==================== VIEW 1: OVERVIEW ==================== -->
+    <main id="overviewView" class="pad stack">
+      <section class="grid-kpi">
+        <div data-kpi="all" class="card kpi-card">
+          <div class="sub-muted">إجمالي العملاء</div>
+          <div id="kpiTotal" class="kpi-val">0</div>
+        </div>
+        <div data-kpi="active" class="card kpi-card">
+          <div class="sub-muted">🟢 نشط الآن</div>
+          <div id="kpiActive" class="kpi-val" style="color:var(--green)">0</div>
+        </div>
+        <div data-kpi="expired" class="card kpi-card">
+          <div class="sub-muted">🔴 منتهي / تجديد</div>
+          <div id="kpiExpired" class="kpi-val" style="color:var(--red)">0</div>
+        </div>
+        <div data-kpi="injury" class="card kpi-card">
+          <div class="sub-muted">⚠️ تنبيهات إصابات</div>
+          <div id="kpiInjury" class="kpi-val" style="color:var(--gold)">0</div>
+        </div>
+      </section>
+
+      <section class="stack" style="gap:10px">
+        <div style="display:flex;gap:8px">
+          <input id="searchInput" type="search" placeholder="ابحث بالاسم أو الكود أو التليفون..." style="background:var(--card)" />
+          <button id="refreshBtn" class="btn" title="تحديث من الشيت">↻ تحديث</button>
+        </div>
+        <div id="filterPills" class="scroll-x">
+          <button data-filter="all" class="pill active">الكل</button>
+          <button data-filter="active" class="pill">🟢 نشط</button>
+          <button data-filter="soon" class="pill">🟡 ينتهي قريباً</button>
+          <button data-filter="expired" class="pill">🔴 منتهي</button>
+          <button data-filter="nodate" class="pill">⚪ بدون تاريخ</button>
+          <button data-filter="injury" class="pill">⚠️ عنده إصابة</button>
+        </div>
+      </section>
+
+      <section id="clientsGrid" class="grid-clients"></section>
+    </main>
+
+    <!-- ==================== VIEW 2: CLIENT PROFILE ==================== -->
+    <main id="profileView" class="hidden pad stack">
+      <div class="card stack" style="gap:12px">
+        <div class="row-between">
+          <button id="backBtn" class="btn">→ كل العملاء</button>
+          <div class="actions" style="flex-wrap:wrap">
+            <button id="undoBtn" class="btn" disabled title="تراجع عن آخر خطوة (Ctrl+Z)">↩ تراجع <span id="undoCnt" class="mono"></span></button>
+            <button id="redoBtn" class="btn" disabled title="إعادة الخطوة (Ctrl+Y)">↪ إعادة</button>
+            <a id="waBtn" href="#" target="_blank" rel="noopener" class="btn btn-green">💬 واتساب</a>
+            <button id="saveBtn" class="btn btn-gold">
+              <span>💾 حفظ ومزامنة</span>
+              <span id="unsavedDot" class="dot-unsaved hidden"></span>
+            </button>
+          </div>
+        </div>
+
+        <div class="row-between">
+          <div class="row-start">
+            <div id="pAvatar" class="avatar"></div>
+            <div style="min-width:0">
+              <div class="brand-row" style="flex-wrap:wrap">
+                <span id="pName" style="font-size:17px;font-weight:800"></span>
+                <span id="pCode" class="badge badge-muted mono"></span>
+              </div>
+              <div id="pSub" class="sub-muted"></div>
+            </div>
+          </div>
+          <span id="pStatus" class="badge"></span>
+        </div>
+
+        <div id="profileTabs" class="scroll-x" style="border-top:1px solid var(--border);padding-top:10px">
+          <button data-tab="overview" class="tab-btn active">📋 الملف والتقييم</button>
+          <button data-tab="calories" class="tab-btn">🔥 السعرات</button>
+          <button data-tab="workout" class="tab-btn">🏋️ التمرين</button>
+          <button data-tab="diet" class="tab-btn">🥗 الدايت</button>
+          <button data-tab="progress" class="tab-btn">📈 المتابعة</button>
+        </div>
+      </div>
+
+      <div id="tabBody" class="stack"></div>
+    </main>
+  </div>
+</div>
+
+<!-- ==================== MODAL: ADD CLIENT ==================== -->
+<div id="addModal" class="modal-bg hidden">
+  <div class="modal-box">
+    <div class="row-between">
+      <strong style="font-size:15px">+ إضافة عميل جديد</strong>
+      <button id="closeAddBtn" class="btn btn-icon">✕</button>
+    </div>
+    <div class="grid-2">
+      <div><label class="lbl">اسم العميل *</label><input id="ncName" type="text" placeholder="مثال: أحمد محمود" /></div>
+      <div><label class="lbl">كود الدخول *</label><input id="ncCode" type="text" dir="ltr" class="mono" /></div>
+    </div>
+    <div class="grid-2">
+      <div>
+        <label class="lbl">الباقة</label>
+        <select id="ncPkg">
+          <option value="1 Month">1 Month</option>
+          <option value="2 Months">2 Months</option>
+          <option value="3 Months" selected>3 Months</option>
+          <option value="6 Months">6 Months</option>
+        </select>
+      </div>
+      <div><label class="lbl">بداية الاشتراك</label><input id="ncStart" type="date" /></div>
+    </div>
+    <div><label class="lbl">رسالة الكوتش للعميل</label><input id="ncMsg" type="text" value="أهلاً بك في OA Coaching 💪 جاهزين لأقوى نتيجة!" /></div>
+    <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:12px" class="subcard">
+      <input id="ncAssess" type="checkbox" checked style="width:16px;height:16px" />
+      <span>طلب ملء فورم الـ Assessment عند أول دخول</span>
+    </label>
+    <button id="confirmAddBtn" class="btn btn-gold" style="padding:12px;font-size:13px">إنشاء الحساب وإضافته للشيت</button>
+  </div>
+</div>
+
+<!-- ==================== MODAL: PICKER ==================== -->
+<div id="pickerModal" class="modal-bg hidden">
+  <div class="modal-box" style="height:82vh">
+    <div class="row-between">
+      <strong id="pickerTitle" style="font-size:14px">اختر</strong>
+      <button id="closePickerBtn" class="btn btn-icon">✕</button>
+    </div>
+    <input id="pickerSearch" type="search" placeholder="ابحث بالاسم..." />
+    <div id="pickerCats" class="scroll-x"></div>
+    <div id="pickerList" class="stack" style="overflow-y:auto;flex:1;gap:6px"></div>
+  </div>
+</div>
+
+<!-- ==================== MODAL: API CONFIG ==================== -->
+<div id="apiModal" class="modal-bg hidden">
+  <div class="modal-box">
+    <div class="row-between">
+      <strong style="font-size:15px">⚙️ ربط Google Sheets لايف (مجاني 100%)</strong>
+      <button id="closeApiBtn" class="btn btn-icon">✕</button>
+    </div>
+    <div class="sub-muted" style="font-size:12px;line-height:1.6">
+      الصق هنا رابط الـ <strong>Web App URL</strong> (اللي بينتهي بـ <code>/exec</code>) بعد نشر ملف <code>AdminCode.gs</code> في Google Apps Script. بمجرد الحفظ، اللوحة هتقرأ وتكتب مباشرة في <strong>OA Coaching</strong> و <strong>OA Client App</strong> في الاتجاهين!
+    </div>
+    <div>
+      <label class="lbl">Apps Script Admin API URL</label>
+      <input id="apiUrlInput" type="url" dir="ltr" placeholder="https://script.google.com/macros/s/.../exec" class="mono" />
+    </div>
+    <div class="row-between">
+      <button id="clearApiBtn" class="btn btn-red">وضع المعاينة</button>
+      <button id="saveApiBtn" class="btn btn-gold" style="flex:1">حفظ والاتصال بالشيت لايف</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script>
+// ==================== CONFIG ====================
+// Optional hardcoded API URL once deployed (can also be set in-app via ⚙️ button)
+const DEFAULT_API_URL = "";
+const ADMIN_HASH = "f339b8e89553997c5806f7ed90fa61a5d527dfd779ef751873e8af070111270e";
+const LS_ADMIN = "oa_admin_code";
+const LS_API = "oa_admin_api_url";
+const LS_THEME = "oa_theme";
+
+// Demo data used ONLY before Apps Script API URL is linked (zero real PII in public repo)
+const DEMO_EXERCISES = [
+  ["Chest Press Machine","Chest",""],["Machine incline press","Chest",""],["Cable fly high","Chest",""],
+  ["Lat pull down","Latiss",""],["Seated row wide grip","Trapezius",""],["Cable lateral raise","Middle Delt",""],
+  ["Db front raises","Anterior Delt",""],["v-bar push down","Triceps",""],["Band biceps curl","Biceps",""],
+  ["Leg press","Quadriceps",""],["Db romanian","Hamstring",""],["Bb hip thrust","Gluteus",""],["Abs roller","Abs",""]
+];
+const DEMO_FOODS = [
+  ["بيض كامل","بروتين حيواني",1,"كبيرة",71.5,6.28,0.36,4.76],
+  ["بياض البيض","بروتين حيواني",1,"كبيرة",17,3.6,0.2,0.1],
+  ["صدور دجاج (بعد الطهي)","بروتين حيواني",100,"جم",165,31,0,3.6],
+  ["تونة صفر دهن","بروتين حيواني",100,"جم",116,25.5,0,0.8],
+  ["ديزل بروتين","بروتين حيواني",1,"سكوب",100,26,0,0],
+  ["أرز بسمتي (بعد الطهي)","كارب",100,"جم",130,2.7,28,0.3],
+  ["شوفان","كارب",100,"جم",389,16.9,66.3,6.9],
+  ["بطاطس مسلوقة","كارب",100,"جم",87,1.9,20.1,0.1],
+  ["زيت زيتون","دهون صحية",10,"جم",88,0,0,10],
+  ["زبدة فول سوداني","دهون صحية",100,"جم",588,25,20,50]
+];
+const DEMO_CLIENTS = [
+  {
+    code:"DEMO1", name:"عميل تجريبي 1", pkg:"3 Months", start:"2026-12-01", end:"2027-03-01", freeze:0,
+    msg:"أهلاً بك 💪 جاهزين لأقوى نتيجة!", reqForm:"", notes:"اربط لينك Apps Script من ⚙️ لعرض عملائك الحقيقيين",
+    email:"demo@example.com", phone:"", gender:"Male", age:26, height:176, weight:80,
+    goal:"تنشيف وبناء عضل", dayNature:"مكتبي", sleep:"7 ساعات", work:"9 - 5",
+    trainDays:"4 أيام", workoutTime:"مساءً", mealsPref:"4 وجبات", hasScale:"اه", source:"انستجرام",
+    injury:"", meds:"",
+    measures:{ waist:"84", hip:"98", neck:"39", rArm:"35", lArm:"35", rThigh:"56", lThigh:"56", rCalf:"37", lCalf:"37", inbody:"" },
+    cal:{ adj:0, act:1.4, goal:"Loss Weight", delta:350, prot:2.2, fat:0.9 },
+    dayNames:["Push","Pull","Legs","Upper","",""],
+    days:{ "1":[["Chest Press Machine",3,"10 - 12","1 - 2","1 Min"],["Cable lateral raise",3,"12 - 15","1","1 Min"]], "2":[["Lat pull down",3,"10 - 12","1","1.5 Min"]], "3":[], "4":[], "5":[], "6":[] },
+    mealSubs:["(الفطار)","(الغداء)","(بعد التمرين)","(العشاء)","",""],
+    meals:{ "1":[["بيض كامل",3],["شوفان",60]], "2":[["صدور دجاج (بعد الطهي)",180],["أرز بسمتي (بعد الطهي)",200]], "3":[["ديزل بروتين",1]], "4":[], "5":[], "6":[] },
+    restMeals:{ "1":[["بيض كامل",3]], "2":[["صدور دجاج (بعد الطهي)",180]], "3":[], "4":[], "5":[], "6":[] },
+    checkins:[{date:"2026-12-01",weight:81.5,water:"3",note:"بداية"},{date:"2026-12-15",weight:80,water:"3.2",note:"التزام ممتاز"}],
+    photos:[]
+  }
+];
+
+let CLIENTS = [];
+let EXERCISES = [];
+let FOODS = [];
+const state = {
+  adminCode: "",
+  apiUrl: "",
+  isLive: false,
+  filter: "all",
+  search: "",
+  selectedCode: null,
+  activeTab: "overview",
+  activeDay: "1",
+  dietMode: "training",
+  dirty: false,
+  undoStack: [],
+  redoStack: [],
+  pickerMode: null,
+  pickerTarget: null,
+  pickerCat: "الكل"
+};
+
+// ==================== CRYPTO & THEME ====================
+async function sha256Hex(str) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+}
+async function verifyAdminCode(raw) {
+  const norm = String(raw || "").trim().toUpperCase();
+  if (!norm) return false;
+  if (crypto && crypto.subtle) {
+    const h = await sha256Hex(norm);
+    return h === ADMIN_HASH;
+  }
+  return false;
+}
+function applyTheme(t) {
+  const isLight = t === "light";
+  document.documentElement.classList.toggle("light", isLight);
+  document.getElementById("tcMeta").setAttribute("content", isLight ? "#f4f5f7" : "#000000");
+  document.getElementById("themeBtn").textContent = isLight ? "🌙" : "☀️";
+  try { localStorage.setItem(LS_THEME, isLight ? "light" : "dark"); } catch(e){}
+}
+function todayStr() { return new Date().toISOString().slice(0, 10); }
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.remove("hidden");
+  clearTimeout(window._t);
+  window._t = setTimeout(() => el.classList.add("hidden"), 2800);
+}
+
+// ==================== API LAYER (CORS-SAFE GOOGLE APPS SCRIPT) ====================
+function getApiUrl() {
+  try { return localStorage.getItem(LS_API) || DEFAULT_API_URL; } catch(e) { return DEFAULT_API_URL; }
+}
+async function apiGet(action) {
+  const url = `${state.apiUrl}?action=${encodeURIComponent(action)}&code=${encodeURIComponent(state.adminCode)}&_t=${Date.now()}`;
+  const res = await fetch(url, { method: "GET", redirect: "follow" });
+  const data = await res.json();
+  if (data && data.error) throw new Error(data.error);
+  return data;
+}
+async function apiPost(action, payload) {
+  const res = await fetch(state.apiUrl, {
+    method: "POST",
+    redirect: "follow",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify({ action, code: state.adminCode, payload })
+  });
+  const data = await res.json();
+  if (data && data.error) throw new Error(data.error);
+  return data;
+}
+
+async function loadWorkspace() {
+  state.apiUrl = getApiUrl();
+  if (!state.apiUrl) {
+    state.isLive = false;
+    CLIENTS = JSON.parse(JSON.stringify(DEMO_CLIENTS));
+    EXERCISES = DEMO_EXERCISES;
+    FOODS = DEMO_FOODS;
+    document.getElementById("setupBanner").classList.remove("hidden");
+    document.getElementById("syncModeBadge").textContent = "معاينة";
+    document.getElementById("syncModeBadge").className = "badge badge-gold";
+    document.getElementById("syncSubLine").textContent = "اربط Apps Script من ⚙️ للتشغيل لايف";
+    renderOverview();
+    return;
+  }
+
+  document.getElementById("setupBanner").classList.add("hidden");
+  document.getElementById("overviewView").classList.add("hidden");
+  document.getElementById("profileView").classList.add("hidden");
+  document.getElementById("loadingBox").classList.remove("hidden");
+  try {
+    const data = await apiGet("bootstrap");
+    CLIENTS = data.clients || [];
+    EXERCISES = data.exercises || [];
+    FOODS = data.foods || [];
+    state.isLive = true;
+    document.getElementById("syncModeBadge").textContent = "Live 2-Way";
+    document.getElementById("syncModeBadge").className = "badge badge-green";
+    document.getElementById("syncSubLine").textContent = `متصل بالشيت لايف • ${CLIENTS.length} عميل`;
+    document.getElementById("loadingBox").classList.add("hidden");
+    document.getElementById("overviewView").classList.remove("hidden");
+    renderOverview();
+    toast("✅ تم تحميل أحدث بيانات عملائك من الشيت");
+  } catch (err) {
+    document.getElementById("loadingBox").classList.add("hidden");
+    document.getElementById("overviewView").classList.remove("hidden");
+    document.getElementById("setupBanner").classList.remove("hidden");
+    toast("❌ فشل الاتصال بالشيت: " + err.message);
+  }
+}
+
+// ==================== HELPERS ====================
+function getStatus(c) {
+  if (!c.end) return { key:"nodate", label:"⚪ بدون تاريخ", cls:"badge-muted", rem:"—" };
+  const diff = Math.round((new Date(c.end).getTime() - new Date(todayStr()).getTime()) / 86400000);
+  if (diff < 0) return { key:"expired", label:"🔴 منتهي", cls:"badge-red", rem:`منتهي منذ ${Math.abs(diff)} يوم` };
+  if (diff <= 7) return { key:"soon", label:"🟡 ينتهي قريباً", cls:"badge-gold", rem:`${diff} يوم` };
+  return { key:"active", label:"🟢 نشط", cls:"badge-green", rem:`${diff} يوم` };
+}
+function calcEndDate(startStr, pkg, freeze) {
+  if (!startStr || !pkg) return "";
+  const m = parseInt(pkg, 10) || 1;
+  const d = new Date(startStr);
+  d.setDate(d.getDate() + m * 30 + (parseInt(freeze, 10) || 0));
+  return d.toISOString().slice(0, 10);
+}
+function calcMacros(c) {
+  if (!c.weight || !c.height || !c.age || !c.gender) return { bmr:0, maint:0, target:0, p:0, c:0, f:0 };
+  const cal = c.cal || { adj:0, act:1.4, goal:"Loss Weight", delta:350, prot:2.2, fat:0.9 };
+  const bmr = Math.round(10 * c.weight + 6.25 * c.height - 5 * c.age + (c.gender === "Male" ? 5 : -161));
+  const adj = Number(cal.adj) || 0, act = Number(cal.act) || 1.4;
+  const maint = Math.round(Math.abs(adj) >= 800 ? adj * act : (bmr + adj) * act);
+  const delta = Number(cal.delta) || 0;
+  let target = maint;
+  if (cal.goal === "Loss Weight") target = maint - delta;
+  else if (cal.goal === "Gain Weight") target = maint + delta;
+  const p = +(c.weight * (Number(cal.prot) || 2)).toFixed(1);
+  const f = +(c.weight * (Number(cal.fat) || 0.9)).toFixed(1);
+  const carbs = +(Math.max(0, target - (p * 4 + f * 9)) / 4).toFixed(1);
+  return { bmr, maint, target: Math.round(target), p, c: carbs, f };
+}
+function lookupFood(name) { return FOODS.find(f => f[0] === name) || null; }
+function calcFoodItem(name, qty) {
+  const f = lookupFood(name), q = Number(qty) || 0;
+  if (!f || !f[2]) return { unit:"جم", kcal:0, p:0, c:0, f:0 };
+  const r = q / f[2];
+  return { unit:f[3], kcal:+(f[4]*r).toFixed(1), p:+(f[5]*r).toFixed(1), c:+(f[6]*r).toFixed(1), f:+(f[7]*r).toFixed(1) };
+}
+function calcDietTotals(mealsObj) {
+  let kcal=0, p=0, c=0, f=0;
+  for (let m=1; m<=6; m++) (mealsObj[String(m)] || []).forEach(([fn, q]) => {
+    const r = calcFoodItem(fn, q); kcal+=r.kcal; p+=r.p; c+=r.c; f+=r.f;
+  });
+  return { kcal:Math.round(kcal), p:+p.toFixed(1), c:+c.toFixed(1), f:+f.toFixed(1) };
+}
+function getClient() { return CLIENTS.find(c => c.code === state.selectedCode); }
+function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+function waLink(c) {
+  const txt = `https://omaratlam.com/coaching?code=${c.code}\nأهلاً يا ${c.name} 💪\nده لينك برنامجك الخاص على OA Coaching\nالكود الخاص بك: ${c.code}`;
+  return `https://wa.me/${(c.phone || "").replace(/[^0-9]/g, "")}?text=${encodeURIComponent(txt)}`;
+}
+
+// ==================== UNDO / REDO ENGINE ====================
+function markDirty() {
+  state.dirty = true;
+  document.getElementById("unsavedDot").classList.remove("hidden");
+}
+function updateUndoButtons() {
+  const u = document.getElementById("undoBtn"), r = document.getElementById("redoBtn"), cnt = document.getElementById("undoCnt");
+  u.disabled = state.undoStack.length === 0;
+  r.disabled = state.redoStack.length === 0;
+  cnt.textContent = state.undoStack.length ? `(${state.undoStack.length})` : "";
+}
+function pushUndo(label) {
+  const c = getClient(); if (!c) return;
+  state.undoStack.push({ label: label || "تعديل", snapshot: JSON.stringify(c) });
+  if (state.undoStack.length > 50) state.undoStack.shift();
+  state.redoStack = [];
+  updateUndoButtons();
+}
+function restoreSnap(jsonStr) {
+  const idx = CLIENTS.findIndex(x => x.code === state.selectedCode);
+  if (idx === -1) return;
+  CLIENTS[idx] = JSON.parse(jsonStr);
+  renderProfileHeader();
+  renderProfileTab();
+  updateUndoButtons();
+}
+function performUndo() {
+  if (!state.undoStack.length) return;
+  const c = getClient();
+  const prev = state.undoStack.pop();
+  state.redoStack.push({ label: prev.label, snapshot: JSON.stringify(c) });
+  restoreSnap(prev.snapshot);
+  if (!state.undoStack.length) { state.dirty = false; document.getElementById("unsavedDot").classList.add("hidden"); }
+  toast(`↩ تم التراجع عن: ${prev.label}`);
+}
+function performRedo() {
+  if (!state.redoStack.length) return;
+  const c = getClient();
+  const next = state.redoStack.pop();
+  state.undoStack.push({ label: next.label, snapshot: JSON.stringify(c) });
+  markDirty();
+  restoreSnap(next.snapshot);
+  toast(`↪ تم الإعادة: ${next.label}`);
+}
+
+// ==================== RENDER OVERVIEW ====================
+function renderOverview() {
+  let active=0, expired=0, injury=0;
+  CLIENTS.forEach(c => {
+    const st = getStatus(c);
+    if (st.key === "active" || st.key === "soon") active++;
+    if (st.key === "expired") expired++;
+    if (c.injury) injury++;
+  });
+  document.getElementById("kpiTotal").textContent = CLIENTS.length;
+  document.getElementById("kpiActive").textContent = active;
+  document.getElementById("kpiExpired").textContent = expired;
+  document.getElementById("kpiInjury").textContent = injury;
+
+  const q = state.search.trim().toLowerCase();
+  const list = CLIENTS.filter(c => {
+    const st = getStatus(c);
+    if (state.filter === "active" && st.key !== "active" && st.key !== "soon") return false;
+    if (state.filter === "soon" && st.key !== "soon") return false;
+    if (state.filter === "expired" && st.key !== "expired") return false;
+    if (state.filter === "nodate" && st.key !== "nodate") return false;
+    if (state.filter === "injury" && !c.injury) return false;
+    if (q && !(c.name.toLowerCase().includes(q) || c.code.toLowerCase().includes(q) || (c.phone||"").includes(q))) return false;
+    return true;
+  });
+
+  const grid = document.getElementById("clientsGrid");
+  if (!list.length) {
+    grid.innerHTML = `<div class="card sub-muted" style="grid-column:1/-1;text-align:center;padding:34px">لا يوجد عملاء مطابقين</div>`;
+    return;
+  }
+
+  grid.innerHTML = list.map(c => {
+    const st = getStatus(c);
+    const mac = calcMacros(c);
+    const exCnt = Object.values(c.days || {}).reduce((a, arr) => a + arr.length, 0);
+    const lastCk = (c.checkins || []).length ? c.checkins[c.checkins.length - 1] : null;
+    const init = c.name.trim().split(/\s+/).slice(0, 2).map(w => w[0]).join("");
+    return `
+      <div data-open="${esc(c.code)}" class="card client-card">
+        <div class="row-between" style="align-items:flex-start">
+          <div class="row-start">
+            <div class="avatar">${esc(init)}</div>
+            <div style="min-width:0">
+              <div class="trunc" style="font-weight:800">${esc(c.name)}</div>
+              <div class="sub-muted"><span class="mono">${esc(c.code)}</span>${c.pkg ? ` • ${esc(c.pkg)}` : ""}</div>
+            </div>
+          </div>
+          <span class="badge ${st.cls}">${st.label}</span>
+        </div>
+        <div class="grid-3 subcard" style="text-align:center">
+          <div><div class="sub-muted" style="font-size:11px">المتبقي</div><div class="trunc" style="font-weight:800;font-size:12px">${st.rem}</div></div>
+          <div><div class="sub-muted" style="font-size:11px">السعرات</div><div class="num" style="font-weight:800;font-size:12px">${mac.target || "—"}</div></div>
+          <div><div class="sub-muted" style="font-size:11px">التمارين</div><div class="num" style="font-weight:800;font-size:12px">${exCnt} تمرين</div></div>
+        </div>
+        <div class="row-between">
+          <div class="trunc" style="flex:1;min-width:0">
+            ${c.injury ? `<span class="badge badge-gold">⚠️ ${esc(c.injury.slice(0,26))}</span>` : lastCk ? `<span class="sub-muted">⚖️ ${lastCk.weight} كجم</span>` : `<span class="sub-muted">${esc(c.goal || "اضغط لفتح البروفايل")}</span>`}
+          </div>
+          <span style="color:var(--gold);font-weight:800;font-size:12px">فتح ←</span>
+        </div>
+      </div>
+    `;
+  }).join("");
+
+  grid.querySelectorAll(".client-card").forEach(el => el.addEventListener("click", () => openProfile(el.dataset.open)));
+}
+
+// ==================== PROFILE WORKSPACE ====================
+function openProfile(code) {
+  state.selectedCode = code;
+  state.activeTab = "overview";
+  state.activeDay = "1";
+  state.dietMode = "training";
+  state.dirty = false;
+  state.undoStack = [];
+  state.redoStack = [];
+  document.getElementById("unsavedDot").classList.add("hidden");
+  document.getElementById("overviewView").classList.add("hidden");
+  document.getElementById("profileView").classList.remove("hidden");
+  window.scrollTo({ top:0, behavior:"smooth" });
+  updateUndoButtons();
+  renderProfileHeader();
+  renderProfileTab();
+}
+function renderProfileHeader() {
+  const c = getClient(); if (!c) return;
+  const st = getStatus(c);
+  document.getElementById("pAvatar").textContent = c.name.trim().split(/\s+/).slice(0,2).map(w=>w[0]).join("");
+  document.getElementById("pName").textContent = c.name;
+  document.getElementById("pCode").textContent = c.code;
+  document.getElementById("pSub").textContent = `${c.pkg || "بدون باقة"} • ${st.rem}${c.end ? ` (ينتهي ${c.end})` : ""}`;
+  const sp = document.getElementById("pStatus");
+  sp.textContent = st.label; sp.className = `badge ${st.cls}`;
+  document.getElementById("waBtn").href = waLink(c);
+  document.querySelectorAll("#profileTabs .tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === state.activeTab));
+}
+function renderProfileTab() {
+  const c = getClient(); if (!c) return;
+  const box = document.getElementById("tabBody");
+  if (state.activeTab === "overview") renderTabOverview(c, box);
+  else if (state.activeTab === "calories") renderTabCalories(c, box);
+  else if (state.activeTab === "workout") renderTabWorkout(c, box);
+  else if (state.activeTab === "diet") renderTabDiet(c, box);
+  else renderTabProgress(c, box);
+}
+
+// ---------- TAB 1: OVERVIEW ----------
+function renderTabOverview(c, box) {
+  const m = c.measures || {};
+  const bmi = (c.weight && c.height) ? (c.weight / Math.pow(c.height/100, 2)).toFixed(1) : "—";
+  const whr = (m.waist && m.hip) ? (Number(m.waist)/Number(m.hip)).toFixed(2) : "—";
+  box.innerHTML = `
+    ${c.injury ? `<div class="banner-warn"><div><strong style="color:var(--gold)">⚠️ تنبيه إصابة / صحة</strong><div style="margin-top:3px;font-size:13px">${esc(c.injury)}${c.meds ? ` • <strong>علاج:</strong> ${esc(c.meds)}` : ""}</div></div></div>` : ""}
+    <div class="card stack">
+      <div class="row-between"><strong>إدارة الاشتراك وإعدادات التطبيق</strong><span class="sub-muted">مزامنة فورية</span></div>
+      <div class="grid-4">
+        <div><label class="lbl">الباقة</label><select id="ovPkg"><option value="">بدون</option>${["1 Month","2 Months","3 Months","6 Months"].map(p=>`<option value="${p}" ${c.pkg===p?"selected":""}>${p}</option>`).join("")}</select></div>
+        <div><label class="lbl">بداية الاشتراك</label><input id="ovStart" type="date" value="${esc(c.start)}" /></div>
+        <div><label class="lbl">فريز (أيام)</label><input id="ovFreeze" type="number" min="0" value="${c.freeze||0}" /></div>
+        <div><label class="lbl">الفورم المطلوب</label><select id="ovForm"><option value="" ${!c.reqForm?"selected":""}>لا يوجد</option><option value="ASSESSMENT" ${c.reqForm==="ASSESSMENT"?"selected":""}>ASSESSMENT 📊</option></select></div>
+      </div>
+      <div class="grid-2">
+        <div><label class="lbl">رسالة الكوتش (تظهر للعميل)</label><input id="ovMsg" type="text" value="${esc(c.msg)}" placeholder="رسالة تشجيعية للعميل..." /></div>
+        <div><label class="lbl">ملاحظاتك الداخلية</label><input id="ovNotes" type="text" value="${esc(c.notes)}" placeholder="ملاحظات خاصة بك..." /></div>
+      </div>
+    </div>
+    <div class="card stack">
+      <div class="row-between"><strong>القياسات والـ Assessment</strong>${m.inbody ? `<a href="${esc(m.inbody)}" target="_blank" rel="noopener" class="badge badge-gold">📄 فتح InBody ↗</a>` : `<span class="sub-muted">InBody غير مرفوع</span>`}</div>
+      <div class="grid-6" style="text-align:center">
+        ${[["الوزن",c.weight?c.weight+" كجم":"—"],["الطول",c.height?c.height+" سم":"—"],["BMI",bmi],["الوسط",m.waist||"—"],["الأرداف",m.hip||"—"],["WHR",whr],["الرقبة",m.neck||"—"],["ذراع يمين",m.rArm||"—"],["ذراع شمال",m.lArm||"—"],["فخذ يمين",m.rThigh||"—"],["فخذ شمال",m.lThigh||"—"],["سمانة",m.rCalf||"—"]].map(([k,v])=>`<div class="subcard"><div class="sub-muted" style="font-size:11px">${k}</div><div class="num" style="font-weight:800;margin-top:2px">${esc(v)}</div></div>`).join("")}
+      </div>
+    </div>
+    <div class="card stack">
+      <strong>إجابات الاستبيان (Questionnaire)</strong>
+      <div class="grid-2">
+        ${[["الهدف",c.goal||"—"],["أيام ووقت التمرين",`${c.trainDays||"—"} ${c.workoutTime?"• "+c.workoutTime:""}`],["الوجبات والميزان",`${c.mealsPref||"—"} • ميزان: ${c.hasScale||"—"}`],["طبيعة اليوم / الشغل",`${c.dayNature||"—"} ${c.work?"• "+c.work:""}`],["النوم",c.sleep||"—"],["التواصل والمصدر",`${c.phone||"—"} • ${c.source||"—"}`]].map(([k,v])=>`<div class="subcard"><div class="sub-muted" style="font-size:11px">${k}</div><div style="font-weight:600;margin-top:2px">${esc(v)}</div></div>`).join("")}
+      </div>
+    </div>
+  `;
+  ["ovPkg","ovStart","ovFreeze","ovForm","ovMsg","ovNotes"].forEach(id => {
+    document.getElementById(id).addEventListener("change", () => {
+      pushUndo("تعديل الاشتراك");
+      c.pkg = document.getElementById("ovPkg").value;
+      c.start = document.getElementById("ovStart").value;
+      c.freeze = Number(document.getElementById("ovFreeze").value) || 0;
+      c.end = calcEndDate(c.start, c.pkg, c.freeze) || c.end;
+      c.reqForm = document.getElementById("ovForm").value;
+      c.msg = document.getElementById("ovMsg").value;
+      c.notes = document.getElementById("ovNotes").value;
+      markDirty(); renderProfileHeader();
+    });
+  });
+}
+
+// ---------- TAB 2: CALORIES ----------
+function renderTabCalories(c, box) {
+  if (!c.cal) c.cal = { adj:0, act:1.4, goal:"Loss Weight", delta:350, prot:2.2, fat:0.9 };
+  const m = calcMacros(c);
+  const pPct = m.target ? Math.round((m.p*4/m.target)*100) : 0;
+  const fPct = m.target ? Math.round((m.f*9/m.target)*100) : 0;
+  const cPct = Math.max(0, 100 - pPct - fPct);
+  box.innerHTML = `
+    <div class="card stack">
+      <div class="grid-3" style="text-align:center">
+        <div class="subcard"><div class="sub-muted" style="font-size:11px">BMR</div><div class="num" style="font-size:18px;font-weight:900">${m.bmr||"—"}</div></div>
+        <div class="subcard"><div class="sub-muted" style="font-size:11px">سعرات الثبات</div><div class="num" style="font-size:18px;font-weight:900">${m.maint||"—"}</div></div>
+        <div class="subcard" style="background:var(--gold-bg);border-color:rgba(250,204,21,.4)"><div style="font-size:11px;color:var(--gold);font-weight:700">المستهدف</div><div class="num" style="font-size:18px;font-weight:900;color:var(--gold)">${m.target||"—"}</div></div>
+      </div>
+      <div class="grid-3" style="text-align:center">
+        <div class="subcard" style="background:var(--green-bg)"><div style="font-size:11px;color:var(--green);font-weight:700">بروتين (${pPct}%)</div><div class="num" style="font-weight:900">${m.p}g</div></div>
+        <div class="subcard" style="background:var(--sky-bg)"><div style="font-size:11px;color:var(--sky);font-weight:700">كارب (${cPct}%)</div><div class="num" style="font-weight:900">${m.c}g</div></div>
+        <div class="subcard" style="background:var(--gold-bg)"><div style="font-size:11px;color:var(--gold);font-weight:700">دهون (${fPct}%)</div><div class="num" style="font-weight:900">${m.f}g</div></div>
+      </div>
+      <div class="bar-track">
+        <div class="bar-fill" style="width:${pPct}%;background:var(--green)"></div>
+        <div class="bar-fill" style="width:${cPct}%;background:var(--sky)"></div>
+        <div class="bar-fill" style="width:${fPct}%;background:var(--gold)"></div>
+      </div>
+      <div class="grid-3" style="border-top:1px solid var(--border);padding-top:12px">
+        <div><label class="lbl">معامل النشاط</label><input id="calAct" type="number" step="0.05" value="${c.cal.act}" /></div>
+        <div><label class="lbl">الهدف</label><select id="calGoal"><option value="Loss Weight" ${c.cal.goal==="Loss Weight"?"selected":""}>Loss Weight</option><option value="Maintain" ${c.cal.goal==="Maintain"?"selected":""}>Maintain</option><option value="Gain Weight" ${c.cal.goal==="Gain Weight"?"selected":""}>Gain Weight</option></select></div>
+        <div><label class="lbl">العجز / الزيادة</label><input id="calDelta" type="number" step="50" value="${c.cal.delta}" /></div>
+        <div><label class="lbl">بروتين جم/كجم</label><input id="calProt" type="number" step="0.1" value="${c.cal.prot}" /></div>
+        <div><label class="lbl">دهون جم/كجم</label><input id="calFat" type="number" step="0.1" value="${c.cal.fat}" /></div>
+        <div><label class="lbl">تعديل BMR</label><input id="calAdj" type="number" step="50" value="${c.cal.adj}" /></div>
+      </div>
+    </div>
+  `;
+  ["calAct","calGoal","calDelta","calProt","calFat","calAdj"].forEach(id => {
+    document.getElementById(id).addEventListener("change", () => {
+      pushUndo("تعديل السعرات");
+      c.cal.act = Number(document.getElementById("calAct").value) || 1.4;
+      c.cal.goal = document.getElementById("calGoal").value;
+      c.cal.delta = Number(document.getElementById("calDelta").value) || 0;
+      c.cal.prot = Number(document.getElementById("calProt").value) || 2;
+      c.cal.fat = Number(document.getElementById("calFat").value) || 0.9;
+      c.cal.adj = Number(document.getElementById("calAdj").value) || 0;
+      markDirty(); renderTabCalories(c, box);
+    });
+  });
+}
+
+// ---------- TAB 3: WORKOUT ----------
+function renderTabWorkout(c, box) {
+  if (!c.days) c.days = {"1":[],"2":[],"3":[],"4":[],"5":[],"6":[]};
+  if (!c.dayNames) c.dayNames = ["","","","","",""];
+  const vol = {};
+  Object.values(c.days).forEach(arr => arr.forEach(([nm, sets]) => {
+    const ex = EXERCISES.find(e => e[0] === nm);
+    const mus = ex ? ex[1] : "Other";
+    vol[mus] = (vol[mus] || 0) + (Number(sets) || 0);
+  }));
+  const dayEx = c.days[state.activeDay] || [];
+  const dIdx = Number(state.activeDay) - 1;
+  box.innerHTML = `
+    <div class="card stack" style="gap:8px">
+      <div class="row-between"><strong>حجم التمرين الأسبوعي (مجاميع / عضلة)</strong><span class="sub-muted">هدف: 12</span></div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px">
+        ${Object.keys(vol).length ? Object.keys(vol).map(k => `<span class="badge ${vol[k]>=12?'badge-green':'badge-gold'} num">${esc(k)}: ${vol[k]}/12</span>`).join("") : `<span class="sub-muted">لم تتم إضافة تمارين بعد</span>`}
+      </div>
+    </div>
+    <div class="card stack">
+      <div class="scroll-x">
+        ${["1","2","3","4","5","6"].map((d,i)=>`<button data-day="${d}" class="tab-btn day-pill ${state.activeDay===d?'active':''}">يوم ${d}${c.dayNames[i]?` (${esc(c.dayNames[i])})`:""} ${(c.days[d]||[]).length?`• ${c.days[d].length}`:""}</button>`).join("")}
+      </div>
+      <div style="display:flex;gap:8px">
+        <input id="dayNameInp" type="text" value="${esc(c.dayNames[dIdx]||"")}" placeholder="اسم اليوم (مثال: Push / Pull / Legs)" />
+        <button id="addExBtn" class="btn btn-gold">+ إضافة تمرين</button>
+      </div>
+      <div class="stack" style="gap:8px">
+        ${dayEx.length ? dayEx.map((row, idx) => {
+          const ex = EXERCISES.find(e => e[0] === row[0]);
+          const mus = ex ? ex[1] : "", vid = ex && ex[2] ? (ex[2].startsWith("http") ? ex[2] : `https://youtube.com/shorts/${ex[2]}`) : "";
+          return `
+            <div class="subcard stack" style="gap:8px">
+              <div class="row-between">
+                <div class="row-start">
+                  <span class="badge badge-gold">${idx+1}</span>
+                  <div style="min-width:0"><div class="trunc" style="font-weight:800">${esc(row[0])}</div>${mus?`<div class="sub-muted" style="font-size:11px">${esc(mus)}</div>`:""}</div>
+                </div>
+                <div class="actions">
+                  ${vid ? `<a href="${esc(vid)}" target="_blank" rel="noopener" class="btn btn-red" style="padding:5px 8px">▶ فيديو</a>` : ""}
+                  <button data-del="${idx}" class="btn btn-red del-ex" style="padding:5px 8px">حذف</button>
+                </div>
+              </div>
+              <div class="grid-4">
+                <div><label class="lbl">مجاميع</label><input data-i="${idx}" data-c="1" type="number" min="1" value="${esc(row[1])}" class="ex-in" style="text-align:center" /></div>
+                <div><label class="lbl">عدات</label><input data-i="${idx}" data-c="2" type="text" value="${esc(row[2])}" class="ex-in" style="text-align:center" /></div>
+                <div><label class="lbl">RIR</label><input data-i="${idx}" data-c="3" type="text" value="${esc(row[3])}" class="ex-in" style="text-align:center" /></div>
+                <div><label class="lbl">الراحة</label><input data-i="${idx}" data-c="4" type="text" value="${esc(row[4])}" class="ex-in" style="text-align:center" /></div>
+              </div>
+            </div>
+          `;
+        }).join("") : `<div class="subcard sub-muted" style="text-align:center;padding:26px">لا توجد تمارين في اليوم ${state.activeDay}</div>`}
+      </div>
+    </div>
+  `;
+  box.querySelectorAll(".day-pill").forEach(b => b.addEventListener("click", () => { state.activeDay = b.dataset.day; renderTabWorkout(c, box); }));
+  document.getElementById("dayNameInp").addEventListener("change", e => { pushUndo(`اسم يوم ${state.activeDay}`); c.dayNames[dIdx] = e.target.value; markDirty(); renderTabWorkout(c, box); });
+  document.getElementById("addExBtn").addEventListener("click", () => openPicker("exercise", state.activeDay));
+  box.querySelectorAll(".ex-in").forEach(inp => inp.addEventListener("change", () => {
+    const i = Number(inp.dataset.i), col = Number(inp.dataset.c);
+    pushUndo(`تعديل ${c.days[state.activeDay][i][0]}`);
+    c.days[state.activeDay][i][col] = col === 1 ? (Number(inp.value) || 0) : inp.value;
+    markDirty(); if (col === 1) renderTabWorkout(c, box);
+  }));
+  box.querySelectorAll(".del-ex").forEach(btn => btn.addEventListener("click", () => {
+    const i = Number(btn.dataset.del);
+    pushUndo(`حذف ${c.days[state.activeDay][i][0]}`);
+    c.days[state.activeDay].splice(i, 1);
+    markDirty(); renderTabWorkout(c, box);
+  }));
+}
+
+// ---------- TAB 4: DIET ----------
+function renderTabDiet(c, box) {
+  if (!c.meals) c.meals = {"1":[],"2":[],"3":[],"4":[],"5":[],"6":[]};
+  if (!c.restMeals) c.restMeals = {"1":[],"2":[],"3":[],"4":[],"5":[],"6":[]};
+  if (!c.mealSubs) c.mealSubs = ["(قبل التمرين)","(الفطار)","(سناك)","(الغداء)","(سناك)","(العشاء)"];
+  const mealsObj = state.dietMode === "training" ? c.meals : c.restMeals;
+  const target = calcMacros(c), tot = calcDietTotals(mealsObj);
+  const pct = target.target ? Math.min(100, Math.round((tot.kcal / target.target) * 100)) : 0;
+  box.innerHTML = `
+    <div class="card stack" style="gap:10px">
+      <div class="row-between">
+        <div class="actions">
+          <button id="dTrain" class="tab-btn ${state.dietMode==='training'?'active':''}">🏋️ أيام التمرين</button>
+          <button id="dRest" class="tab-btn ${state.dietMode==='rest'?'active':''}">🛋️ أيام الراحة</button>
+        </div>
+        <strong class="num" style="color:${tot.kcal>target.target+100?'var(--red)':'var(--gold)'}">${tot.kcal} / ${target.target||"—"} kcal (${pct}%)</strong>
+      </div>
+      <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${tot.kcal>target.target+100?'var(--red)':'#facc15'}"></div></div>
+      <div class="grid-3" style="text-align:center;font-size:12px">
+        <div class="subcard num"><strong style="color:var(--green)">بروتين:</strong> ${tot.p}/${target.p}g</div>
+        <div class="subcard num"><strong style="color:var(--sky)">كارب:</strong> ${tot.c}/${target.c}g</div>
+        <div class="subcard num"><strong style="color:var(--gold)">دهون:</strong> ${tot.f}/${target.f}g</div>
+      </div>
+    </div>
+    ${[1,2,3,4,5,6].map(m => {
+      const items = mealsObj[String(m)] || [];
+      let mk=0, mp=0; items.forEach(([fn,q])=>{ const r=calcFoodItem(fn,q); mk+=r.kcal; mp+=r.p; });
+      return `
+        <div class="card stack" style="gap:8px">
+          <div class="row-between">
+            <div class="brand-row">
+              <strong>الوجبة ${m}</strong>
+              <span class="sub-muted">${esc(c.mealSubs[m-1]||"")}</span>
+              ${mk ? `<span class="badge badge-muted num">${Math.round(mk)} kcal • ${mp.toFixed(0)}g P</span>` : ""}
+            </div>
+            <button data-m="${m}" class="btn add-fd" style="color:var(--gold)">+ صنف</button>
+          </div>
+          ${items.length ? items.map(([fn,q],idx)=>{
+            const r = calcFoodItem(fn, q);
+            return `
+              <div class="subcard row-between" style="padding:8px 10px">
+                <div style="min-width:0;flex:1">
+                  <div class="trunc" style="font-weight:700">${esc(fn)}</div>
+                  <div class="sub-muted num" style="font-size:11px">${r.kcal} kcal • ${r.p}P / ${r.c}C / ${r.f}F</div>
+                </div>
+                <div class="actions">
+                  <input data-m="${m}" data-i="${idx}" type="number" min="0" value="${q}" class="fd-qty" style="width:66px;padding:6px;text-align:center" />
+                  <span class="sub-muted" style="width:36px;text-align:center;font-size:11px">${esc(r.unit)}</span>
+                  <button data-m="${m}" data-i="${idx}" class="btn btn-red del-fd" style="padding:5px 8px">✕</button>
+                </div>
+              </div>
+            `;
+          }).join("") : `<div class="sub-muted" style="font-size:12px">فارغة — اضغط «+ صنف» لإضافة طعام</div>`}
+        </div>
+      `;
+    }).join("")}
+  `;
+  document.getElementById("dTrain").addEventListener("click", () => { state.dietMode="training"; renderTabDiet(c, box); });
+  document.getElementById("dRest").addEventListener("click", () => { state.dietMode="rest"; renderTabDiet(c, box); });
+  box.querySelectorAll(".add-fd").forEach(b => b.addEventListener("click", () => openPicker("food", b.dataset.m)));
+  box.querySelectorAll(".fd-qty").forEach(inp => inp.addEventListener("change", () => {
+    const fn = mealsObj[inp.dataset.m][Number(inp.dataset.i)][0];
+    pushUndo(`كمية ${fn}`);
+    mealsObj[inp.dataset.m][Number(inp.dataset.i)][1] = Number(inp.value) || 0;
+    markDirty(); renderTabDiet(c, box);
+  }));
+  box.querySelectorAll(".del-fd").forEach(btn => btn.addEventListener("click", () => {
+    const fn = mealsObj[btn.dataset.m][Number(btn.dataset.i)][0];
+    pushUndo(`حذف ${fn}`);
+    mealsObj[btn.dataset.m].splice(Number(btn.dataset.i), 1);
+    markDirty(); renderTabDiet(c, box);
+  }));
+}
+
+// ---------- TAB 5: PROGRESS ----------
+function renderTabProgress(c, box) {
+  const cks = c.checkins || [];
+  let svg = `<div class="sub-muted" style="text-align:center;padding:24px">سجّل وزنين أو أكتر ليظهر منحنى التقدم</div>`;
+  if (cks.length >= 2) {
+    const ws = cks.map(x => Number(x.weight) || 0);
+    const mn = Math.min(...ws) - 1, mx = Math.max(...ws) + 1;
+    const pts = cks.map((x,i) => `${30+(i/(cks.length-1))*280},${100-((x.weight-mn)/(mx-mn||1))*72}`).join(" ");
+    svg = `<svg viewBox="0 0 340 120" style="width:100%;height:125px"><polyline fill="none" stroke="#facc15" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="${pts}"/>${cks.map((x,i)=>{const px=30+(i/(cks.length-1))*280,py=100-((x.weight-mn)/(mx-mn||1))*72;return `<circle cx="${px}" cy="${py}" r="4.5" fill="#facc15"/><text x="${px}" y="${py-9}" text-anchor="middle" fill="currentColor" font-size="12" font-weight="bold">${x.weight}</text>`;}).join("")}</svg>`;
+  }
+  box.innerHTML = `
+    <div class="card stack">
+      <strong>متابعة الوزن (Check-ins)</strong>
+      <div class="subcard">${svg}</div>
+      <div class="grid-4">
+        <input id="ckW" type="number" step="0.1" placeholder="الوزن (كجم)" />
+        <input id="ckWa" type="number" step="0.5" placeholder="المياه (لتر)" />
+        <input id="ckN" type="text" placeholder="ملاحظة..." />
+        <button id="addCkBtn" class="btn btn-gold">+ تسجيل وزن</button>
+      </div>
+      <div class="stack" style="gap:6px">
+        ${cks.length ? [...cks].reverse().map(x => `<div class="subcard row-between"><span class="mono sub-muted">${esc(x.date)}</span><strong style="color:var(--gold)">${x.weight} كجم</strong><span class="sub-muted">${x.water?x.water+" لتر":"—"}</span><span class="trunc" style="max-width:120px">${esc(x.note||"—")}</span></div>`).join("") : `<div class="sub-muted" style="text-align:center;padding:10px">لا توجد تسجيلات بعد</div>`}
+      </div>
+    </div>
+  `;
+  document.getElementById("addCkBtn").addEventListener("click", async () => {
+    const w = parseFloat(document.getElementById("ckW").value);
+    if (!w) { toast("اكتب الوزن أولاً"); return; }
+    const water = document.getElementById("ckWa").value, note = document.getElementById("ckN").value.trim();
+    pushUndo(`تسجيل وزن ${w}`);
+    c.checkins.push({ date: todayStr(), weight: w, water, note });
+    renderTabProgress(c, box);
+    if (state.isLive) {
+      try { await apiPost("addCheckin", { clientCode: c.code, clientName: c.name, weight: w, water, note }); toast("✅ تم حفظ الوزن في الشيتين"); }
+      catch(e) { toast("⚠️ خطأ في الحفظ: " + e.message); }
+    } else { markDirty(); toast("✅ تم تسجيل الوزن (معاينة)"); }
+  });
+}
+
+// ==================== PICKER ====================
+function openPicker(mode, target) {
+  state.pickerMode = mode; state.pickerTarget = target; state.pickerCat = "الكل";
+  document.getElementById("pickerSearch").value = "";
+  document.getElementById("pickerTitle").textContent = mode === "exercise" ? `إضافة تمرين لليوم ${target}` : `إضافة أكل للوجبة ${target}`;
+  document.getElementById("pickerModal").classList.remove("hidden");
+  renderPicker();
+}
+function renderPicker() {
+  const q = document.getElementById("pickerSearch").value.trim().toLowerCase();
+  const isEx = state.pickerMode === "exercise", src = isEx ? EXERCISES : FOODS;
+  const cats = ["الكل", ...new Set(src.map(x => x[1]).filter(Boolean))];
+  const ce = document.getElementById("pickerCats");
+  ce.innerHTML = cats.map(ct => `<button data-c="${esc(ct)}" class="pill ${state.pickerCat===ct?'active':''}">${esc(ct)}</button>`).join("");
+  ce.querySelectorAll(".pill").forEach(b => b.addEventListener("click", () => { state.pickerCat = b.dataset.c; renderPicker(); }));
+  const flt = src.filter(it => (state.pickerCat==="الكل" || it[1]===state.pickerCat) && (!q || it[0].toLowerCase().includes(q) || (it[1]||"").toLowerCase().includes(q)));
+  const le = document.getElementById("pickerList");
+  le.innerHTML = flt.slice(0, 80).map(it => `
+    <button data-p="${esc(it[0])}" class="subcard row-between pick-it" style="cursor:pointer;text-align:right;width:100%">
+      <div style="min-width:0;flex:1"><div class="trunc" style="font-weight:800">${esc(it[0])}</div><div class="sub-muted" style="font-size:11px">${isEx ? esc(it[1]) : `${esc(it[1])} • ${it[2]} ${esc(it[3])} = ${it[4]} kcal (${it[5]}g P)`}</div></div>
+      <span style="color:var(--gold);font-weight:800">+ إضافة</span>
+    </button>
+  `).join("") || `<div class="sub-muted" style="text-align:center;padding:20px">لا توجد نتائج</div>`;
+  le.querySelectorAll(".pick-it").forEach(b => b.addEventListener("click", () => {
+    const c = getClient(), nm = b.dataset.p;
+    if (isEx) {
+      pushUndo(`إضافة ${nm}`);
+      c.days[state.pickerTarget].push([nm, 3, "10 - 12", "1 - 2", "1 Min"]);
+    } else {
+      const f = lookupFood(nm), mo = state.dietMode === "training" ? c.meals : c.restMeals;
+      pushUndo(`إضافة ${nm}`);
+      mo[state.pickerTarget].push([nm, f ? f[2] : 100]);
+    }
+    markDirty();
+    document.getElementById("pickerModal").classList.add("hidden");
+    renderProfileTab();
+    toast(`تمت إضافة "${nm}" ✅`);
+  }));
+}
+
+// ==================== EVENTS ====================
+document.getElementById("undoBtn").addEventListener("click", performUndo);
+document.getElementById("redoBtn").addEventListener("click", performRedo);
+document.addEventListener("keydown", e => {
+  if (!state.selectedCode) return;
+  if (document.activeElement && ["INPUT","TEXTAREA"].includes(document.activeElement.tagName)) return;
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z" && !e.shiftKey) { e.preventDefault(); performUndo(); }
+  else if ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === "y" || (e.shiftKey && e.key.toLowerCase() === "z"))) { e.preventDefault(); performRedo(); }
+});
+document.getElementById("searchInput").addEventListener("input", e => { state.search = e.target.value; renderOverview(); });
+document.getElementById("refreshBtn").addEventListener("click", loadWorkspace);
+document.querySelectorAll("#filterPills .pill").forEach(b => b.addEventListener("click", () => {
+  state.filter = b.dataset.filter;
+  document.querySelectorAll("#filterPills .pill").forEach(x => x.classList.toggle("active", x.dataset.filter === state.filter));
+  renderOverview();
+}));
+document.querySelectorAll(".kpi-card").forEach(b => b.addEventListener("click", () => {
+  state.filter = b.dataset.kpi;
+  document.querySelectorAll("#filterPills .pill").forEach(x => x.classList.toggle("active", x.dataset.filter === state.filter));
+  renderOverview();
+}));
+document.getElementById("backBtn").addEventListener("click", () => {
+  document.getElementById("profileView").classList.add("hidden");
+  document.getElementById("overviewView").classList.remove("hidden");
+  state.selectedCode = null;
+  renderOverview();
+});
+document.querySelectorAll("#profileTabs .tab-btn").forEach(b => b.addEventListener("click", () => {
+  state.activeTab = b.dataset.tab; renderProfileHeader(); renderProfileTab();
+}));
+
+document.getElementById("saveBtn").addEventListener("click", async () => {
+  const c = getClient(); if (!c) return;
+  const mac = calcMacros(c);
+  const payload = Object.assign({}, c, { target: { kcal: mac.target, p: mac.p, c: mac.c, f: mac.f } });
+  if (!state.isLive) {
+    state.dirty = false; document.getElementById("unsavedDot").classList.add("hidden");
+    toast("✅ تم الحفظ في وضع المعاينة — اربط الشيت من ⚙️ للمزامنة الحقيقية");
+    return;
+  }
+  const btn = document.getElementById("saveBtn");
+  btn.disabled = true;
+  try {
+    await apiPost("saveClient", payload);
+    state.dirty = false;
+    document.getElementById("unsavedDot").classList.add("hidden");
+    toast(`✅ تم حفظ ومزامنة ${c.name} مع الشيت وتطبيق العميل!`);
+  } catch (err) {
+    toast("❌ خطأ في الحفظ: " + err.message);
+  } finally { btn.disabled = false; }
+});
+
+// Add Client
+document.getElementById("addClientBtn").addEventListener("click", () => {
+  document.getElementById("ncCode").value = `OA${CLIENTS.length + 1}`;
+  document.getElementById("ncName").value = "";
+  document.getElementById("ncStart").value = todayStr();
+  document.getElementById("addModal").classList.remove("hidden");
+});
+document.getElementById("closeAddBtn").addEventListener("click", () => document.getElementById("addModal").classList.add("hidden"));
+document.getElementById("confirmAddBtn").addEventListener("click", async () => {
+  const name = document.getElementById("ncName").value.trim(), code = document.getElementById("ncCode").value.trim();
+  if (!name || !code) { toast("اكتب اسم العميل والكود"); return; }
+  if (CLIENTS.some(c => c.code.toUpperCase() === code.toUpperCase())) { toast("الكود مستخدم لعميل تاني!"); return; }
+  const pkg = document.getElementById("ncPkg").value, start = document.getElementById("ncStart").value;
+  const nc = {
+    code, name, pkg, start, end: calcEndDate(start, pkg, 0), freeze: 0,
+    msg: document.getElementById("ncMsg").value.trim(),
+    reqForm: document.getElementById("ncAssess").checked ? "ASSESSMENT" : "",
+    notes:"", email:"", phone:"", gender:"Male", age:25, height:null, weight:null,
+    goal:"", dayNature:"", sleep:"", work:"", trainDays:"", workoutTime:"", mealsPref:"", hasScale:"", source:"", injury:"", meds:"",
+    measures:{ waist:"", hip:"", neck:"", rArm:"", lArm:"", rThigh:"", lThigh:"", rCalf:"", lCalf:"", inbody:"" },
+    cal:{ adj:0, act:1.4, goal:"Loss Weight", delta:350, prot:2.2, fat:0.9 },
+    dayNames:["","","","","",""], days:{"1":[],"2":[],"3":[],"4":[],"5":[],"6":[]},
+    mealSubs:["(قبل التمرين)","(الفطار)","(سناك)","(الغداء)","(سناك)","(العشاء)"],
+    meals:{"1":[],"2":[],"3":[],"4":[],"5":[],"6":[]}, restMeals:{"1":[],"2":[],"3":[],"4":[],"5":[],"6":[]},
+    checkins:[], photos:[]
+  };
+  if (state.isLive) {
+    try { await apiPost("createClient", nc); }
+    catch(err) { toast("❌ خطأ: " + err.message); return; }
+  }
+  CLIENTS.unshift(nc);
+  document.getElementById("addModal").classList.add("hidden");
+  toast(`🎉 تم إنشاء حساب ${name} (${code})`);
+  openProfile(code);
+});
+
+// Picker Modal
+document.getElementById("closePickerBtn").addEventListener("click", () => document.getElementById("pickerModal").classList.add("hidden"));
+document.getElementById("pickerSearch").addEventListener("input", renderPicker);
+
+// API Config Modal
+function openApiModal() {
+  document.getElementById("apiUrlInput").value = getApiUrl();
+  document.getElementById("apiModal").classList.remove("hidden");
+}
+document.getElementById("apiConfigBtn").addEventListener("click", openApiModal);
+document.getElementById("bannerConnectBtn").addEventListener("click", openApiModal);
+document.getElementById("closeApiBtn").addEventListener("click", () => document.getElementById("apiModal").classList.add("hidden"));
+document.getElementById("saveApiBtn").addEventListener("click", () => {
+  const u = document.getElementById("apiUrlInput").value.trim();
+  if (!u || !u.startsWith("https://script.google.com/")) { toast("الصق لينك Apps Script الصحيح (يبدأ بـ https://script.google.com/)"); return; }
+  try { localStorage.setItem(LS_API, u); } catch(e){}
+  document.getElementById("apiModal").classList.add("hidden");
+  loadWorkspace();
+});
+document.getElementById("clearApiBtn").addEventListener("click", () => {
+  try { localStorage.removeItem(LS_API); } catch(e){}
+  document.getElementById("apiModal").classList.add("hidden");
+  loadWorkspace();
+});
+
+// Theme & Logout
+document.getElementById("themeBtn").addEventListener("click", () => {
+  applyTheme(document.documentElement.classList.contains("light") ? "dark" : "light");
+});
+document.getElementById("logoutBtn").addEventListener("click", () => {
+  try { localStorage.removeItem(LS_ADMIN); localStorage.removeItem("oa_code"); localStorage.setItem("oa_out", "1"); } catch(e){}
+  location.href = "./";
+});
+
+// Auth Gate submit
+async function handleGateSubmit() {
+  const val = document.getElementById("gateInput").value.trim();
+  if (await verifyAdminCode(val)) {
+    state.adminCode = val;
+    try { localStorage.setItem(LS_ADMIN, val); } catch(e){}
+    document.getElementById("authGate").classList.add("hidden");
+    document.getElementById("appShell").classList.remove("hidden");
+    loadWorkspace();
+  } else {
+    document.getElementById("gateErr").textContent = "كود الأدمن غير صحيح";
+  }
+}
+document.getElementById("gateBtn").addEventListener("click", handleGateSubmit);
+document.getElementById("gateInput").addEventListener("keydown", e => { if (e.key === "Enter") handleGateSubmit(); });
+
+// ==================== BOOT ====================
+(async function boot() {
+  let th = "dark";
+  try { th = localStorage.getItem(LS_THEME) || "dark"; } catch(e){}
+  applyTheme(th);
+
+  const qCode = new URLSearchParams(location.search).get("code") || "";
+  let saved = "";
+  try { saved = localStorage.getItem(LS_ADMIN) || ""; } catch(e){}
+  const candidate = qCode || saved;
+
+  if (candidate && await verifyAdminCode(candidate)) {
+    state.adminCode = candidate;
+    try { localStorage.setItem(LS_ADMIN, candidate); } catch(e){}
+    // Clean ?code= from URL bar for privacy
+    if (qCode && history.replaceState) history.replaceState(null, "", "admin.html");
+    document.getElementById("appShell").classList.remove("hidden");
+    loadWorkspace();
+  } else {
+    document.getElementById("authGate").classList.remove("hidden");
+  }
+})();
+</script>
+</body>
+</html>
