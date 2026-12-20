@@ -350,7 +350,7 @@ main.view-in{animation:viewIn .34s var(--ease)}
 
       <section class="stack" style="gap:10px">
         <div style="display:flex;gap:8px">
-          <input id="searchInput" type="search" placeholder="ابحث بالاسم أو الكود أو التليفون..." style="background:var(--card)" />
+          <input id="searchInput" type="search" placeholder="ابحث بالاسم أو اليوزر أو التليفون..." style="background:var(--card)" />
           <button id="refreshBtn" class="btn" title="تحديث من الشيت">↻ تحديث</button>
         </div>
         <div id="filterPills" class="scroll-x">
@@ -361,6 +361,7 @@ main.view-in{animation:viewIn .34s var(--ease)}
           <button data-filter="nodate" class="pill">⚪ بدون تاريخ</button>
           <button data-filter="nowork" class="pill">محتاج تمرين</button>
           <button data-filter="nodiet" class="pill">محتاج دايت</button>
+          <button data-filter="noacc" class="pill">من غير حساب</button>
           <button data-filter="draft" class="pill">📝 مسودات</button>
           <button data-filter="injury" class="pill">⚠️ عنده إصابة</button>
         </div>
@@ -428,9 +429,10 @@ main.view-in{animation:viewIn .34s var(--ease)}
       <button id="closeAddBtn" class="btn btn-icon">✕</button>
     </div>
     <div class="grid-2">
-      <div><label class="lbl">اسم العميل *</label><input id="ncName" type="text" placeholder="مثال: أحمد محمود" /></div>
-      <div><label class="lbl">كود الدخول *</label><input id="ncCode" type="text" dir="ltr" class="mono" /></div>
+      <div><label class="lbl" for="ncUser">اليوزر نيم *</label><input id="ncUser" type="text" dir="ltr" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="ahmed.ali" /></div>
+      <div><label class="lbl" for="ncPass">الباسورد * (6 حروف أو أكتر)</label><div style="display:flex;gap:6px"><input id="ncPass" type="text" dir="ltr" autocapitalize="none" autocomplete="off" spellcheck="false" /><button type="button" id="ncGen" class="btn">توليد</button></div></div>
     </div>
+    <div><label class="lbl" for="ncName">الاسم (اختياري، العميل هيكتبه بنفسه في الفورم)</label><input id="ncName" type="text" /></div>
     <div class="grid-2">
       <div>
         <label class="lbl">الباقة</label>
@@ -444,11 +446,8 @@ main.view-in{animation:viewIn .34s var(--ease)}
       <div><label class="lbl">بداية الاشتراك</label><input id="ncStart" type="date" /></div>
     </div>
     <div><label class="lbl">رسالة الكوتش للعميل</label><input id="ncMsg" type="text" value="أهلاً بك في OA Coaching 💪 جاهزين لأقوى نتيجة!" /></div>
-    <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:12px" class="subcard">
-      <input id="ncAssess" type="checkbox" checked style="width:16px;height:16px" />
-      <span>طلب ملء فورم الـ Assessment عند أول دخول</span>
-    </label>
-    <button id="confirmAddBtn" class="btn btn-gold" style="padding:12px;font-size:13px">إنشاء الحساب وإضافته للشيت</button>
+    <div><label class="lbl" for="ncForm">يملا إيه أول ما يدخل؟</label><select id="ncForm"><option value="APPLICATION" selected>فورم البيانات</option><option value="BOTH">فورم البيانات + Assessment</option><option value="ASSESSMENT">Assessment بس</option><option value="">ولا حاجة</option></select></div>
+    <button id="confirmAddBtn" class="btn btn-gold" style="padding:12px;font-size:13px">اعمل الحساب</button>
   </div>
 </div>
 
@@ -488,9 +487,10 @@ main.view-in{animation:viewIn .34s var(--ease)}
 
 <div id="askModal" class="modal-bg hidden" role="dialog" aria-modal="true"><div class="modal-box" ><div class="row-between" style="flex-wrap:nowrap"><strong id="askTitle" style="font-size:16px"></strong><button class="btn btn-icon" data-close aria-label="إغلاق">✕</button></div><div id="askText" class="sub-muted" style="font-size:13px"></div><input id="askInput" type="text" maxlength="80" placeholder="اسم القالب" aria-label="اسم القالب" /><div style="display:flex;gap:8px"><button id="askOk" class="btn btn-gold" style="flex:1">تمام</button><button class="btn" data-close>إلغاء</button></div></div></div>
 <div id="tpModal" class="modal-bg hidden" role="dialog" aria-modal="true"><div class="modal-box" style="height:78vh"><div class="row-between" style="flex-wrap:nowrap"><strong id="tpTitle" style="font-size:15px"></strong><button class="btn btn-icon" data-close aria-label="إغلاق">✕</button></div><div class="scroll-x"><button class="pill" data-src="tpl">القوالب المحفوظة</button><button class="pill" data-src="cl">من عميل تاني</button></div><input id="tpSearch" type="search" placeholder="ابحث..." aria-label="ابحث في القوالب" /><div id="tpBody" style="overflow-y:auto;flex:1"></div></div></div>
+<div id="crModal" class="modal-bg hidden" role="dialog" aria-modal="true"><div class="modal-box"><div class="row-between" style="flex-wrap:nowrap"><strong style="font-size:16px">الحساب جاهز ✅</strong><button class="btn btn-icon" data-close aria-label="إغلاق">✕</button></div><div class="subcard stack" style="gap:10px"><div class="row-between"><span class="sub-muted">اليوزر</span><bdi id="crUser" class="mono" style="font-size:17px;font-weight:700;user-select:all"></bdi></div><div class="row-between"><span class="sub-muted">الباسورد</span><bdi id="crPass" class="mono" style="font-size:17px;font-weight:700;user-select:all"></bdi></div></div><div class="sub-muted">ابعتهم دلوقتي. الباسورد مش هيظهر تاني بعد ما تقفل الصفحة.</div><div style="display:flex;gap:8px"><a id="crWa" class="btn btn-green" target="_blank" rel="noopener" style="flex:1">ابعت واتساب</a><button id="crCopy" class="btn" style="flex:1">انسخ الرسالة</button></div></div></div>
 <div id="cpModal" class="modal-bg hidden" role="dialog" aria-modal="true"><div class="modal-box" ><div class="row-between" style="flex-wrap:nowrap"><strong style="font-size:15px">انسخ اليوم في</strong><button class="btn btn-icon" data-close aria-label="إغلاق">✕</button></div><div id="cpBody"></div></div></div>
 <div id="vidModal" class="modal-bg hidden" role="dialog" aria-modal="true"><div class="modal-box" ><div class="row-between" style="flex-wrap:nowrap"><strong id="vidTitle" class="trunc" dir="auto"></strong><button class="btn btn-icon" data-close aria-label="إغلاق">✕</button></div><div id="vidBox" class="vid-box"></div><a id="vidOpen" class="btn" target="_blank" rel="noopener">افتح على يوتيوب</a></div></div>
-<div id="palModal" class="modal-bg hidden" role="dialog" aria-modal="true"><div class="modal-box" ><div class="row-between" style="flex-wrap:nowrap"><strong>بحث سريع</strong><button class="btn btn-icon" data-close aria-label="إغلاق">✕</button></div><input id="palInput" type="search" placeholder="اسم العميل أو الكود أو صفحة..." aria-label="بحث سريع" /><div id="palList" style="overflow-y:auto;max-height:52vh"></div></div></div>
+<div id="palModal" class="modal-bg hidden" role="dialog" aria-modal="true"><div class="modal-box" ><div class="row-between" style="flex-wrap:nowrap"><strong>بحث سريع</strong><button class="btn btn-icon" data-close aria-label="إغلاق">✕</button></div><input id="palInput" type="search" placeholder="اسم العميل أو اليوزر أو صفحة..." aria-label="بحث سريع" /><div id="palList" style="overflow-y:auto;max-height:52vh"></div></div></div>
 <div id="toast" role="status" class="toast hidden"></div>
 
 <script>
@@ -715,7 +715,7 @@ async function loadWorkspace() {
     EXERCISES = data.exercises || [];
     FOODS = data.foods || [];
     state.isLive = true;
-    TEMPLATES = (data.templates || []).reverse(); tplOn = Array.isArray(data.templates);
+    TEMPLATES = (data.templates || []).reverse(); tplOn = Array.isArray(data.templates); accOn = !!data.accounts;
     applyDrafts(data.drafts);
     document.getElementById("syncModeBadge").textContent = "Live 2-Way";
     document.getElementById("syncModeBadge").className = "badge badge-green";
@@ -779,7 +779,8 @@ function calcDietTotals(mealsObj) {
 function getClient() { return CLIENTS.find(c => c.code === state.selectedCode); }
 function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
 function waLink(c) {
-  const txt = `https://omaratlam.com/coaching?code=${c.code}\nأهلاً يا ${c.name} 💪\nده لينك برنامجك الخاص على OA Coaching\nالكود الخاص بك: ${c.code}`;
+  const pw = CREDS[c.code], u = c.username || c.code.toLowerCase(), nm = c.name && c.name !== u ? " يا " + c.name : "";
+  const txt = `أهلاً${nm} 💪\nده لينك برنامجك على OA Coaching:\nhttps://omaratlam.com/coaching\n\nاليوزر: ${u}${c.hasAccount ? (pw ? "\nالباسورد: " + pw : "\nالباسورد: اللي بعتهولك قبل كده") : ""}`;
   return `https://wa.me/${(c.phone || "").replace(/[^0-9]/g, "")}?text=${encodeURIComponent(txt)}`;
 }
 
@@ -1075,8 +1076,9 @@ function renderOverview() {
     if (state.filter === "injury" && !c.injury) return false;
     if (state.filter === "nowork" && (hasWorkout(c) || !isCurrent(c))) return false;
     if (state.filter === "nodiet" && (hasDiet(c) || !isCurrent(c))) return false;
+    if (state.filter === "noacc" && c.hasAccount) return false;
     if (state.filter === "draft" && !changedFields(c).length) return false;
-    if (q && !(c.name.toLowerCase().includes(q) || c.code.toLowerCase().includes(q) || (c.phone||"").includes(q))) return false;
+    if (q && !(c.name.toLowerCase().includes(q) || c.code.toLowerCase().includes(q) || uname(c).includes(q) || String(c.phone||"").includes(q))) return false;
     return true;
   });
 
@@ -1099,7 +1101,7 @@ function renderOverview() {
             <div class="avatar">${esc(init)}</div>
             <div style="min-width:0">
               <div class="trunc" style="font-weight:800">${esc(c.name)}</div>
-              <div class="sub-muted"><span class="mono">${esc(c.code)}</span>${c.pkg ? ` • ${esc(c.pkg)}` : ""}</div>
+              <div class="sub-muted"><bdi class="mono">${esc(uname(c))}</bdi>${c.pkg ? ` • ${esc(c.pkg)}` : ""}</div>
             </div>
           </div>
           <div style="display:flex;flex-direction:column;gap:4px;align-items:flex-end"><span class="badge ${st.cls}">${st.label}</span>${changedFields(c).length ? `<span class="badge badge-gold">📝 مسودة ماتبعتتش</span>` : ""}</div>
@@ -1143,12 +1145,12 @@ function renderProfileHeader() {
   const st = getStatus(c);
   document.getElementById("pAvatar").textContent = c.name.trim().split(/\s+/).slice(0,2).map(w=>w[0]).join("");
   document.getElementById("pName").textContent = c.name;
-  document.getElementById("pCode").textContent = c.code;
+  document.getElementById("pCode").textContent = uname(c);
   document.getElementById("pSub").innerHTML = `<bdi>${esc(c.pkg || "بدون باقة")}</bdi> • <bdi>${esc(st.rem)}</bdi>${c.end ? ` • ينتهي <bdi>${esc(c.end)}</bdi>` : ""}`;
   const sp = document.getElementById("pStatus");
   sp.textContent = st.label; sp.className = `badge ${st.cls}`;
   document.getElementById("waBtn").href = waLink(c);
-  document.getElementById("viewAsBtn").href = CLIENT_APP_URL + "?code=" + encodeURIComponent(c.code);
+  document.getElementById("viewAsBtn").href = CLIENT_APP_URL + "?code=" + encodeURIComponent(c.code) + "&sid=" + encodeURIComponent(c.code);
   document.querySelectorAll("#profileTabs .tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === state.activeTab));
   const at = document.querySelector("#profileTabs .active"), tb = document.getElementById("profileTabs");
   if (at) tb.scrollLeft += at.getBoundingClientRect().left - tb.getBoundingClientRect().left - (tb.clientWidth - at.offsetWidth) / 2;
@@ -1170,13 +1172,14 @@ function renderTabOverview(c, box) {
   const whr = (m.waist && m.hip) ? (Number(m.waist)/Number(m.hip)).toFixed(2) : "—";
   box.innerHTML = `
     ${c.injury ? `<div class="banner-warn"><div><strong style="color:var(--gold)">⚠️ تنبيه إصابة / صحة</strong><div style="margin-top:3px;font-size:13px">${esc(c.injury)}${c.meds ? ` • <strong>علاج:</strong> ${esc(c.meds)}` : ""}</div></div></div>` : ""}
+    ${accountCard(c)}
     <div class="card stack">
       <div class="row-between"><strong>إدارة الاشتراك وإعدادات التطبيق</strong><span class="sub-muted">مزامنة فورية</span></div>
       <div class="grid-4">
         <div><label class="lbl">الباقة</label><select id="ovPkg"><option value="">بدون</option>${["1 Month","2 Months","3 Months","6 Months"].map(p=>`<option value="${p}" ${c.pkg===p?"selected":""}>${p}</option>`).join("")}</select></div>
         <div><label class="lbl">بداية الاشتراك</label><input id="ovStart" type="date" value="${esc(c.start)}" /></div>
         <div><label class="lbl">فريز (أيام)</label><input id="ovFreeze" type="number" min="0" value="${c.freeze||0}" /></div>
-        <div><label class="lbl">الفورم المطلوب</label><select id="ovForm"><option value="" ${!c.reqForm?"selected":""}>لا يوجد</option><option value="ASSESSMENT" ${c.reqForm==="ASSESSMENT"?"selected":""}>ASSESSMENT 📊</option></select></div>
+        <div><label class="lbl">الفورم المطلوب</label><select id="ovForm">${[["","لا يوجد"],["APPLICATION","فورم البيانات"],["ASSESSMENT","Assessment"],["BOTH","الاتنين"]].map(([v,n])=>`<option value="${v}" ${(c.reqForm||"")===v?"selected":""}>${n}</option>`).join("")}</select></div>
       </div>
       <div class="grid-2">
         <div><label class="lbl">رسالة الكوتش (تظهر للعميل)</label><input id="ovMsg" type="text" value="${esc(c.msg)}" placeholder="رسالة تشجيعية للعميل..." /></div>
@@ -1196,6 +1199,7 @@ function renderTabOverview(c, box) {
       </div>
     </div>
   `;
+  bindAccountCard(c);
   ["ovPkg","ovStart","ovFreeze","ovForm","ovMsg","ovNotes"].forEach(id => {
     document.getElementById(id).addEventListener("change", () => {
       pushUndo("تعديل الاشتراك");
@@ -1655,7 +1659,61 @@ const IC = {
 };
 const $ = id => document.getElementById(id);
 const VIEWS = { home:"homeView", overview:"overviewView", library:"libView", templates:"tplView", profile:"profileView" };
-let TEMPLATES = [], tplOn = false;
+let TEMPLATES = [], tplOn = false, accOn = false;
+// ---------- حسابات العملاء ----------
+const CREDS = {}; // الباسورد بيفضل في الصفحة دي بس لحد ما تقفلها، عشان رسالة الواتساب
+const normUser = u => String(u || "").trim().toLowerCase();
+const uname = c => c.username || c.code.toLowerCase();
+const ACC_ERR = { BAD_USERNAME:"اليوزر: حروف إنجليزي وأرقام بس، من 3 لـ 24 (ينفع . _ -)", SHORT_PASSWORD:"الباسورد لازم يكون 6 حروف على الأقل", USERNAME_TAKEN:"اليوزر ده مستخدم لعميل تاني", UNKNOWN_ACTION:"السيرفر محتاج تحديث" };
+const accMsg = e => ACC_ERR[e] || "ماتمّش: " + e;
+function accError(u, p, needPass, self) {
+  if (!/^[a-z0-9][a-z0-9._-]{2,23}$/.test(u) || u === "admin") return ACC_ERR.BAD_USERNAME;
+  if (p ? p.length < 6 : needPass) return ACC_ERR.SHORT_PASSWORD;
+  if (CLIENTS.some(c => c !== self && (normUser(c.username) === u || c.code.toLowerCase() === u))) return ACC_ERR.USERNAME_TAKEN;
+  return "";
+}
+function genPass() { const abc = "abcdefghjkmnpqrstuvwxyz23456789", r = crypto.getRandomValues(new Uint32Array(8)); return Array.from(r, x => abc[x % abc.length]).join(""); }
+function accountCard(c) {
+  if (!accOn) return "";
+  return `<div class="card stack">
+    <div class="row-between"><strong>حساب الدخول</strong><span class="st ${c.hasAccount ? "ok" : "no"}">${c.hasAccount ? "مفعّل" : "لسه بالكود القديم"}</span></div>
+    <div class="grid-2">
+      <div><label class="lbl" for="acUser">اليوزر نيم</label><input id="acUser" type="text" dir="ltr" autocapitalize="none" autocomplete="off" spellcheck="false" value="${esc(c.hasAccount ? c.username : "")}" placeholder="ahmed.ali" /></div>
+      <div><label class="lbl" for="acPass">${c.hasAccount ? "باسورد جديد (سيبه فاضي لو مش هتغيّره)" : "الباسورد"}</label><div style="display:flex;gap:6px"><input id="acPass" type="text" dir="ltr" autocapitalize="none" autocomplete="off" spellcheck="false" /><button id="acGen" class="btn">توليد</button></div></div>
+    </div>
+    <div class="row-between"><span class="sub-muted" style="flex:1;min-width:200px">${c.hasAccount ? "الباسورد متخزن مشفّر ومحدش يقدر يشوفه. لو العميل نسيه، اعمله واحد جديد." : "أول ما تعمل الحساب، الكود القديم هيقف والعميل هيدخل باليوزر والباسورد."}</span><button id="acSave" class="btn btn-gold">${c.hasAccount ? "احفظ الحساب" : "اعمل الحساب"}</button></div>
+  </div>`;
+}
+function bindAccountCard(c) {
+  if (!$("acSave")) return;
+  $("acGen").addEventListener("click", () => { $("acPass").value = genPass(); });
+  $("acSave").addEventListener("click", async () => {
+    const u = normUser($("acUser").value), p = $("acPass").value.trim();
+    const bad = accError(u, p, !c.hasAccount, c); if (bad) { toast(bad); return; }
+    if (c.hasAccount && !p && u === c.username) { toast("مفيش حاجة اتغيرت"); return; }
+    if (c.hasAccount && p && !await ask({ title:"باسورد جديد", text:"العميل هيخرج من كل أجهزته ولازم يدخل بالباسورد الجديد.", ok:"غيّره" })) return;
+    const b = $("acSave"); if (b) b.disabled = true; toast("⏳ بيحفظ الحساب…");
+    try {
+      const r = await apiPost("setAccount", { clientCode:c.code, username:u, password:p });
+      const now = findClient(c.code) || c; now.username = r.username; now.hasAccount = true;
+      if (getClient() === now) { renderProfileHeader(); renderProfileTab(); }
+      if (p) showCreds(now, p); else toast("✅ اتغيّر اليوزر");
+    } catch(e) { toast("❌ " + accMsg(e.message)); if (b) b.disabled = false; }
+  });
+}
+function showCreds(c, pass) {
+  CREDS[c.code] = pass; renderProfileHeader(); $("toast").classList.add("hidden");
+  $("crUser").textContent = c.username; $("crPass").textContent = pass; $("crWa").href = waLink(c);
+  $("crCopy").onclick = () => { const t = decodeURIComponent(waLink(c).split("text=")[1]); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast("✅ اتنسخت الرسالة"), () => toast("المتصفح منع النسخ، انسخهم بإيدك")); };
+  $("crModal").classList.remove("hidden");
+}
+async function openAsClient(c, w) {
+  let token = c.code;
+  try { token = (await apiPost("previewToken", { clientCode:c.code })).token; }
+  catch(e) { if (w) w.close(); toast("❌ ماقدرتش أفتح تطبيق العميل: " + e.message); return; }
+  const url = CLIENT_APP_URL + "?code=" + encodeURIComponent(token) + "&sid=" + encodeURIComponent(c.code);
+  if (w) w.location.href = url; else location.href = url;
+}
 state.view = "home"; state.libTab = "ex"; state.libCat = "الكل"; state.libQ = ""; state.libN = 40; state.tplTab = "day";
 
 function initials(n) { return String(n || "").trim().split(/\s+/).slice(0, 2).map(w => w[0] || "").join(""); }
@@ -1706,6 +1764,7 @@ function renderHome() {
   cks.sort((a, b) => String(b[1].date).localeCompare(String(a[1].date)));
   $("homeCols").innerHTML =
     (drafts.length ? listCard("مسودات ماتبعتتش", drafts, "") : "") +
+    (accOn && CLIENTS.some(c => !c.hasAccount) ? listCard("لسه من غير يوزر وباسورد", CLIENTS.filter(c => !c.hasAccount).map(c => rowItem(c, "بيدخل بالكود القديم: " + esc(c.code), `<span class="badge badge-gold">اعمل حساب</span>`)), "") : "") +
     listCard("محتاجين برنامج", need, "كل العملاء عندهم تمرين ودايت 👏") +
     listCard("تجديد الاشتراك", soon.map(([c, st]) => rowItem(c, esc(st.key === "expired" ? st.rem : "باقي " + st.rem), `<span class="badge ${st.cls}">${st.key === "expired" ? "منتهي" : "قرب يخلص"}</span>`)), "مفيش اشتراكات قربت تخلص") +
     listCard("آخر المتابعات", cks.map(([c, k]) => rowItem(c, `${esc(k.date)}${k.note ? " • " + esc(String(k.note).slice(0, 40)) : ""}`, k.weight ? `<span class="badge badge-muted num">${esc(k.weight)} كجم</span>` : "", "progress")), "لسه مفيش متابعات متسجلة");
@@ -1846,8 +1905,8 @@ function openPalette() { $("palModal").classList.remove("hidden"); $("palInput")
 function drawPalette() {
   const q = $("palInput").value.trim().toLowerCase();
   const pages = [["home","الرئيسية",IC.home],["overview","العملاء",IC.users],["library","المكتبة",IC.dumb],["templates","القوالب",IC.layers]].filter(p => !q || p[1].includes(q));
-  const cl = CLIENTS.filter(c => !q || c.name.toLowerCase().includes(q) || c.code.toLowerCase().includes(q) || String(c.phone || "").includes(q)).slice(0, 8);
-  const items = cl.map(c => `<button class="row-item" data-pc="${esc(c.code)}"><span class="avatar">${esc(initials(c.name))}</span><span class="m"><span style="display:block;font-weight:700">${esc(c.name)}</span><span class="sub-muted mono">${esc(c.code)}</span></span></button>`).concat(pages.map(p => `<button class="row-item" data-pv="${p[0]}">${p[2]}<span class="m" style="font-weight:600">${p[1]}</span></button>`));
+  const cl = CLIENTS.filter(c => !q || c.name.toLowerCase().includes(q) || uname(c).includes(q) || c.code.toLowerCase().includes(q) || String(c.phone || "").includes(q)).slice(0, 8);
+  const items = cl.map(c => `<button class="row-item" data-pc="${esc(c.code)}"><span class="avatar">${esc(initials(c.name))}</span><span class="m"><span style="display:block;font-weight:700">${esc(c.name)}</span><bdi class="sub-muted mono">${esc(uname(c))}</bdi></span></button>`).concat(pages.map(p => `<button class="row-item" data-pv="${p[0]}">${p[2]}<span class="m" style="font-weight:600">${p[1]}</span></button>`));
   $("palList").innerHTML = items.join("") || `<div class="empty">مفيش نتايج</div>`;
   const bs = [...$("palList").querySelectorAll(".row-item")]; palSel = Math.max(0, Math.min(palSel, bs.length - 1)); if (bs[palSel]) bs[palSel].classList.add("sel");
   bs.forEach(b => b.addEventListener("click", () => { $("palModal").classList.add("hidden"); b.dataset.pc ? openProfile(b.dataset.pc) : showView(b.dataset.pv); }));
@@ -1861,6 +1920,11 @@ function renderNavCounts() { document.querySelectorAll('[data-nav="overview"] .c
   document.querySelectorAll("[data-nav]").forEach(b => b.addEventListener("click", () => showView(b.dataset.nav)));
   document.querySelectorAll("[data-ic]").forEach(e => e.insertAdjacentHTML("afterbegin", IC[e.dataset.ic]));
   document.querySelectorAll("[data-pal]").forEach(b => b.addEventListener("click", openPalette));
+  $("ncGen").addEventListener("click", () => { $("ncPass").value = genPass(); });
+  $("viewAsBtn").addEventListener("click", e => {
+    const c = getClient(); if (!c || !c.hasAccount) return;
+    e.preventDefault(); const w = window.open("", "_blank"); if (w) w.opener = null; openAsClient(c, w);
+  });
   $("homeAdd").addEventListener("click", () => $("addClientBtn").click());
   $("palInput").addEventListener("input", () => { palSel = 0; drawPalette(); });
   $("palInput").addEventListener("keydown", e => {
@@ -1968,21 +2032,21 @@ document.getElementById("discardBtn").addEventListener("click", () => {
 
 // Add Client
 document.getElementById("addClientBtn").addEventListener("click", () => {
-  document.getElementById("ncCode").value = `OA${CLIENTS.length + 1}`;
-  document.getElementById("ncName").value = "";
+  ["ncUser","ncPass","ncName"].forEach(id => { $(id).value = ""; });
   document.getElementById("ncStart").value = todayStr();
   document.getElementById("addModal").classList.remove("hidden");
 });
 document.getElementById("closeAddBtn").addEventListener("click", () => document.getElementById("addModal").classList.add("hidden"));
 document.getElementById("confirmAddBtn").addEventListener("click", async () => {
-  const name = document.getElementById("ncName").value.trim(), code = document.getElementById("ncCode").value.trim();
-  if (!name || !code) { toast("اكتب اسم العميل والكود"); return; }
-  if (CLIENTS.some(c => c.code.toUpperCase() === code.toUpperCase())) { toast("الكود مستخدم لعميل تاني!"); return; }
+  const username = normUser($("ncUser").value), password = $("ncPass").value.trim(), name = $("ncName").value.trim() || username;
+  const bad = accError(username, password, true); if (bad) { toast(bad); return; }
+  const btn = $("confirmAddBtn");
+  const code = "OA" + (Math.max(0, ...CLIENTS.map(c => Number((c.code.match(/^OA(\d{1,9})$/i) || [])[1]) || 0)) + 1);
   const pkg = document.getElementById("ncPkg").value, start = document.getElementById("ncStart").value;
   const nc = {
-    code, name, pkg, start, end: calcEndDate(start, pkg, 0), freeze: 0,
+    code, name, username, hasAccount: true, pkg, start, end: calcEndDate(start, pkg, 0), freeze: 0,
     msg: document.getElementById("ncMsg").value.trim(),
-    reqForm: document.getElementById("ncAssess").checked ? "ASSESSMENT" : "",
+    reqForm: $("ncForm").value,
     notes:"", email:"", phone:"", gender:"Male", age:25, height:null, weight:null,
     goal:"", dayNature:"", sleep:"", work:"", trainDays:"", workoutTime:"", mealsPref:"", hasScale:"", source:"", injury:"", meds:"",
     measures:{ waist:"", hip:"", neck:"", rArm:"", lArm:"", rThigh:"", lThigh:"", rCalf:"", lCalf:"", inbody:"" },
@@ -1993,14 +2057,17 @@ document.getElementById("confirmAddBtn").addEventListener("click", async () => {
     checkins:[], photos:[]
   };
   if (state.isLive) {
-    try { await apiPost("createClient", nc); }
-    catch(err) { toast("❌ خطأ: " + err.message); return; }
+    if (!accOn) { toast("حسابات اليوزر لسه محتاجة تحديث السيرفر"); return; }
+    btn.disabled = true; toast("⏳ بيعمل الحساب…");
+    try { await apiPost("createClient", Object.assign({}, nc, { password })); }
+    catch(err) { toast("❌ " + accMsg(err.message)); return; }
+    finally { btn.disabled = false; }
   }
   SERVER[nc.code] = snapFields(nc); SYNCED[nc.code] = snapFields(nc); DBASE[nc.code] = {}; REV[nc.code] = "";
   CLIENTS.unshift(nc);
   document.getElementById("addModal").classList.add("hidden");
-  toast(`🎉 تم إنشاء حساب ${name} (${code})`);
   openProfile(code);
+  showCreds(nc, password);
 });
 
 // Picker Modal
