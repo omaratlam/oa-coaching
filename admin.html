@@ -153,7 +153,89 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold)}
 .spinner{width:28px;height:28px;border:3px solid var(--border);border-top-color:#facc15;border-radius:50%;animation:spin .8s linear infinite;margin:0 auto}
 @keyframes spin{to{transform:rotate(360deg)}}
 label.lbl{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+
+/* ==================== OA CONSOLE (الشكل الجديد) ==================== */
+:root{--bg:#060607;--card:#101114;--card-2:#17181d;--border:#24262d;--radius:20px;--ease:cubic-bezier(.22,.8,.3,1);--side:236px;--shadow:0 18px 50px rgba(0,0,0,.35)}
+html.light{--shadow:0 18px 50px rgba(15,23,42,.10)}
+html,body{font-family:'IBM Plex Sans Arabic',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif}
+button,input,select,textarea{font-family:inherit}
+svg.i{width:20px;height:20px;flex-shrink:0;display:block}
+.btn svg.i{width:17px;height:17px}
+.btn,.pill,.tab-btn{border-radius:999px;transition:transform .18s var(--ease),background .18s,border-color .18s,opacity .18s}
+.btn:active:not(:disabled),.pill:active,.tab-btn:active{transform:scale(.96)}
+.btn-gold,.pill.active,.tab-btn.active{background:linear-gradient(135deg,#fbbf24,#facc15);border-color:transparent;color:#0a0a0a}
+.btn-icon{width:38px;height:38px;padding:0}
+input,select,textarea{border-radius:14px;transition:border-color .18s,box-shadow .18s}
+input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px var(--gold-bg)}
+button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.card{padding:16px}.subcard{border-radius:16px}
+.wrap{max-width:1180px}
+.topbar{background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.topbar-in{max-width:1180px}
+.loading main{display:none !important}
+main.view-in{animation:viewIn .34s var(--ease)}
+@keyframes viewIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.sk{border-radius:20px;background:linear-gradient(100deg,var(--card) 35%,var(--card-2) 50%,var(--card) 65%);background-size:220% 100%;animation:sk 1.3s linear infinite}
+@keyframes sk{from{background-position:120% 0}to{background-position:-100% 0}}
+.client-card,.kpi-card,.lib-card{transition:transform .22s var(--ease),border-color .2s,box-shadow .22s}
+@media(hover:hover){.client-card:hover,.kpi-card:hover,.lib-card:hover{transform:translateY(-3px);box-shadow:var(--shadow)}}
+.modal-bg{animation:fadeIn .18s}.modal-box{animation:sheetIn .28s var(--ease);border-radius:26px 26px 0 0;padding:20px}
+@media(min-width:640px){.modal-box{border-radius:26px}}
+@keyframes fadeIn{from{opacity:0}}@keyframes sheetIn{from{transform:translateY(26px);opacity:0}}
+.toast{border-radius:999px;animation:sheetIn .25s var(--ease)}
+
+/* Sidebar + bottom nav */
+.side{display:none}
+.nav-a{display:flex;align-items:center;gap:11px;width:100%;padding:11px 13px;border:0;border-radius:14px;background:none;color:var(--muted);font-weight:600;font-size:14px;cursor:pointer;text-align:start;transition:background .18s,color .18s}
+.nav-a:hover{background:var(--card-2);color:var(--fg)}
+.nav-a.active{background:var(--gold-bg);color:var(--gold)}
+.nav-a .cnt{margin-inline-start:auto;font-size:11px;font-weight:700;padding:1px 8px;border-radius:99px;background:var(--card-2);color:var(--muted)}
+.nav-h{font-size:11px;color:var(--muted);font-weight:700;padding:14px 13px 5px}
+.bot{position:fixed;inset-inline:0;bottom:0;z-index:45;display:grid;grid-template-columns:repeat(5,1fr);background:color-mix(in srgb,var(--card) 90%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--border);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+.bot button{border:0;background:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:600;padding:6px 0;border-radius:14px;cursor:pointer;transition:color .18s,transform .18s var(--ease)}
+.bot button:active{transform:scale(.92)}.bot button.active{color:var(--gold)}
+.wrap{padding-bottom:110px}.toast{bottom:calc(84px + env(safe-area-inset-bottom))}
+@media(min-width:960px){
+  .side{display:flex;flex-direction:column;position:fixed;inset-block:0;inset-inline-start:0;width:var(--side);z-index:50;background:var(--card);border-inline-end:1px solid var(--border);padding:18px 12px;overflow-y:auto}
+  .bot{display:none}#appShell{padding-inline-start:var(--side)}.wrap{padding-bottom:60px}.toast{bottom:22px}
+  .topbar .brand img{display:none}
+}
+/* Home */
+.hero{position:relative;overflow:hidden;background:radial-gradient(120% 160% at 100% 0,rgba(250,204,21,.20),transparent 55%),radial-gradient(90% 140% at 0 100%,rgba(220,38,38,.16),transparent 60%),var(--card);padding:24px 20px}
+.hero h1{margin:4px 0 16px;font-size:27px;font-weight:700;line-height:1.3;text-wrap:balance}
+.sec-h{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px}
+.home-cols{display:grid;gap:14px}@media(min-width:860px){.home-cols{grid-template-columns:1fr 1fr;align-items:start}}
+.row-item{display:flex;align-items:center;gap:11px;width:100%;padding:10px;border:0;background:none;color:var(--fg);border-radius:16px;cursor:pointer;text-align:start;transition:background .18s}
+.row-item:hover,.row-item.sel{background:var(--card-2)}
+.row-item .m{flex:1;min-width:0}
+.empty{text-align:center;color:var(--muted);padding:26px 12px;font-size:13px}
+.st{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:5px 10px;border-radius:99px;background:var(--card-2);color:var(--muted)}
+.st::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.st.ok{color:var(--green);background:var(--green-bg)}.st.no{color:var(--gold);background:var(--gold-bg)}
+/* Library */
+.lib-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(min-width:700px){.lib-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(min-width:1100px){.lib-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.lib-card{border:1px solid var(--border);background:var(--card);border-radius:20px;overflow:hidden;padding:0;text-align:start;color:var(--fg);cursor:pointer;display:block;width:100%}
+.lib-thumb{position:relative;aspect-ratio:4/3;background:var(--card-2) center/cover;display:flex;align-items:center;justify-content:center}
+.lib-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.lib-thumb span{position:relative;width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;display:flex;align-items:center;justify-content:center}
+.mac{display:flex;flex-wrap:wrap;gap:6px;font-size:12px;font-weight:600}
+.mac span{padding:3px 9px;border-radius:99px;background:var(--card-2)}
+.mac .p{color:var(--green)}.mac .c{color:var(--sky)}.mac .f{color:var(--gold)}
+.vid-box{aspect-ratio:9/16;max-height:68vh;margin:0 auto;width:100%;max-width:340px;border-radius:20px;overflow:hidden;background:#000}
+.vid-box iframe{width:100%;height:100%;border:0;display:block}
+.toolbar{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}.toolbar::-webkit-scrollbar{display:none}.toolbar .btn{flex-shrink:0}
+.fd-row{display:flex;align-items:center;gap:9px;padding:9px 10px}
+.fd-row .ex-grip{width:32px;min-height:44px;font-size:13px}
+.fd-main{flex:1;min-width:0}
+@media(max-width:639px){.fd-row{flex-wrap:wrap}.fd-main{flex-basis:calc(100% - 50px)}.fd-row .actions{margin-inline-start:41px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important}}
+#logoutBtn{width:auto;padding:0 14px}
+.cnt:empty{display:none}
+@media(min-width:960px){.topbar .brand img{display:none !important}}
 </style>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
 </head>
 <body>
 
@@ -174,6 +256,13 @@ label.lbl{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
 
 <!-- ==================== MAIN APP ==================== -->
 <div id="appShell" class="hidden">
+  <aside class="side" aria-label="القايمة الرئيسية">
+    <div class="row-start" style="padding:2px 10px 14px"><img src="oa-logo.png" alt="" style="height:30px"><div><div style="font-weight:700">OA Coaching</div><div class="sub-muted">لوحة الكوتش</div></div></div>
+    <button class="nav-a" data-pal data-ic="search" style="border:1px solid var(--border)"><span>بحث سريع</span><span class="cnt mono" dir="ltr">Ctrl K</span></button>
+    <div class="nav-h">الإدارة</div>
+    <nav id="sideNav" class="stack" style="gap:3px"></nav>
+  </aside>
+  <nav id="botNav" class="bot" aria-label="التنقل"></nav>
   <header class="topbar">
     <div class="topbar-in">
       <div class="brand">
@@ -208,13 +297,18 @@ label.lbl{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
     </div>
 
     <!-- Loading Overlay -->
-    <div id="loadingBox" class="hidden pad" style="text-align:center;padding-top:60px">
-      <div class="spinner"></div>
-      <div class="sub-muted" style="margin-top:12px">جاري تحميل بيانات عملائك من Google Sheets...</div>
+    <div id="loadingBox" class="hidden pad" style="text-align:center">
+      <div class="stack" aria-hidden="true"><div class="sk" style="height:150px"></div><div class="grid-kpi"><div class="sk" style="height:86px"></div><div class="sk" style="height:86px"></div><div class="sk" style="height:86px"></div><div class="sk" style="height:86px"></div></div><div class="sk" style="height:220px"></div></div>
+      <div class="sub-muted" role="status" style="margin-top:14px">بنحمّل بيانات عملائك…</div>
     </div>
 
     <!-- ==================== VIEW 1: OVERVIEW ==================== -->
-    <main id="overviewView" class="pad stack">
+    <main id="homeView" class="pad stack">
+      <section class="card hero">
+        <div id="helloLine" class="sub-muted"></div>
+        <h1>أهلاً يا كوتش عمر</h1>
+        <div class="actions" style="flex-wrap:wrap"><button id="homeAdd" class="btn btn-gold" data-ic="plus">عميل جديد</button><button class="btn" data-pal data-ic="search">دوّر على عميل</button></div>
+      </section>
       <section class="grid-kpi">
         <div data-kpi="all" class="card kpi-card">
           <div class="sub-muted">إجمالي العملاء</div>
@@ -233,6 +327,26 @@ label.lbl{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
           <div id="kpiInjury" class="kpi-val" style="color:var(--gold)">0</div>
         </div>
       </section>
+      <div id="homeCols" class="home-cols"></div>
+    </main>
+
+    <main id="libView" class="hidden pad stack">
+      <div class="row-between"><h2 style="margin:0;font-size:21px">المكتبة</h2><span id="libCount" class="badge badge-muted num"></span></div>
+      <div class="scroll-x"><button class="tab-btn active" data-lib="ex" data-ic="dumb" style="display:inline-flex;gap:7px;align-items:center">التمارين</button><button class="tab-btn" data-lib="food" data-ic="food" style="display:inline-flex;gap:7px;align-items:center">الأكل</button></div>
+      <input id="libSearch" type="search" placeholder="ابحث بالاسم أو العضلة أو النوع..." style="background:var(--card)" />
+      <div id="libCats" class="scroll-x"></div>
+      <div id="libGrid" class="lib-grid"></div>
+      <button id="libMore" class="btn hidden" style="padding:12px">عرض المزيد</button>
+    </main>
+
+    <main id="tplView" class="hidden pad stack">
+      <div><h2 style="margin:0;font-size:21px">القوالب</h2><div class="sub-muted">احفظ اليوم أو الوجبة مرة، واستخدمها مع أي عميل</div></div>
+      <div id="tplTabs" class="scroll-x"></div>
+      <div id="tplList" class="grid-2"></div>
+    </main>
+
+    <main id="overviewView" class="hidden pad stack">
+      <h2 style="margin:0;font-size:21px">العملاء</h2>
 
       <section class="stack" style="gap:10px">
         <div style="display:flex;gap:8px">
@@ -245,6 +359,9 @@ label.lbl{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
           <button data-filter="soon" class="pill">🟡 ينتهي قريباً</button>
           <button data-filter="expired" class="pill">🔴 منتهي</button>
           <button data-filter="nodate" class="pill">⚪ بدون تاريخ</button>
+          <button data-filter="nowork" class="pill">محتاج تمرين</button>
+          <button data-filter="nodiet" class="pill">محتاج دايت</button>
+          <button data-filter="draft" class="pill">📝 مسودات</button>
           <button data-filter="injury" class="pill">⚠️ عنده إصابة</button>
         </div>
       </section>
@@ -256,10 +373,11 @@ label.lbl{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
     <main id="profileView" class="hidden pad stack">
       <div class="card stack" style="gap:12px">
         <div class="row-between">
-          <button id="backBtn" class="btn">→ كل العملاء</button>
+          <button id="backBtn" class="btn">→ رجوع</button>
           <div class="actions" style="flex-wrap:wrap">
             <button id="undoBtn" class="btn" disabled title="تراجع عن آخر خطوة (Ctrl+Z)">↩ تراجع <span id="undoCnt" class="mono"></span></button>
             <button id="redoBtn" class="btn" disabled title="إعادة الخطوة (Ctrl+Y)">↪ إعادة</button>
+            <a id="viewAsBtn" href="#" target="_blank" rel="noopener" class="btn" data-ic="eye" title="النسخة اللي العميل شايفها دلوقتي">شوف زي العميل</a>
             <a id="waBtn" href="#" target="_blank" rel="noopener" class="btn btn-green">💬 واتساب</a>
             <button id="saveBtn" class="btn btn-gold">
               <span>📤 ابعت للعميل</span>
@@ -368,13 +486,19 @@ label.lbl{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
   </div>
 </div>
 
-<div id="toast" class="toast hidden"></div>
+<div id="askModal" class="modal-bg hidden" role="dialog" aria-modal="true"><div class="modal-box" ><div class="row-between" style="flex-wrap:nowrap"><strong id="askTitle" style="font-size:16px"></strong><button class="btn btn-icon" data-close aria-label="إغلاق">✕</button></div><div id="askText" class="sub-muted" style="font-size:13px"></div><input id="askInput" type="text" maxlength="80" placeholder="اسم القالب" aria-label="اسم القالب" /><div style="display:flex;gap:8px"><button id="askOk" class="btn btn-gold" style="flex:1">تمام</button><button class="btn" data-close>إلغاء</button></div></div></div>
+<div id="tpModal" class="modal-bg hidden" role="dialog" aria-modal="true"><div class="modal-box" style="height:78vh"><div class="row-between" style="flex-wrap:nowrap"><strong id="tpTitle" style="font-size:15px"></strong><button class="btn btn-icon" data-close aria-label="إغلاق">✕</button></div><div class="scroll-x"><button class="pill" data-src="tpl">القوالب المحفوظة</button><button class="pill" data-src="cl">من عميل تاني</button></div><input id="tpSearch" type="search" placeholder="ابحث..." aria-label="ابحث في القوالب" /><div id="tpBody" style="overflow-y:auto;flex:1"></div></div></div>
+<div id="cpModal" class="modal-bg hidden" role="dialog" aria-modal="true"><div class="modal-box" ><div class="row-between" style="flex-wrap:nowrap"><strong style="font-size:15px">انسخ اليوم في</strong><button class="btn btn-icon" data-close aria-label="إغلاق">✕</button></div><div id="cpBody"></div></div></div>
+<div id="vidModal" class="modal-bg hidden" role="dialog" aria-modal="true"><div class="modal-box" ><div class="row-between" style="flex-wrap:nowrap"><strong id="vidTitle" class="trunc" dir="auto"></strong><button class="btn btn-icon" data-close aria-label="إغلاق">✕</button></div><div id="vidBox" class="vid-box"></div><a id="vidOpen" class="btn" target="_blank" rel="noopener">افتح على يوتيوب</a></div></div>
+<div id="palModal" class="modal-bg hidden" role="dialog" aria-modal="true"><div class="modal-box" ><div class="row-between" style="flex-wrap:nowrap"><strong>بحث سريع</strong><button class="btn btn-icon" data-close aria-label="إغلاق">✕</button></div><input id="palInput" type="search" placeholder="اسم العميل أو الكود أو صفحة..." aria-label="بحث سريع" /><div id="palList" style="overflow-y:auto;max-height:52vh"></div></div></div>
+<div id="toast" role="status" class="toast hidden"></div>
 
 <script>
 // ==================== CONFIG ====================
 // Optional hardcoded API URL once deployed (can also be set in-app via ⚙️ button)
 const DEFAULT_API_URL = "https://script.google.com/macros/s/AKfycby5YvKwOo_FtUU8mtlbAoqIiuhFTFyfiGeFB6aWXuLJJ5XfZ7-XJmFsgWQAzCIlE9SL/exec";
 const ADMIN_HASH = "f339b8e89553997c5806f7ed90fa61a5d527dfd779ef751873e8af070111270e";
+const CLIENT_APP_URL = "https://script.google.com/macros/s/AKfycbzAN-anuhFNSsF2MR3YVmNGTY-BiDOHmfamnxE_EcMD2kpB__MWl9ei4lP3L_11-4U/exec";
 const LS_ADMIN = "oa_admin_code";
 const LS_API = "oa_admin_api_url";
 const LS_THEME = "oa_theme";
@@ -578,31 +702,31 @@ async function loadWorkspace() {
     document.getElementById("syncModeBadge").textContent = "معاينة";
     document.getElementById("syncModeBadge").className = "badge badge-gold";
     document.getElementById("syncSubLine").textContent = "اربط Apps Script من ⚙️ للتشغيل لايف";
-    renderOverview();
+    showView(state.view, true);
     return;
   }
 
   document.getElementById("setupBanner").classList.add("hidden");
-  document.getElementById("overviewView").classList.add("hidden");
-  document.getElementById("profileView").classList.add("hidden");
   document.getElementById("loadingBox").classList.remove("hidden");
+  document.body.classList.add("loading");
   try {
     const data = await apiGet("bootstrap");
     CLIENTS = data.clients || [];
     EXERCISES = data.exercises || [];
     FOODS = data.foods || [];
     state.isLive = true;
+    TEMPLATES = (data.templates || []).reverse(); tplOn = Array.isArray(data.templates);
     applyDrafts(data.drafts);
     document.getElementById("syncModeBadge").textContent = "Live 2-Way";
     document.getElementById("syncModeBadge").className = "badge badge-green";
     document.getElementById("syncSubLine").textContent = `متصل بالشيت لايف • ${CLIENTS.length} عميل`;
     document.getElementById("loadingBox").classList.add("hidden");
-    document.getElementById("overviewView").classList.remove("hidden");
-    renderOverview();
+    document.body.classList.remove("loading");
+    showView(state.view, true);
     toast("✅ تم تحميل أحدث بيانات عملائك من الشيت");
   } catch (err) {
     document.getElementById("loadingBox").classList.add("hidden");
-    document.getElementById("overviewView").classList.remove("hidden");
+    document.body.classList.remove("loading");
     document.getElementById("setupBanner").classList.remove("hidden");
     toast("❌ فشل الاتصال بالشيت: " + err.message);
   }
@@ -797,7 +921,7 @@ function pushDraft(code, keepalive) {
 // مانغيرش الشاشة وإنت بتكتب أو بتسحب تمرين أو فاتح قايمة الاختيار
 function uiBusy() {
   const a = document.activeElement;
-  return !!document.querySelector(".ex-card.dragging") || !document.getElementById("pickerModal").classList.contains("hidden")
+  return !!document.querySelector(".ex-card.dragging") || !!document.querySelector(".modal-bg:not(.hidden)")
     || !!(a && a.tagName === "INPUT" && a.closest("#tabBody") && document.visibilityState === "visible");
 }
 async function whenIdle() { while (uiBusy()) await new Promise(r => setTimeout(r, 300)); }
@@ -925,6 +1049,10 @@ function performRedo() {
 
 // ==================== RENDER OVERVIEW ====================
 function renderOverview() {
+  renderNavCounts();
+  if (state.view === "home") renderHome();
+  if (state.view === "library") renderLibrary();
+  if (state.view === "templates") renderTemplates();
   let active=0, expired=0, injury=0;
   CLIENTS.forEach(c => {
     const st = getStatus(c);
@@ -945,6 +1073,9 @@ function renderOverview() {
     if (state.filter === "expired" && st.key !== "expired") return false;
     if (state.filter === "nodate" && st.key !== "nodate") return false;
     if (state.filter === "injury" && !c.injury) return false;
+    if (state.filter === "nowork" && (hasWorkout(c) || !isCurrent(c))) return false;
+    if (state.filter === "nodiet" && (hasDiet(c) || !isCurrent(c))) return false;
+    if (state.filter === "draft" && !changedFields(c).length) return false;
     if (q && !(c.name.toLowerCase().includes(q) || c.code.toLowerCase().includes(q) || (c.phone||"").includes(q))) return false;
     return true;
   });
@@ -962,7 +1093,7 @@ function renderOverview() {
     const lastCk = (c.checkins || []).length ? c.checkins[c.checkins.length - 1] : null;
     const init = c.name.trim().split(/\s+/).slice(0, 2).map(w => w[0]).join("");
     return `
-      <div data-open="${esc(c.code)}" class="card client-card">
+      <div data-open="${esc(c.code)}" class="card client-card" role="button" tabindex="0">
         <div class="row-between" style="align-items:flex-start">
           <div class="row-start">
             <div class="avatar">${esc(init)}</div>
@@ -982,28 +1113,27 @@ function renderOverview() {
           <div class="trunc" style="flex:1;min-width:0">
             ${c.injury ? `<span class="badge badge-gold">⚠️ ${esc(c.injury.slice(0,26))}</span>` : lastCk ? `<span class="sub-muted">⚖️ ${lastCk.weight} كجم</span>` : `<span class="sub-muted">${esc(c.goal || "اضغط لفتح البروفايل")}</span>`}
           </div>
-          <span style="color:var(--gold);font-weight:800;font-size:12px">فتح ←</span>
         </div>
+        <div style="display:flex;gap:7px;flex-wrap:wrap"><span class="st ${hasWorkout(c)?"ok":"no"}">تمرين ${hasWorkout(c)?"جاهز":"لسه"}</span><span class="st ${hasDiet(c)?"ok":"no"}">دايت ${hasDiet(c)?"جاهز":"لسه"}</span></div>
       </div>
     `;
   }).join("");
 
-  grid.querySelectorAll(".client-card").forEach(el => el.addEventListener("click", () => openProfile(el.dataset.open)));
+  grid.querySelectorAll(".client-card").forEach(el => { el.addEventListener("click", () => openProfile(el.dataset.open)); el.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openProfile(el.dataset.open); } }); });
 }
 
 // ==================== PROFILE WORKSPACE ====================
-function openProfile(code) {
+function openProfile(code, tab, fromPop) {
   state.selectedCode = code;
-  state.activeTab = "overview";
+  state.activeTab = tab || "overview";
   state.activeDay = "1";
   state.dietMode = "training";
   state.undoStack = [];
   state.redoStack = [];
   renderDraftState();
   pullQuiet();
-  document.getElementById("overviewView").classList.add("hidden");
-  document.getElementById("profileView").classList.remove("hidden");
-  window.scrollTo({ top:0, behavior:"smooth" });
+  showView("profile", fromPop);
+  window.scrollTo({ top:0 });
   updateUndoButtons();
   renderProfileHeader();
   renderProfileTab();
@@ -1014,11 +1144,14 @@ function renderProfileHeader() {
   document.getElementById("pAvatar").textContent = c.name.trim().split(/\s+/).slice(0,2).map(w=>w[0]).join("");
   document.getElementById("pName").textContent = c.name;
   document.getElementById("pCode").textContent = c.code;
-  document.getElementById("pSub").textContent = `${c.pkg || "بدون باقة"} • ${st.rem}${c.end ? ` (ينتهي ${c.end})` : ""}`;
+  document.getElementById("pSub").innerHTML = `<bdi>${esc(c.pkg || "بدون باقة")}</bdi> • <bdi>${esc(st.rem)}</bdi>${c.end ? ` • ينتهي <bdi>${esc(c.end)}</bdi>` : ""}`;
   const sp = document.getElementById("pStatus");
   sp.textContent = st.label; sp.className = `badge ${st.cls}`;
   document.getElementById("waBtn").href = waLink(c);
+  document.getElementById("viewAsBtn").href = CLIENT_APP_URL + "?code=" + encodeURIComponent(c.code);
   document.querySelectorAll("#profileTabs .tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === state.activeTab));
+  const at = document.querySelector("#profileTabs .active"), tb = document.getElementById("profileTabs");
+  if (at) tb.scrollLeft += at.getBoundingClientRect().left - tb.getBoundingClientRect().left - (tb.clientWidth - at.offsetWidth) / 2;
 }
 function renderProfileTab() {
   const c = getClient(); if (!c) return;
@@ -1154,6 +1287,9 @@ function renderTabWorkout(c, box) {
         <input id="dayNameInp" type="text" value="${esc(c.dayNames[dIdx]||"")}" placeholder="اسم اليوم (مثال: Push / Pull / Legs)" />
         <button id="addExBtn" class="btn btn-gold">+ إضافة تمرين</button>
       </div>
+      <div class="toolbar">
+        <button id="wUse" class="btn">${IC.open}يوم جاهز</button><button id="wSave" class="btn">${IC.save}احفظ اليوم كقالب</button><button id="wCopy" class="btn">${IC.copy}انسخ اليوم</button><button id="wpUse" class="btn">${IC.layers}برنامج جاهز</button><button id="wpSave" class="btn">${IC.save}احفظ البرنامج كقالب</button>
+      </div>
       <div class="subcard stack" style="gap:8px;border-color:var(--gold);background:var(--gold-bg)">
         <div class="row-between"><strong>⚡ توحيد اليوم كله</strong><span class="sub-muted">${dayEx.length ? "اختار قيمة تتطبق على كل تمارين اليوم، وبعدها عدّل أي تمرين لوحده" : "اختار الإعدادات، وكل تمرين تضيفه هينزل بيها"}</span></div>
         <div class="grid-4">
@@ -1177,7 +1313,7 @@ function renderTabWorkout(c, box) {
                   <button type="button" class="ex-grip" data-g="${idx}" title="اسحب لفوق أو لتحت لتغيير الترتيب" aria-label="ترتيب ${esc(row[0])}: ${idx+1}. اسحب، أو استخدم سهم فوق وتحت"><i>▲</i><span class="ex-num">${idx+1}</span><i>▼</i></button>
                   <div style="min-width:0"><div class="trunc" style="font-weight:800">${esc(row[0])}</div>${mus?`<div class="sub-muted" style="font-size:11px">${esc(mus)}</div>`:""}
                     <div class="ex-icons">
-                      ${vid ? `<a href="${esc(vid)}" target="_blank" rel="noopener" class="btn ico-btn" title="فيديو التمرين" aria-label="فيديو ${esc(row[0])}">${ICO.video}</a>` : ""}
+                      ${vid ? `<a href="${esc(vid)}" target="_blank" rel="noopener" class="btn ico-btn vid-link" data-n="${esc(row[0])}" title="فيديو التمرين" aria-label="فيديو ${esc(row[0])}">${ICO.video}</a>` : ""}
                       <button data-swap="${idx}" class="btn ico-btn swap-ex" title="تغيير التمرين" aria-label="تغيير ${esc(row[0])}">${ICO.swap}</button>
                       <button data-del="${idx}" class="btn btn-red ico-btn del-ex" title="حذف التمرين" aria-label="حذف ${esc(row[0])}">${ICO.trash}</button>
                     </div>
@@ -1231,6 +1367,7 @@ function renderTabWorkout(c, box) {
     if (g.size > 1) toast(g.count === g.size ? `🔗 ${t}: اتربط ${g.count} تمارين ورا بعض` : `🔗 ${t}: ضيف باقي التمارين وهتتربط لوحدها`);
   }));
   bindExerciseDrag(c, box);
+  workoutTools(c, box);
   box.querySelectorAll(".swap-ex").forEach(btn => btn.addEventListener("click", () => openPicker("exerciseSwap", state.activeDay, Number(btn.dataset.swap))));
   box.querySelectorAll(".del-ex").forEach(btn => btn.addEventListener("click", () => {
     const i = Number(btn.dataset.del);
@@ -1250,14 +1387,19 @@ function moveExercise(c, day, from, to) {
   return true;
 }
 function bindExerciseDrag(c, box) {
-  const cards = [...box.querySelectorAll(".ex-card")], day = state.activeDay;
-  box.querySelectorAll(".ex-grip").forEach(grip => {
+  const day = state.activeDay;
+  bindSortable([...box.querySelectorAll(".ex-card")], () => state.activeTab === "workout" && state.activeDay === day && getClient() === c,
+    (from, to) => moveExercise(c, day, from, to), () => renderTabWorkout(c, box), (from, to) => toast(`${c.days[day][to][0]} بقى رقم ${to + 1}`), to => box.querySelector(`.ex-grip[data-g="${to}"]`));
+}
+// سحب وترتيب أي قايمة كروت: كل كارت فيه .ex-grip و .ex-num
+function bindSortable(cards, alive, move, redraw, moved, gripAt) {
+  cards.map(x => x.querySelector(".ex-grip")).forEach(grip => {
     const from = Number(grip.dataset.g);
     grip.addEventListener("keydown", e => {
       const to = e.key === "ArrowUp" ? from - 1 : e.key === "ArrowDown" ? from + 1 : null;
       if (to === null) return;
       e.preventDefault();
-      if (moveExercise(c, day, from, to)) { renderTabWorkout(c, box); box.querySelector(`.ex-grip[data-g="${to}"]`).focus(); }
+      if (move(from, to)) { redraw(); gripAt(to).focus(); }
     });
     grip.addEventListener("contextmenu", e => e.preventDefault());
     grip.addEventListener("pointerdown", e => {
@@ -1295,19 +1437,18 @@ function bindExerciseDrag(c, box) {
         if ((v < 0 && top > pos[0].top) || (v > 0 && top < pos[last].top)) { scrollBy(0, v); update(); }
         raf = requestAnimationFrame(tick);
       };
-      const move = ev => { if (ev.pointerId === pid) { y = ev.clientY; update(); } };
+      const onMove = ev => { if (ev.pointerId === pid) { y = ev.clientY; update(); } };
       const finish = commit => {
         if (ended) return;
         ended = true; cancelAnimationFrame(raf);
         ["pointermove","pointerup","pointercancel"].forEach(t => grip.removeEventListener(t, handlers[t]));
         document.removeEventListener("keydown", esckey);
-        if (state.activeTab !== "workout" || state.activeDay !== day || getClient() !== c) return;
-        const nm = c.days[day][from][0];
-        if (commit && moveExercise(c, day, from, to)) toast(`${nm} بقى رقم ${to + 1}`);
-        renderTabWorkout(c, box);
+        if (!alive()) return;
+        if (commit && move(from, to)) moved(from, to);
+        redraw();
       };
       const esckey = ev => { if (ev.key === "Escape") finish(false); };
-      const handlers = { pointermove:move, pointerup:ev => { if (ev.pointerId === pid) finish(true); }, pointercancel:ev => { if (ev.pointerId === pid) finish(false); } };
+      const handlers = { pointermove:onMove, pointerup:ev => { if (ev.pointerId === pid) finish(true); }, pointercancel:ev => { if (ev.pointerId === pid) finish(false); } };
       Object.keys(handlers).forEach(t => grip.addEventListener(t, handlers[t]));
       document.addEventListener("keydown", esckey);
       raf = requestAnimationFrame(tick);
@@ -1330,48 +1471,59 @@ function renderTabDiet(c, box) {
           <button id="dTrain" class="tab-btn ${state.dietMode==='training'?'active':''}">🏋️ أيام التمرين</button>
           <button id="dRest" class="tab-btn ${state.dietMode==='rest'?'active':''}">🛋️ أيام الراحة</button>
         </div>
-        <strong class="num" style="color:${tot.kcal>target.target+100?'var(--red)':'var(--gold)'}">${tot.kcal} / ${target.target||"—"} kcal (${pct}%)</strong>
+        <strong class="num" style="color:${target.target&&tot.kcal>target.target+100?'var(--red)':'var(--gold)'}">${tot.kcal} / ${target.target||"—"} kcal (${pct}%)</strong>
       </div>
-      <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${tot.kcal>target.target+100?'var(--red)':'#facc15'}"></div></div>
+      <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${target.target&&tot.kcal>target.target+100?'var(--red)':'#facc15'}"></div></div>
       <div class="grid-3" style="text-align:center;font-size:12px">
         <div class="subcard num"><strong style="color:var(--green)">بروتين:</strong> ${tot.p}/${target.p}g</div>
         <div class="subcard num"><strong style="color:var(--sky)">كارب:</strong> ${tot.c}/${target.c}g</div>
         <div class="subcard num"><strong style="color:var(--gold)">دهون:</strong> ${tot.f}/${target.f}g</div>
       </div>
     </div>
+    <div class="toolbar">
+      <button id="dUse" class="btn">${IC.layers}دايت جاهز</button><button id="dSave" class="btn">${IC.save}احفظ الدايت كقالب</button>${state.dietMode === "rest" ? `<button id="dCopy" class="btn">${IC.copy}انسخ دايت التمرين هنا</button>` : ""}
+    </div>
     ${[1,2,3,4,5,6].map(m => {
       const items = mealsObj[String(m)] || [];
-      let mk=0, mp=0; items.forEach(([fn,q])=>{ const r=calcFoodItem(fn,q); mk+=r.kcal; mp+=r.p; });
+      const t = { k:0, p:0, c:0, f:0 }; items.forEach(([fn,q]) => { const r = calcFoodItem(fn,q); t.k += r.kcal; t.p += r.p; t.c += r.c; t.f += r.f; });
+      const sub = String(c.mealSubs[m-1] || "").replace(/^\(|\)$/g, "");
       return `
-        <div class="card stack" style="gap:8px">
+        <div class="card stack" style="gap:10px">
           <div class="row-between">
-            <div class="brand-row">
-              <strong>الوجبة ${m}</strong>
-              <span class="sub-muted">${esc(c.mealSubs[m-1]||"")}</span>
-              ${mk ? `<span class="badge badge-muted num">${Math.round(mk)} kcal • ${mp.toFixed(0)}g P</span>` : ""}
+            <div class="row-start" style="flex:1;min-width:170px"><strong style="white-space:nowrap">الوجبة ${m}</strong>
+              ${state.dietMode === "training" ? `<input class="meal-sub" data-m="${m}" value="${esc(sub)}" placeholder="اسمها (فطار، غدا…)" aria-label="اسم الوجبة ${m}" style="max-width:170px;padding:6px 11px" />` : `<span class="sub-muted">${esc(sub)}</span>`}</div>
+            <div class="actions">
+              <button data-muse="${m}" class="btn ico-btn" title="وجبة جاهزة" aria-label="وجبة جاهزة للوجبة ${m}">${IC.open}</button>
+              <button data-msave="${m}" class="btn ico-btn" title="احفظ الوجبة كقالب" aria-label="احفظ الوجبة ${m} كقالب">${IC.save}</button>
+              <button data-m="${m}" class="btn btn-gold add-fd">+ صنف</button>
             </div>
-            <button data-m="${m}" class="btn add-fd" style="color:var(--gold)">+ صنف</button>
           </div>
+          ${items.length ? `<div class="mac num"><span>${Math.round(t.k)} سعر</span><span class="p">${t.p.toFixed(0)} بروتين</span><span class="c">${t.c.toFixed(0)} كارب</span><span class="f">${t.f.toFixed(0)} دهون</span></div>` : ""}
+          <div class="stack meal-list" data-m="${m}" style="gap:8px">
           ${items.length ? items.map(([fn,q],idx)=>{
             const r = calcFoodItem(fn, q);
             return `
-              <div class="subcard row-between" style="padding:8px 10px">
-                <div style="min-width:0;flex:1">
-                  <div class="trunc" style="font-weight:700">${esc(fn)}</div>
-                  <div class="sub-muted num" style="font-size:11px">${r.kcal} kcal • ${r.p}P / ${r.c}C / ${r.f}F</div>
+              <div class="subcard fd-row ex-card">
+                <button type="button" class="ex-grip" data-g="${idx}" title="اسحب للترتيب" aria-label="ترتيب ${esc(fn)}: ${idx+1}. اسحب، أو استخدم سهم فوق وتحت"><i>▲</i><span class="ex-num">${idx+1}</span><i>▼</i></button>
+                <div class="fd-main">
+                  <div style="font-weight:700">${esc(fn)}</div>
+                  <div class="sub-muted num">${r.kcal} سعر • ب ${r.p} • ك ${r.c} • د ${r.f}</div>
                 </div>
                 <div class="actions">
-                  <input data-m="${m}" data-i="${idx}" type="number" min="0" value="${q}" class="fd-qty" style="width:66px;padding:6px;text-align:center" />
-                  <span class="sub-muted" style="width:36px;text-align:center;font-size:11px">${esc(r.unit)}</span>
-                  <button data-m="${m}" data-i="${idx}" class="btn btn-red del-fd" style="padding:5px 8px">✕</button>
+                  <input data-m="${m}" data-i="${idx}" type="number" min="0" step="any" inputmode="decimal" value="${esc(q)}" class="fd-qty" aria-label="كمية ${esc(fn)}" style="width:72px;padding:7px;text-align:center" />
+                  <span class="sub-muted" style="min-width:34px;text-align:center">${esc(r.unit)}</span>
+                  <button data-m="${m}" data-i="${idx}" class="btn ico-btn fd-swap" title="بدّل بصنف تاني بنفس السعرات" aria-label="تبديل ${esc(fn)}">${ICO.swap}</button>
+                  <button data-m="${m}" data-i="${idx}" class="btn btn-red ico-btn del-fd" title="حذف" aria-label="حذف ${esc(fn)}">${ICO.trash}</button>
                 </div>
               </div>
             `;
-          }).join("") : `<div class="sub-muted" style="font-size:12px">فارغة — اضغط «+ صنف» لإضافة طعام</div>`}
+          }).join("") : `<div class="sub-muted">الوجبة فاضية. ضيف صنف أو اختار وجبة جاهزة</div>`}
+          </div>
         </div>
       `;
     }).join("")}
   `;
+  dietTools(c, box, mealsObj);
   document.getElementById("dTrain").addEventListener("click", () => { state.dietMode="training"; renderTabDiet(c, box); });
   document.getElementById("dRest").addEventListener("click", () => { state.dietMode="rest"; renderTabDiet(c, box); });
   box.querySelectorAll(".add-fd").forEach(b => b.addEventListener("click", () => openPicker("food", b.dataset.m)));
@@ -1432,7 +1584,7 @@ function renderTabProgress(c, box) {
 function openPicker(mode, target, index) {
   state.pickerMode = mode; state.pickerTarget = target; state.pickerIndex = index; state.pickerCat = "الكل";
   document.getElementById("pickerSearch").value = "";
-  document.getElementById("pickerTitle").textContent = mode === "exerciseSwap" ? `اختار بديل: ${getClient().days[target][index][0]}` : mode === "exercise" ? `إضافة تمرين لليوم ${target}` : `إضافة أكل للوجبة ${target}`;
+  document.getElementById("pickerTitle").textContent = mode === "foodSwap" ? `بديل بنفس السعرات: ${(state.dietMode === "training" ? getClient().meals : getClient().restMeals)[target][index][0]}` : mode === "exerciseSwap" ? `اختار بديل: ${getClient().days[target][index][0]}` : mode === "exercise" ? `إضافة تمرين لليوم ${target}` : `إضافة أكل للوجبة ${target}`;
   document.getElementById("pickerModal").classList.remove("hidden");
   renderPicker();
 }
@@ -1448,7 +1600,7 @@ function renderPicker() {
   le.innerHTML = flt.map(it => `
     <button data-p="${esc(it[0])}" class="subcard row-between pick-it" style="cursor:pointer;text-align:right;width:100%">
       <div style="min-width:0;flex:1"><div class="trunc" style="font-weight:800">${esc(it[0])}</div><div class="sub-muted" style="font-size:11px">${isEx ? esc(it[1]) : `${esc(it[1])} • ${it[2]} ${esc(it[3])} = ${it[4]} kcal (${it[5]}g P)`}</div></div>
-      <span style="color:var(--gold);font-weight:800">${isSwap ? "اختيار" : "+ إضافة"}</span>
+      <span style="color:var(--gold);font-weight:800">${isSwap || state.pickerMode === "foodSwap" ? "اختيار" : "+ إضافة"}</span>
     </button>
   `).join("") || `<div class="sub-muted" style="text-align:center;padding:20px">لا توجد نتائج</div>`;
   le.querySelectorAll(".pick-it").forEach(b => b.addEventListener("click", () => {
@@ -1468,15 +1620,266 @@ function renderPicker() {
       c.days[day].push(row);
     } else {
       const f = lookupFood(nm), mo = state.dietMode === "training" ? c.meals : c.restMeals;
-      pushUndo(`إضافة ${nm}`);
-      mo[state.pickerTarget].push([nm, f ? f[2] : 100]);
+      if (state.pickerMode === "foodSwap") {
+        const it = mo[state.pickerTarget][state.pickerIndex];
+        pushUndo(`تبديل ${it[0]}`);
+        mo[state.pickerTarget][state.pickerIndex] = [nm, sameKcalQty(it[0], it[1], f)];
+      } else {
+        pushUndo(`إضافة ${nm}`);
+        (mo[state.pickerTarget] = mo[state.pickerTarget] || []).push([nm, f ? f[2] : 100]);
+      }
     }
     markDirty();
     document.getElementById("pickerModal").classList.add("hidden");
     renderProfileTab();
-    toast(isSwap ? `تم التغيير إلى "${nm}" ✅` : `تمت إضافة "${nm}" ✅`);
+    toast(isSwap || state.pickerMode === "foodSwap" ? `تم التغيير إلى "${nm}" ✅` : `تمت إضافة "${nm}" ✅`);
   }));
 }
+
+// ==================== OA CONSOLE: التنقل والرئيسية والمكتبة والقوالب ====================
+const svgI = d => `<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const IC = {
+  home: svgI('<path d="M4 11l8-7 8 7v8a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19z"/><path d="M9.5 20.5V14h5v6.5"/>'),
+  users: svgI('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-3.700 3-5.500 6.500-5.500s6 1.800 6.500 5.500M16 4.800a3.500 3.500 0 0 1 0 6.400M18 14.800c2 .7 3.200 2.400 3.500 5.200"/>'),
+  dumb: svgI('<path d="M6.500 7v10M3.500 9.500v5M17.500 7v10M20.500 9.500v5M6.500 12h11"/>'),
+  food: svgI('<path d="M7 3v7a2.500 2.500 0 0 1-5 0M4.500 3v18M17 3c-2.500 1.500-3.500 4.500-3.500 8H17zM17 3v18"/>'),
+  layers: svgI('<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12.500l9 5 9-5M3 17l9 5 9-5" opacity=".75"/>'),
+  search: svgI('<circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/>'),
+  plus: svgI('<path d="M12 5v14M5 12h14"/>'),
+  copy: svgI('<rect x="8.500" y="8.500" width="12" height="12" rx="3"/><path d="M15.500 5.500a2 2 0 0 0-2-2h-8a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/>'),
+  save: svgI('<path d="M6 3.500h12v17l-6-4.500-6 4.500z"/>'),
+  open: svgI('<path d="M3.500 7a2 2 0 0 1 2-2h4l2 2.500h7a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/>'),
+  eye: svgI('<path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="2.800"/>'),
+  chat: svgI('<path d="M4 20l1.300-4A8.200 8.200 0 1 1 8.500 19z"/>'),
+  play: svgI('<path d="M8 5.500v13l11-6.500z" fill="currentColor"/>')
+};
+const $ = id => document.getElementById(id);
+const VIEWS = { home:"homeView", overview:"overviewView", library:"libView", templates:"tplView", profile:"profileView" };
+let TEMPLATES = [], tplOn = false;
+state.view = "home"; state.libTab = "ex"; state.libCat = "الكل"; state.libQ = ""; state.libN = 40; state.tplTab = "day";
+
+function initials(n) { return String(n || "").trim().split(/\s+/).slice(0, 2).map(w => w[0] || "").join(""); }
+const countRows = o => Object.values(o || {}).reduce((a, r) => a + r.length, 0);
+const hasWorkout = c => countRows(c.days) > 0, hasDiet = c => countRows(c.meals) > 0;
+const isCurrent = c => getStatus(c).key !== "expired";
+
+function showView(v, fromPop) {
+  if (v !== "profile") {
+    flushInput();
+    state.selectedCode = null; state.view = v;
+  }
+  Object.entries(VIEWS).forEach(([k, id]) => {
+    const el = $(id), on = k === v;
+    el.classList.toggle("hidden", !on); el.classList.remove("view-in");
+    if (on) { void el.offsetWidth; el.classList.add("view-in"); }
+  });
+  document.querySelectorAll("[data-nav]").forEach(b => { const on = b.dataset.nav === (v === "profile" ? "overview" : v); b.classList.toggle("active", on); if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
+  if (!fromPop) { try { history.pushState({ v, code: state.selectedCode }, ""); } catch(e){} }
+  if (v !== "profile") { renderOverview(); window.scrollTo({ top:0 }); }
+}
+window.addEventListener("popstate", e => {
+  const s = e.state; if (!s || !VIEWS[s.v] || !CLIENTS.length) return;
+  document.querySelectorAll(".modal-bg").forEach(m => m.classList.add("hidden"));
+  if (s.v === "profile" && s.code && findClient(s.code)) openProfile(s.code, null, true); else showView(s.v === "profile" ? "overview" : s.v, true);
+});
+
+// ---------- الرئيسية ----------
+function rowItem(c, sub, badge, tab) {
+  return `<button class="row-item" data-go="${esc(c.code)}" data-gotab="${tab || "overview"}"><span class="avatar">${esc(initials(c.name))}</span><span class="m"><span class="trunc" style="display:block;font-weight:700">${esc(c.name)}</span><span class="sub-muted">${sub}</span></span>${badge || ""}</button>`;
+}
+function bindRows(el) { el.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => openProfile(b.dataset.go, b.dataset.gotab))); }
+function listCard(title, rows, empty) {
+  return `<section class="card stack" style="gap:8px"><div class="sec-h">${title}${rows.length ? `<span class="badge badge-muted num">${rows.length}</span>` : ""}</div>${rows.length ? `<div>${rows.slice(0, 7).join("")}</div>${rows.length > 7 ? `<div class="sub-muted" style="text-align:center">و${rows.length - 7} كمان في صفحة العملاء</div>` : ""}` : `<div class="empty">${empty}</div>`}</section>`;
+}
+function renderHome() {
+  const h = new Date().getHours();
+  $("helloLine").textContent = (h < 12 ? "صباح الخير" : "مساء الخير") + " • " + new Date().toLocaleDateString("ar-EG", { weekday:"long", day:"numeric", month:"long" });
+  const need = [], soon = [], drafts = [], cks = [];
+  CLIENTS.forEach(c => {
+    const st = getStatus(c), w = hasWorkout(c), d = hasDiet(c);
+    if (isCurrent(c) && (!w || !d)) need.push(rowItem(c, !w && !d ? "لسه مالوش تمرين ولا دايت" : !w ? "لسه مالوش تمرين" : "لسه مالوش دايت", `<span class="badge badge-gold">ابدأ</span>`, !w ? "workout" : "diet"));
+    if (st.key === "soon" || st.key === "expired") soon.push([c, st]);
+    if (changedFields(c).length) drafts.push(rowItem(c, "فيه تعديلات ماوصلتلوش", `<span class="badge badge-gold">مسودة</span>`, "workout"));
+    (c.checkins || []).forEach(k => cks.push([c, k]));
+  });
+  soon.sort((a, b) => (b[0].end || "").localeCompare(a[0].end || ""));
+  cks.sort((a, b) => String(b[1].date).localeCompare(String(a[1].date)));
+  $("homeCols").innerHTML =
+    (drafts.length ? listCard("مسودات ماتبعتتش", drafts, "") : "") +
+    listCard("محتاجين برنامج", need, "كل العملاء عندهم تمرين ودايت 👏") +
+    listCard("تجديد الاشتراك", soon.map(([c, st]) => rowItem(c, esc(st.key === "expired" ? st.rem : "باقي " + st.rem), `<span class="badge ${st.cls}">${st.key === "expired" ? "منتهي" : "قرب يخلص"}</span>`)), "مفيش اشتراكات قربت تخلص") +
+    listCard("آخر المتابعات", cks.map(([c, k]) => rowItem(c, `${esc(k.date)}${k.note ? " • " + esc(String(k.note).slice(0, 40)) : ""}`, k.weight ? `<span class="badge badge-muted num">${esc(k.weight)} كجم</span>` : "", "progress")), "لسه مفيش متابعات متسجلة");
+  bindRows($("homeCols"));
+}
+
+// ---------- المكتبة ----------
+function ytId(u) { const m = String(u || "").match(/(?:youtu\.be\/|shorts\/|embed\/|v=)([A-Za-z0-9_-]{11})/); return m ? m[1] : /^[A-Za-z0-9_-]{11}$/.test(u || "") ? u : ""; }
+function openVideo(name, url) {
+  const id = ytId(url); if (!id) { window.open(url, "_blank", "noopener"); return; }
+  $("vidTitle").textContent = name;
+  $("vidBox").innerHTML = `<iframe src="https://www.youtube.com/embed/${id}?autoplay=1&playsinline=1&rel=0" allow="autoplay; encrypted-media; fullscreen" allowfullscreen title="${esc(name)}"></iframe>`;
+  $("vidOpen").href = "https://youtube.com/shorts/" + id;
+  $("vidModal").classList.remove("hidden");
+}
+function renderLibrary() {
+  const ex = state.libTab === "ex", src = ex ? EXERCISES : FOODS, q = state.libQ.trim().toLowerCase();
+  document.querySelectorAll("[data-lib]").forEach(b => b.classList.toggle("active", b.dataset.lib === state.libTab));
+  const cats = ["الكل", ...new Set(src.map(x => x[1]).filter(Boolean))];
+  $("libCats").innerHTML = cats.map(k => `<button class="pill ${k === state.libCat ? "active" : ""}" data-cat="${esc(k)}">${esc(k)}</button>`).join("");
+  $("libCats").querySelectorAll("button").forEach(b => b.addEventListener("click", () => { state.libCat = b.dataset.cat; state.libN = 40; renderLibrary(); }));
+  const list = src.filter(x => (state.libCat === "الكل" || x[1] === state.libCat) && (!q || x[0].toLowerCase().includes(q) || String(x[1]).toLowerCase().includes(q)));
+  $("libCount").textContent = `${list.length} ${ex ? "تمرين" : "صنف"}`;
+  const part = list.slice(0, state.libN), g = $("libGrid");
+  g.className = ex ? "lib-grid" : "grid-clients";
+  g.innerHTML = !list.length ? `<div class="empty" style="grid-column:1/-1">مفيش نتايج. جرّب كلمة تانية</div>` : part.map(x => {
+    if (!ex) return `<div class="card stack" style="gap:8px"><div style="font-weight:700">${esc(x[0])}</div><div class="sub-muted">${esc(x[1])} • لكل ${esc(x[2])} ${esc(x[3])}</div><div class="mac num"><span>${x[4]} سعر</span><span class="p">${x[5]} بروتين</span><span class="c">${x[6]} كارب</span><span class="f">${x[7]} دهون</span></div></div>`;
+    const id = ytId(x[2]);
+    return `<button class="lib-card" data-v="${esc(x[2])}" data-n="${esc(x[0])}"><div class="lib-thumb">${id ? `<img loading="lazy" alt="" src="https://i.ytimg.com/vi/${id}/hqdefault.jpg">` : ""}<span>${IC.play}</span></div><div style="padding:11px 13px 13px"><div dir="auto" style="font-weight:700;font-size:13px">${esc(x[0])}</div><div class="sub-muted">${esc(x[1])}</div></div></button>`;
+  }).join("");
+  g.querySelectorAll(".lib-card").forEach(b => b.addEventListener("click", () => openVideo(b.dataset.n, b.dataset.v)));
+  $("libMore").classList.toggle("hidden", list.length <= state.libN);
+}
+
+// ---------- القوالب ----------
+const KINDS = { day:"أيام تمرين", program:"برامج تمرين", meal:"وجبات", diet:"دايت كامل" };
+const clone = o => JSON.parse(JSON.stringify(o));
+function tplSummary(kind, d) {
+  if (kind === "day") return `${d.rows.length} تمارين: ${d.rows.slice(0, 3).map(r => r[0]).join("، ")}${d.rows.length > 3 ? "…" : ""}`;
+  if (kind === "program") return `${Object.values(d.days).filter(r => r.length).length} أيام • ${countRows(d.days)} تمرين`;
+  const t = kind === "meal" ? d.items.reduce((a, [n, q]) => a + calcFoodItem(n, q).kcal, 0) : calcDietTotals(d.meals).kcal;
+  return kind === "meal" ? `${d.items.length} أصناف • ${Math.round(t)} سعر` : `${Object.values(d.meals).filter(r => r.length).length} وجبات • ${t} سعر`;
+}
+function renderTemplates() {
+  $("tplTabs").innerHTML = Object.entries(KINDS).map(([k, n]) => `<button class="pill ${k === state.tplTab ? "active" : ""}" data-k="${k}">${n} <span class="num">${TEMPLATES.filter(t => t.kind === k).length || ""}</span></button>`).join("");
+  $("tplTabs").querySelectorAll("button").forEach(b => b.addEventListener("click", () => { state.tplTab = b.dataset.k; renderTemplates(); }));
+  const list = TEMPLATES.filter(t => t.kind === state.tplTab);
+  $("tplList").innerHTML = list.length ? list.map(t => `<div class="card row-between" style="flex-wrap:nowrap"><div style="min-width:0"><div class="trunc" style="font-weight:700">${esc(t.name)}</div><div class="sub-muted" dir="auto">${esc(tplSummary(t.kind, t.data))}</div></div><button class="btn btn-red ico-btn" data-x="${esc(t.id)}" aria-label="حذف ${esc(t.name)}">${ICO.trash}</button></div>`).join("")
+    : `<div class="card empty" style="grid-column:1/-1">لسه مفيش قوالب هنا.<br>افتح أي عميل، ومن ${state.tplTab === "day" || state.tplTab === "program" ? "تاب التمرين" : "تاب الدايت"} اضغط «احفظ كقالب».</div>`;
+  $("tplList").querySelectorAll("[data-x]").forEach(b => b.addEventListener("click", async () => {
+    const t = TEMPLATES.find(x => x.id === b.dataset.x);
+    if (!t || !await ask({ title:"حذف القالب", text:`هتحذف «${t.name}» نهائي. برامج العملاء مش هتتأثر.`, ok:"احذف", danger:true })) return;
+    b.disabled = true;
+    try { await apiPost("deleteTemplate", { id:t.id }); TEMPLATES = TEMPLATES.filter(x => x !== t); renderNavCounts(); renderTemplates(); toast("اتحذف القالب"); }
+    catch(e) { b.disabled = false; toast("❌ ماتحذفش: " + e.message); }
+  }));
+}
+async function saveTpl(kind, data, suggested) {
+  if (!tplOn) { toast("حفظ القوالب لسه محتاج خطوة تركيب أخيرة على الشيت"); return; }
+  const name = await ask({ title:"احفظ كقالب", text:tplSummary(kind, data), input:suggested || "", ok:"احفظ" });
+  if (!name) return;
+  toast("⏳ بيحفظ القالب…");
+  try { const r = await apiPost("saveTemplate", { kind, name, data }); TEMPLATES.unshift(r.template); renderNavCounts(); toast(`✅ اتحفظ قالب «${name}»`); }
+  catch(e) { toast("❌ القالب ماتحفظش: " + e.message); }
+}
+// نافذة سؤال/تأكيد (prompt و confirm بيتقفلوا جوه الـ iframe)
+let askDone = null;
+function ask(o) {
+  if (askDone) askDone(null);
+  $("askTitle").textContent = o.title; $("askText").textContent = o.text || "";
+  const inp = $("askInput"); inp.classList.toggle("hidden", o.input == null); inp.value = o.input || "";
+  const ok = $("askOk"); ok.textContent = o.ok; ok.className = "btn " + (o.danger ? "btn-red" : "btn-gold"); ok.style.flex = "1";
+  $("askModal").classList.remove("hidden"); setTimeout(() => (o.input == null ? ok : inp).focus(), 30);
+  return new Promise(res => { askDone = v => { askDone = null; $("askModal").classList.add("hidden"); res(v); }; ok.onclick = () => askDone(o.input == null ? true : inp.value.trim() || null); });
+}
+// اختيار قالب محفوظ أو النسخ من عميل تاني
+function openTplPicker(kind, onPick) {
+  const me = getClient(); let tab = TEMPLATES.some(t => t.kind === kind) ? "tpl" : "cl", q = "";
+  const fromClients = () => CLIENTS.filter(c => c !== me).flatMap(c => {
+    const P = f => JSON.parse(SERVER[c.code][f]);
+    if (kind === "day") { const D = P("days"), N = P("dayNames"); return Object.keys(D).filter(d => D[d].length).map(d => ({ name:`${c.name} • ${N[d-1] || "يوم " + d}`, data:{ name:N[d-1] || "", rows:D[d] } })); }
+    if (kind === "program") { const D = P("days"); return countRows(D) ? [{ name:c.name, data:{ days:D, dayNames:P("dayNames") } }] : []; }
+    const sets = [["تمرين", P("meals")], ["راحة", P("restMeals")]].filter(x => countRows(x[1]));
+    if (kind === "diet") return sets.map(([n, m]) => ({ name:`${c.name} • دايت ${n}`, data:{ meals:m } }));
+    return sets.flatMap(([n, m]) => Object.keys(m).filter(k => m[k].length).map(k => ({ name:`${c.name} • وجبة ${k} (${n})`, data:{ items:m[k] } })));
+  });
+  const draw = () => {
+    const src = tab === "tpl" ? TEMPLATES.filter(t => t.kind === kind) : fromClients();
+    const list = src.filter(t => !q || t.name.toLowerCase().includes(q));
+    document.querySelectorAll("[data-src]").forEach(b => b.classList.toggle("active", b.dataset.src === tab));
+    $("tpBody").innerHTML = list.length ? list.slice(0, 60).map((t, i) => `<button class="row-item" data-i="${i}"><span class="m"><span class="trunc" style="display:block;font-weight:700">${esc(t.name)}</span><span class="sub-muted" dir="auto">${esc(tplSummary(kind, t.data))}</span></span><span style="color:var(--gold);font-weight:700">استخدم</span></button>`).join("") : `<div class="empty">${tab === "tpl" ? "لسه مفيش قوالب محفوظة من النوع ده" : "مفيش عملاء تانيين عندهم حاجة تتنسخ"}</div>`;
+    $("tpBody").querySelectorAll("[data-i]").forEach(b => b.addEventListener("click", () => { $("tpModal").classList.add("hidden"); onPick(clone(list[b.dataset.i].data), list[b.dataset.i].name); }));
+  };
+  $("tpTitle").textContent = "اختار من " + KINDS[kind]; $("tpSearch").value = "";
+  $("tpSearch").oninput = e => { q = e.target.value.trim().toLowerCase(); draw(); };
+  document.querySelectorAll("[data-src]").forEach(b => b.onclick = () => { tab = b.dataset.src; draw(); });
+  draw(); $("tpModal").classList.remove("hidden");
+}
+// لو المكان فيه شغل، نسأل قبل ما نستبدله
+async function okReplace(n, what) { return !n || await ask({ title:"استبدال", text:`${what} فيه ${n} حاليًا وهيتشال ويتحط مكانه الجديد. تقدر ترجعه بـ «تراجع».`, ok:"استبدل" }); }
+
+function workoutTools(c, box) {
+  const day = state.activeDay, rows = c.days[day] || [], done = msg => { markDirty(); renderTabWorkout(c, box); toast(msg); };
+  const on = (id, fn) => { const b = $(id); if (b) b.addEventListener("click", fn); };
+  on("wUse", () => openTplPicker("day", async (d, n) => { if (!await okReplace(rows.length ? rows.length + " تمارين" : 0, "اليوم ده")) return; pushUndo("استخدام قالب يوم"); c.days[day] = d.rows; if (d.name) c.dayNames[day - 1] = d.name; done(`✅ اتحط «${n}»`); }));
+  on("wSave", () => rows.length ? saveTpl("day", { name:c.dayNames[day - 1] || "", rows:clone(rows) }, c.dayNames[day - 1]) : toast("اليوم فاضي، ضيف تمارين الأول"));
+  on("wCopy", () => { if (!rows.length) { toast("اليوم فاضي"); return; } $("cpBody").innerHTML = ["1","2","3","4","5","6"].filter(d => d !== day).map(d => `<button class="row-item" data-d="${d}"><span class="m" style="font-weight:700">يوم ${d}${c.dayNames[d-1] ? ` (${esc(c.dayNames[d-1])})` : ""}</span><span class="sub-muted">${(c.days[d] || []).length ? (c.days[d].length + " تمارين") : "فاضي"}</span></button>`).join("");
+    $("cpBody").querySelectorAll("[data-d]").forEach(b => b.addEventListener("click", async () => { const d = b.dataset.d, n = (c.days[d] || []).length; $("cpModal").classList.add("hidden"); if (!await okReplace(n ? n + " تمارين" : 0, "يوم " + d)) return; pushUndo(`نسخ يوم ${day} إلى ${d}`); c.days[d] = clone(rows); if (!c.dayNames[d-1]) c.dayNames[d-1] = c.dayNames[day-1]; state.activeDay = d; done(`✅ اتنسخ في يوم ${d}`); }));
+    $("cpModal").classList.remove("hidden"); });
+  on("wpUse", () => openTplPicker("program", async (d, n) => { const k = countRows(c.days); if (!await okReplace(k ? k + " تمرين" : 0, "البرنامج")) return; pushUndo("استخدام برنامج جاهز"); c.days = Object.assign(clone(EMPTY6), d.days); c.dayNames = d.dayNames; done(`✅ اتحط برنامج «${n}»`); }));
+  on("wpSave", () => countRows(c.days) ? saveTpl("program", { days:clone(c.days), dayNames:clone(c.dayNames) }, "") : toast("البرنامج فاضي"));
+}
+function dietTools(c, box, mealsObj) {
+  const key = state.dietMode === "training" ? "meals" : "restMeals", done = msg => { markDirty(); renderTabDiet(c, box); toast(msg); };
+  const on = (id, fn) => { const b = $(id); if (b) b.addEventListener("click", fn); }, total = () => { const n = countRows(c[key]); return n ? n + " صنف" : 0; };
+  on("dUse", () => openTplPicker("diet", async (d, n) => { if (!await okReplace(total(), "الدايت")) return; pushUndo("استخدام دايت جاهز"); c[key] = Object.assign(clone(EMPTY6), d.meals); done(`✅ اتحط «${n}»`); }));
+  on("dSave", () => countRows(mealsObj) ? saveTpl("diet", { meals:clone(mealsObj) }, "") : toast("الدايت فاضي"));
+  on("dCopy", async () => { if (!countRows(c.meals)) { toast("دايت التمرين فاضي"); return; } if (!await okReplace(total(), "دايت الراحة")) return; pushUndo("نسخ دايت التمرين للراحة"); c.restMeals = clone(c.meals); done("✅ اتنسخ دايت التمرين لأيام الراحة"); });
+  box.querySelectorAll("[data-muse]").forEach(b => b.addEventListener("click", () => openTplPicker("meal", async (d, n) => { const m = b.dataset.muse, k = (mealsObj[m] || []).length; if (!await okReplace(k ? k + " أصناف" : 0, "الوجبة")) return; pushUndo(`استخدام وجبة جاهزة ${m}`); mealsObj[m] = d.items; done(`✅ اتحطت «${n}»`); })));
+  box.querySelectorAll("[data-msave]").forEach(b => b.addEventListener("click", () => { const it = mealsObj[b.dataset.msave] || []; it.length ? saveTpl("meal", { items:clone(it) }, "") : toast("الوجبة فاضية"); }));
+  box.querySelectorAll(".meal-sub").forEach(inp => inp.addEventListener("change", () => { pushUndo("اسم الوجبة"); const v = inp.value.trim().replace(/^\(|\)$/g, ""); c.mealSubs[Number(inp.dataset.m) - 1] = v ? `(${v})` : ""; markDirty(); }));
+  box.querySelectorAll(".fd-swap").forEach(b => b.addEventListener("click", () => openPicker("foodSwap", b.dataset.m, Number(b.dataset.i))));
+  box.querySelectorAll(".meal-list").forEach(l => { const m = l.dataset.m; bindSortable([...l.querySelectorAll(".ex-card")], () => state.activeTab === "diet" && getClient() === c, (from, to) => {
+    if (to < 0 || to >= mealsObj[m].length || from === to) return false;
+    pushUndo(`ترتيب ${mealsObj[m][from][0]}`); mealsObj[m].splice(to, 0, mealsObj[m].splice(from, 1)[0]); markDirty(); return true;
+  }, () => renderTabDiet(c, box), (from, to) => toast(`بقى رقم ${to + 1}`), to => box.querySelector(`.meal-list[data-m="${m}"] .ex-grip[data-g="${to}"]`)); });
+}
+// الكمية اللي تدي نفس سعرات الصنف القديم
+function sameKcalQty(oldName, oldQty, f) {
+  const k = calcFoodItem(oldName, oldQty).kcal; if (!k || !f || !f[4]) return f ? f[2] : 100;
+  const q = k / (f[4] / f[2]), step = f[2] >= 10 ? 5 : .5;
+  return Math.max(step, Math.round(q / step) * step);
+}
+
+// ---------- بحث سريع ----------
+let palSel = 0;
+function openPalette() { $("palModal").classList.remove("hidden"); $("palInput").value = ""; palSel = 0; drawPalette(); setTimeout(() => $("palInput").focus(), 30); }
+function drawPalette() {
+  const q = $("palInput").value.trim().toLowerCase();
+  const pages = [["home","الرئيسية",IC.home],["overview","العملاء",IC.users],["library","المكتبة",IC.dumb],["templates","القوالب",IC.layers]].filter(p => !q || p[1].includes(q));
+  const cl = CLIENTS.filter(c => !q || c.name.toLowerCase().includes(q) || c.code.toLowerCase().includes(q) || String(c.phone || "").includes(q)).slice(0, 8);
+  const items = cl.map(c => `<button class="row-item" data-pc="${esc(c.code)}"><span class="avatar">${esc(initials(c.name))}</span><span class="m"><span style="display:block;font-weight:700">${esc(c.name)}</span><span class="sub-muted mono">${esc(c.code)}</span></span></button>`).concat(pages.map(p => `<button class="row-item" data-pv="${p[0]}">${p[2]}<span class="m" style="font-weight:600">${p[1]}</span></button>`));
+  $("palList").innerHTML = items.join("") || `<div class="empty">مفيش نتايج</div>`;
+  const bs = [...$("palList").querySelectorAll(".row-item")]; palSel = Math.max(0, Math.min(palSel, bs.length - 1)); if (bs[palSel]) bs[palSel].classList.add("sel");
+  bs.forEach(b => b.addEventListener("click", () => { $("palModal").classList.add("hidden"); b.dataset.pc ? openProfile(b.dataset.pc) : showView(b.dataset.pv); }));
+}
+function renderNavCounts() { document.querySelectorAll('[data-nav="overview"] .cnt').forEach(e => e.textContent = CLIENTS.length || ""); document.querySelectorAll('[data-nav="templates"] .cnt').forEach(e => e.textContent = TEMPLATES.length || ""); }
+
+(function wireConsole() {
+  const nav = [["home","الرئيسية",IC.home],["overview","العملاء",IC.users],["library","المكتبة",IC.dumb],["templates","القوالب",IC.layers]];
+  $("sideNav").innerHTML = nav.map(n => `<button class="nav-a" data-nav="${n[0]}">${n[2]}<span>${n[1]}</span><span class="cnt num"></span></button>`).join("");
+  $("botNav").innerHTML = nav.slice(0, 2).map(n => `<button data-nav="${n[0]}">${n[2]}${n[1]}</button>`).join("") + `<button data-pal>${IC.search}بحث</button>` + nav.slice(2).map(n => `<button data-nav="${n[0]}">${n[2]}${n[1]}</button>`).join("");
+  document.querySelectorAll("[data-nav]").forEach(b => b.addEventListener("click", () => showView(b.dataset.nav)));
+  document.querySelectorAll("[data-ic]").forEach(e => e.insertAdjacentHTML("afterbegin", IC[e.dataset.ic]));
+  document.querySelectorAll("[data-pal]").forEach(b => b.addEventListener("click", openPalette));
+  $("homeAdd").addEventListener("click", () => $("addClientBtn").click());
+  $("palInput").addEventListener("input", () => { palSel = 0; drawPalette(); });
+  $("palInput").addEventListener("keydown", e => {
+    if (e.key === "ArrowDown") { palSel++; drawPalette(); e.preventDefault(); } else if (e.key === "ArrowUp") { palSel--; drawPalette(); e.preventDefault(); }
+    else if (e.key === "Enter") { const b = $("palList").querySelector(".sel"); if (b) b.click(); }
+  });
+  $("askInput").addEventListener("keydown", e => { if (e.key === "Enter") $("askOk").click(); });
+  document.querySelectorAll("[data-lib]").forEach(b => b.addEventListener("click", () => { state.libTab = b.dataset.lib; state.libCat = "الكل"; state.libN = 40; renderLibrary(); }));
+  $("libSearch").addEventListener("input", e => { state.libQ = e.target.value; state.libN = 40; renderLibrary(); });
+  $("libMore").addEventListener("click", () => { state.libN += 40; renderLibrary(); });
+  const closeModal = m => { if (m.id === "askModal" && askDone) askDone(null); m.classList.add("hidden"); if (m.id === "vidModal") $("vidBox").innerHTML = ""; };
+  document.querySelectorAll(".modal-bg").forEach(m => { m.addEventListener("click", e => { if (e.target === m) closeModal(m); }); m.querySelectorAll("[data-close]").forEach(b => b.addEventListener("click", () => closeModal(m))); });
+  document.addEventListener("keydown", e => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k" && CLIENTS.length) { e.preventDefault(); openPalette(); }
+    if (e.key === "Escape") { const o = [...document.querySelectorAll(".modal-bg:not(.hidden)")].pop(); if (o) closeModal(o); }
+  });
+  document.addEventListener("click", e => { const a = e.target.closest("a.vid-link"); if (a && !e.ctrlKey && !e.metaKey) { e.preventDefault(); openVideo(a.dataset.n, a.href); } });
+  try { history.replaceState({ v:"home" }, ""); } catch(e){}
+})();
 
 // ==================== EVENTS ====================
 document.getElementById("undoBtn").addEventListener("click", performUndo);
@@ -1495,15 +1898,12 @@ document.querySelectorAll("#filterPills .pill").forEach(b => b.addEventListener(
   renderOverview();
 }));
 document.querySelectorAll(".kpi-card").forEach(b => b.addEventListener("click", () => {
-  state.filter = b.dataset.kpi;
+  state.filter = b.dataset.kpi; showView("overview");
   document.querySelectorAll("#filterPills .pill").forEach(x => x.classList.toggle("active", x.dataset.filter === state.filter));
   renderOverview();
 }));
 document.getElementById("backBtn").addEventListener("click", () => {
-  document.getElementById("profileView").classList.add("hidden");
-  document.getElementById("overviewView").classList.remove("hidden");
-  state.selectedCode = null;
-  renderOverview();
+  showView(state.view);
 });
 document.querySelectorAll("#profileTabs .tab-btn").forEach(b => b.addEventListener("click", () => {
   state.activeTab = b.dataset.tab; renderProfileHeader(); renderProfileTab();
