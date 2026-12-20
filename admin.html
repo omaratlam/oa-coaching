@@ -52,6 +52,7 @@ button,input,select,textarea{font-family:inherit;font-size:13px;color:var(--fg)}
 input,select,textarea{background:var(--bg);border:1px solid var(--border);border-radius:11px;padding:9px 12px;width:100%;transition:border-color .15s}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold)}
 .hidden{display:none !important}
+.opt-ltr{text-align:center;text-align-last:center;font-weight:700}
 .wrap{max-width:1120px;margin:0 auto;padding-bottom:72px}
 
 /* Header */
@@ -68,6 +69,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold)}
 .badge-muted{background:rgba(148,163,184,.14);color:var(--muted)}
 .sub-muted{font-size:12px;color:var(--muted)}
 .actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+@media(max-width:639px){#profileView .actions{flex-wrap:wrap;flex-shrink:1}}
 
 /* Buttons */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;border-radius:11px;padding:8px 12px;font-weight:700;font-size:12px;cursor:pointer;border:1px solid var(--border);background:var(--card-2);color:var(--fg);transition:opacity .15s,border-color .15s,background .15s;white-space:nowrap}
@@ -396,6 +398,49 @@ const DEMO_CLIENTS = [
     photos:[]
   }
 ];
+
+// القوايم المنسدلة — نفس قوايم شيت OA Coaching (Program Design + Calories Calculate) وبنفس الترتيب
+const OPT = {
+  sets: ["1","2","3","4","5","6"],
+  reps: ["1 - 3","4 - 6","6 - 8","8 - 10","8 - 12","10 - 12","12","12 - 15","15","15 - 20","20","20 - 25","25","30","40","50","0.5 min","0.45 min","1 min","1.15 min","1.30 min","1.45 min","2 min","2.15 min","2.30 min","3 min","> 3 min"],
+  rir: ["0 - 1","1 - 2","1 - 3","2 - 3","2 - 4","3 - 4","3 - 5"],
+  rest: ["0.5 - 1 Min","0.45 - 1.5 Min","1 - 1.5 Min","1 - 2 Min","1.5 - 2 Min","2 - 3 Min","3 - 4 Min"],
+  act: ["1.3","1.4","1.5","1.6","1.7","1.8","1.9","2"],
+  goal: ["Gain Weight","Loss Weight","Maintenance Weight"],
+  delta: Array.from({ length: 19 }, (_, i) => String(100 + i * 50)),
+  prot: ["1.4","1.5","1.6","1.7","1.8","1.9","2","2.1","2.2","2.3","2.4","2.5"],
+  fat: ["0.3","0.4","0.5","0.6","0.7","0.8","0.9","1","1.1","1.2","1.3","1.4","1.5"]
+};
+// أعمدة التمرين: [الاسم, مجاميع, عدات, RIR, راحة]
+const EX_COLS = [
+  { col:1, label:"المجاميع", list:OPT.sets, def:3 },
+  { col:2, label:"العدات", list:OPT.reps, def:"10 - 12" },
+  { col:3, label:"RIR", list:OPT.rir, def:"1 - 2" },
+  { col:4, label:"الراحة", list:OPT.rest, def:"1 - 1.5 Min" }
+];
+// لو القيمة المحفوظة مش في القايمة بتفضل ظاهرة زي ما هي ومابتتغيرش لوحدها
+function optHtml(list, cur, blank) {
+  const v = cur == null ? "" : String(cur).trim();
+  return (blank == null ? "" : `<option value="" ${v===""?"selected":""}>${esc(blank)}</option>`)
+    + (v !== "" && !list.includes(v) ? `<option value="${esc(v)}" selected>${esc(v)}</option>` : "")
+    + list.map(o => `<option value="${esc(o)}" ${o===v?"selected":""}>${esc(o)}</option>`).join("");
+}
+function exVal(col, v) { return col === 1 && v !== "" ? Number(v) || 0 : v; }
+// إعدادات يوم لسه فاضي (قبل إضافة أول تمرين)
+const dayPreset = {};
+function dayPresetKey(c, day) { return c.code + "|" + day; }
+// القيمة الأكثر تكراراً في اليوم، عشان التمرين الجديد ينزل بنفس إعدادات يومه
+function dayDefault(c, day, colDef) {
+  const cnt = {}; let best = null;
+  (c.days[day] || []).forEach(r => {
+    const v = r[colDef.col] == null ? "" : String(r[colDef.col]).trim();
+    if (v === "" || v === "0") return;
+    cnt[v] = (cnt[v] || 0) + 1;
+    if (best === null || cnt[v] > cnt[best]) best = v;
+  });
+  if (best === null) best = (dayPreset[dayPresetKey(c, day)] || {})[colDef.col] || colDef.def;
+  return exVal(colDef.col, best);
+}
 
 let CLIENTS = [];
 let EXERCISES = [];
@@ -787,11 +832,11 @@ function renderTabCalories(c, box) {
         <div class="bar-fill" style="width:${fPct}%;background:var(--gold)"></div>
       </div>
       <div class="grid-3" style="border-top:1px solid var(--border);padding-top:12px">
-        <div><label class="lbl">معامل النشاط</label><input id="calAct" type="number" step="0.05" value="${c.cal.act}" /></div>
-        <div><label class="lbl">الهدف</label><select id="calGoal"><option value="Loss Weight" ${c.cal.goal==="Loss Weight"?"selected":""}>Loss Weight</option><option value="Maintain" ${c.cal.goal==="Maintain"?"selected":""}>Maintain</option><option value="Gain Weight" ${c.cal.goal==="Gain Weight"?"selected":""}>Gain Weight</option></select></div>
-        <div><label class="lbl">العجز / الزيادة</label><input id="calDelta" type="number" step="50" value="${c.cal.delta}" /></div>
-        <div><label class="lbl">بروتين جم/كجم</label><input id="calProt" type="number" step="0.1" value="${c.cal.prot}" /></div>
-        <div><label class="lbl">دهون جم/كجم</label><input id="calFat" type="number" step="0.1" value="${c.cal.fat}" /></div>
+        <div><label class="lbl">معامل النشاط</label><select id="calAct">${optHtml(OPT.act, c.cal.act)}</select></div>
+        <div><label class="lbl">الهدف</label><select id="calGoal">${optHtml(OPT.goal, c.cal.goal === "Maintain" ? "Maintenance Weight" : c.cal.goal)}</select></div>
+        <div><label class="lbl">العجز / الزيادة</label><select id="calDelta">${optHtml(OPT.delta, c.cal.delta)}</select></div>
+        <div><label class="lbl">بروتين جم/كجم</label><select id="calProt">${optHtml(OPT.prot, c.cal.prot)}</select></div>
+        <div><label class="lbl">دهون جم/كجم</label><select id="calFat">${optHtml(OPT.fat, c.cal.fat)}</select></div>
         <div><label class="lbl">تعديل BMR</label><input id="calAdj" type="number" step="50" value="${c.cal.adj}" /></div>
       </div>
     </div>
@@ -837,6 +882,17 @@ function renderTabWorkout(c, box) {
         <input id="dayNameInp" type="text" value="${esc(c.dayNames[dIdx]||"")}" placeholder="اسم اليوم (مثال: Push / Pull / Legs)" />
         <button id="addExBtn" class="btn btn-gold">+ إضافة تمرين</button>
       </div>
+      <div class="subcard stack" style="gap:8px;border-color:var(--gold);background:var(--gold-bg)">
+        <div class="row-between"><strong>⚡ توحيد اليوم كله</strong><span class="sub-muted">${dayEx.length ? "اختار قيمة تتطبق على كل تمارين اليوم، وبعدها عدّل أي تمرين لوحده" : "اختار الإعدادات، وكل تمرين تضيفه هينزل بيها"}</span></div>
+        <div class="grid-4">
+          ${EX_COLS.map(k => {
+            const vals = [...new Set(dayEx.map(r => r[k.col] == null ? "" : String(r[k.col]).trim()))];
+            const mixed = vals.length > 1;
+            const cur = dayEx.length ? (mixed ? "" : vals[0]) : dayDefault(c, state.activeDay, k);
+            return `<div><label class="lbl">${k.label}</label><select data-c="${k.col}" class="day-all opt-ltr" dir="ltr" aria-label="${k.label} لكل اليوم">${optHtml(k.list, cur, mixed ? "مختلف" : "—")}</select></div>`;
+          }).join("")}
+        </div>
+      </div>
       <div class="stack" style="gap:8px">
         ${dayEx.length ? dayEx.map((row, idx) => {
           const ex = EXERCISES.find(e => e[0] === row[0]);
@@ -850,14 +906,12 @@ function renderTabWorkout(c, box) {
                 </div>
                 <div class="actions">
                   ${vid ? `<a href="${esc(vid)}" target="_blank" rel="noopener" class="btn btn-red" style="padding:5px 8px">▶ فيديو</a>` : ""}
+                  <button data-swap="${idx}" class="btn swap-ex" style="padding:5px 8px">تغيير</button>
                   <button data-del="${idx}" class="btn btn-red del-ex" style="padding:5px 8px">حذف</button>
                 </div>
               </div>
               <div class="grid-4">
-                <div><label class="lbl">مجاميع</label><input data-i="${idx}" data-c="1" type="number" min="1" value="${esc(row[1])}" class="ex-in" style="text-align:center" /></div>
-                <div><label class="lbl">عدات</label><input data-i="${idx}" data-c="2" type="text" value="${esc(row[2])}" class="ex-in" style="text-align:center" /></div>
-                <div><label class="lbl">RIR</label><input data-i="${idx}" data-c="3" type="text" value="${esc(row[3])}" class="ex-in" style="text-align:center" /></div>
-                <div><label class="lbl">الراحة</label><input data-i="${idx}" data-c="4" type="text" value="${esc(row[4])}" class="ex-in" style="text-align:center" /></div>
+                ${EX_COLS.map(k => `<div><label class="lbl">${k.label}</label><select data-i="${idx}" data-c="${k.col}" class="ex-in opt-ltr" dir="ltr" aria-label="${k.label}: ${esc(row[0])}">${optHtml(k.list, row[k.col], "—")}</select></div>`).join("")}
               </div>
             </div>
           `;
@@ -871,9 +925,24 @@ function renderTabWorkout(c, box) {
   box.querySelectorAll(".ex-in").forEach(inp => inp.addEventListener("change", () => {
     const i = Number(inp.dataset.i), col = Number(inp.dataset.c);
     pushUndo(`تعديل ${c.days[state.activeDay][i][0]}`);
-    c.days[state.activeDay][i][col] = col === 1 ? (Number(inp.value) || 0) : inp.value;
-    markDirty(); if (col === 1) renderTabWorkout(c, box);
+    c.days[state.activeDay][i][col] = exVal(col, inp.value);
+    markDirty(); renderTabWorkout(c, box);
   }));
+  box.querySelectorAll(".day-all").forEach(sel => sel.addEventListener("change", () => {
+    const col = Number(sel.dataset.c), v = sel.value, k = EX_COLS.find(x => x.col === col);
+    if (v === "") { renderTabWorkout(c, box); return; }
+    const rows = c.days[state.activeDay] || [];
+    if (!rows.length) {
+      const key = dayPresetKey(c, state.activeDay);
+      (dayPreset[key] = dayPreset[key] || {})[col] = v;
+      return;
+    }
+    pushUndo(`توحيد ${k.label} ليوم ${state.activeDay}`);
+    rows.forEach(r => { r[col] = exVal(col, v); });
+    markDirty(); renderTabWorkout(c, box);
+    toast(`✅ ${k.label}: ${v} لكل تمارين اليوم`);
+  }));
+  box.querySelectorAll(".swap-ex").forEach(btn => btn.addEventListener("click", () => openPicker("exerciseSwap", state.activeDay, Number(btn.dataset.swap))));
   box.querySelectorAll(".del-ex").forEach(btn => btn.addEventListener("click", () => {
     const i = Number(btn.dataset.del);
     pushUndo(`حذف ${c.days[state.activeDay][i][0]}`);
@@ -996,33 +1065,40 @@ function renderTabProgress(c, box) {
 }
 
 // ==================== PICKER ====================
-function openPicker(mode, target) {
-  state.pickerMode = mode; state.pickerTarget = target; state.pickerCat = "الكل";
+function openPicker(mode, target, index) {
+  state.pickerMode = mode; state.pickerTarget = target; state.pickerIndex = index; state.pickerCat = "الكل";
   document.getElementById("pickerSearch").value = "";
-  document.getElementById("pickerTitle").textContent = mode === "exercise" ? `إضافة تمرين لليوم ${target}` : `إضافة أكل للوجبة ${target}`;
+  document.getElementById("pickerTitle").textContent = mode === "exerciseSwap" ? `اختار بديل: ${getClient().days[target][index][0]}` : mode === "exercise" ? `إضافة تمرين لليوم ${target}` : `إضافة أكل للوجبة ${target}`;
   document.getElementById("pickerModal").classList.remove("hidden");
   renderPicker();
 }
 function renderPicker() {
   const q = document.getElementById("pickerSearch").value.trim().toLowerCase();
-  const isEx = state.pickerMode === "exercise", src = isEx ? EXERCISES : FOODS;
+  const isSwap = state.pickerMode === "exerciseSwap", isEx = isSwap || state.pickerMode === "exercise", src = isEx ? EXERCISES : FOODS;
   const cats = ["الكل", ...new Set(src.map(x => x[1]).filter(Boolean))];
   const ce = document.getElementById("pickerCats");
   ce.innerHTML = cats.map(ct => `<button data-c="${esc(ct)}" class="pill ${state.pickerCat===ct?'active':''}">${esc(ct)}</button>`).join("");
   ce.querySelectorAll(".pill").forEach(b => b.addEventListener("click", () => { state.pickerCat = b.dataset.c; renderPicker(); }));
   const flt = src.filter(it => (state.pickerCat==="الكل" || it[1]===state.pickerCat) && (!q || it[0].toLowerCase().includes(q) || (it[1]||"").toLowerCase().includes(q)));
   const le = document.getElementById("pickerList");
-  le.innerHTML = flt.slice(0, 80).map(it => `
+  le.innerHTML = flt.map(it => `
     <button data-p="${esc(it[0])}" class="subcard row-between pick-it" style="cursor:pointer;text-align:right;width:100%">
       <div style="min-width:0;flex:1"><div class="trunc" style="font-weight:800">${esc(it[0])}</div><div class="sub-muted" style="font-size:11px">${isEx ? esc(it[1]) : `${esc(it[1])} • ${it[2]} ${esc(it[3])} = ${it[4]} kcal (${it[5]}g P)`}</div></div>
-      <span style="color:var(--gold);font-weight:800">+ إضافة</span>
+      <span style="color:var(--gold);font-weight:800">${isSwap ? "اختيار" : "+ إضافة"}</span>
     </button>
   `).join("") || `<div class="sub-muted" style="text-align:center;padding:20px">لا توجد نتائج</div>`;
   le.querySelectorAll(".pick-it").forEach(b => b.addEventListener("click", () => {
     const c = getClient(), nm = b.dataset.p;
-    if (isEx) {
+    if (isSwap) {
+      const row = c.days[state.pickerTarget][state.pickerIndex];
+      pushUndo(`تغيير ${row[0]}`);
+      row[0] = nm;
+    } else if (isEx) {
+      const day = state.pickerTarget;
+      if (!c.days[day]) c.days[day] = [];
+      const vals = EX_COLS.map(k => dayDefault(c, day, k));
       pushUndo(`إضافة ${nm}`);
-      c.days[state.pickerTarget].push([nm, 3, "10 - 12", "1 - 2", "1 Min"]);
+      c.days[day].push([nm, ...vals]);
     } else {
       const f = lookupFood(nm), mo = state.dietMode === "training" ? c.meals : c.restMeals;
       pushUndo(`إضافة ${nm}`);
@@ -1031,7 +1107,7 @@ function renderPicker() {
     markDirty();
     document.getElementById("pickerModal").classList.add("hidden");
     renderProfileTab();
-    toast(`تمت إضافة "${nm}" ✅`);
+    toast(isSwap ? `تم التغيير إلى "${nm}" ✅` : `تمت إضافة "${nm}" ✅`);
   }));
 }
 
