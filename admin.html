@@ -52,6 +52,12 @@ button,input,select,textarea{font-family:inherit;font-size:13px;color:var(--fg)}
 input,select,textarea{background:var(--bg);border:1px solid var(--border);border-radius:11px;padding:9px 12px;width:100%;transition:border-color .15s}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold)}
 .hidden{display:none !important}
+.ex-grip{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;flex-shrink:0;width:40px;min-height:52px;padding:4px 0;border:1px solid transparent;border-radius:11px;background:var(--gold-bg);color:var(--gold);font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:15px;line-height:1.1}
+.ex-grip i{font-style:normal;font-size:11px;opacity:.75}
+.ex-grip:focus-visible{outline:none;border-color:var(--gold)}
+.ex-card{transition:transform .15s}
+.ex-card.dragging{transition:none;position:relative;z-index:30;border-color:var(--gold);box-shadow:0 10px 28px rgba(0,0,0,.45)}
+@media(prefers-reduced-motion:reduce){.ex-card{transition:none}}
 .ex-icons{display:flex;gap:8px;margin-top:8px}
 .btn.ico-btn{width:40px;height:36px;padding:0}
 .ico-btn svg{width:20px;height:20px;display:block;flex-shrink:0}
@@ -274,6 +280,8 @@ label.lbl{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
         <div id="draftBar" class="banner-warn hidden" style="align-items:center">
           <div id="draftTxt" style="flex:1;min-width:180px;font-size:12px"></div>
           <button id="discardBtn" class="btn">تجاهل التعديلات</button>
+          <button id="keepMineBtn" class="btn btn-gold hidden">خلي اللي قدامي</button>
+          <button id="takeOtherBtn" class="btn hidden">هات النسخة التانية</button>
         </div>
 
         <div id="profileTabs" class="scroll-x" style="border-top:1px solid var(--border);padding-top:10px">
@@ -509,19 +517,21 @@ function toast(msg) {
 function getApiUrl() {
   try { return localStorage.getItem(LS_API) || DEFAULT_API_URL; } catch(e) { return DEFAULT_API_URL; }
 }
-async function apiGet(action) {
-  const url = `${state.apiUrl}?action=${encodeURIComponent(action)}&code=${encodeURIComponent(state.adminCode)}&_t=${Date.now()}`;
+async function apiGet(action, params) {
+  const url = `${state.apiUrl}?action=${encodeURIComponent(action)}&code=${encodeURIComponent(state.adminCode)}&_t=${Date.now()}${Object.entries(params || {}).map(([k, v]) => `&${k}=${encodeURIComponent(v)}`).join("")}`;
   const res = await fetch(url, { method: "GET", redirect: "follow" });
   const data = await res.json();
   if (data && data.error) throw new Error(data.error);
   return data;
 }
-async function apiPost(action, payload) {
+async function apiPost(action, payload, keepalive) {
+  const body = JSON.stringify({ action, code: state.adminCode, payload });
   const res = await fetch(state.apiUrl, {
+    keepalive: !!keepalive && new Blob([body]).size < 60000,
     method: "POST",
     redirect: "follow",
     headers: { "Content-Type": "text/plain;charset=utf-8" },
-    body: JSON.stringify({ action, code: state.adminCode, payload })
+    body
   });
   const data = await res.json();
   if (data && data.error) throw new Error(data.error);
@@ -554,7 +564,7 @@ async function loadWorkspace() {
     EXERCISES = data.exercises || [];
     FOODS = data.foods || [];
     state.isLive = true;
-    applyDrafts();
+    applyDrafts(data.drafts);
     document.getElementById("syncModeBadge").textContent = "Live 2-Way";
     document.getElementById("syncModeBadge").className = "badge badge-green";
     document.getElementById("syncSubLine").textContent = `متصل بالشيت لايف • ${CLIENTS.length} عميل`;
@@ -631,56 +641,203 @@ const DRAFT_FIELDS = {
   dayNames:["أسماء الأيام",["","","","","",""]], days:["التمارين",EMPTY6],
   mealSubs:["أسماء الوجبات",["(قبل التمرين)","(الفطار)","(سناك)","(الغداء)","(سناك)","(العشاء)"]], meals:["دايت التمرين",EMPTY6], restMeals:["دايت الراحة",EMPTY6]
 };
-const SERVER = {};    // آخر نسخة العميل شايفها: code -> { field: json }
-const CONFLICTS = {}; // code -> حقول اتغيرت على الشيت بعد ما المسودة اتكتبت
+const SERVER = {};  // اللي العميل شايفه دلوقتي: code -> { field: json }
+const SYNCED = {};  // آخر حالة متفق عليها مع الشيت (المنشور + المسودة)
+const DBASE = {};   // المنشور وقت ما كل حقل دخل المسودة، عشان نكتشف تعديل الشيت بعدها
+const REV = {};     // رقم نسخة المسودة في الشيت
+const DCONF = {};   // حقول اتعدلت من جهازين: code -> { field: { base, remote } }
+const PUSH = {};    // code -> { timer, busy, again, err }
+let cloudOn = false, sending = null;
+const fLabels = fs => fs.map(f => DRAFT_FIELDS[f][0]).join("، ");
+const findClient = code => CLIENTS.find(x => x.code === code);
 function fieldJson(c, f) { return JSON.stringify(c[f] == null ? DRAFT_FIELDS[f][1] : c[f]); }
 function snapFields(c) { const o = {}; Object.keys(DRAFT_FIELDS).forEach(f => { o[f] = fieldJson(c, f); }); return o; }
-function changedFields(c) { const b = SERVER[c.code]; return b ? Object.keys(DRAFT_FIELDS).filter(f => fieldJson(c, f) !== b[f]) : []; }
-function saveDraft(c) {
-  const ch = changedFields(c), key = DRAFT_PREFIX + c.code;
+function diffFields(c, ref) { return ref ? Object.keys(DRAFT_FIELDS).filter(f => fieldJson(c, f) !== ref[f]) : []; }
+function changedFields(c) { return diffFields(c, SERVER[c.code]); }
+function sheetConflicts(c) { const b = DBASE[c.code] || {}; return changedFields(c).filter(f => b[f] !== undefined && b[f] !== SERVER[c.code][f]); }
+function trackBase(c) {
+  const old = DBASE[c.code] || {}, now = {};
+  changedFields(c).forEach(f => { now[f] = old[f] === undefined ? SERVER[c.code][f] : old[f]; });
+  DBASE[c.code] = now;
+}
+function draftPayload(c) {
+  const ch = changedFields(c); if (!ch.length) return null;
+  const d = { t: Date.now(), base:{}, data:{} };
+  ch.forEach(f => { d.base[f] = DBASE[c.code][f]; d.data[f] = fieldJson(c, f); });
+  return d;
+}
+// نسخة على الجهاز من أي حاجة لسه ماوصلتش الشيت (النت فصل، أو الصفحة اتقفلت)
+function saveLocal(c) {
+  const code = c.code, key = DRAFT_PREFIX + code, un = diffFields(c, SYNCED[code]);
   try {
-    if (!ch.length) { localStorage.removeItem(key); delete CONFLICTS[c.code]; }
+    if (!un.length) localStorage.removeItem(key);
     else if (state.isLive) {
-      const d = { t: Date.now(), base:{}, data:{}, conf: CONFLICTS[c.code] || [] };
-      ch.forEach(f => { d.base[f] = SERVER[c.code][f]; d.data[f] = fieldJson(c, f); });
+      const d = { v:2, t: Date.now(), base:{}, dbase:{}, data:{} }, dc = DCONF[code] || {};
+      un.forEach(f => {
+        d.base[f] = dc[f] ? dc[f].base : SYNCED[code][f];
+        if (DBASE[code][f] !== undefined) d.dbase[f] = DBASE[code][f];
+        d.data[f] = fieldJson(c, f);
+      });
       localStorage.setItem(key, JSON.stringify(d));
     }
     state.draftErr = false;
   } catch(e) { state.draftErr = true; }
-  return ch.length > 0;
 }
-// بعد تحميل البيانات من الشيت: نرجّع المسودات فوقها، الحقول اللي اتعدلت بس
-function applyDrafts() {
-  Object.keys(SERVER).forEach(k => delete SERVER[k]);
-  Object.keys(CONFLICTS).forEach(k => delete CONFLICTS[k]);
+function saveDraft(c) { trackBase(c); saveLocal(c); if (cloudOn && state.isLive) schedulePush(c.code); }
+
+// دمج نسخة الشيت مع اللي على الجهاز، حقل بحقل. بترجع true لو حاجة اتغيرت قدامك
+function reconcile(c, pub, rec) {
+  const code = c.code, old = SYNCED[code], remote = Object.assign({}, pub), rb = {};
+  const rd = rec && rec.draft && rec.draft.data ? rec.draft : null;
+  if (rd) Object.keys(rd.data).forEach(f => { if (DRAFT_FIELDS[f]) { remote[f] = rd.data[f]; rb[f] = (rd.base || {})[f]; } });
+  const dc = DCONF[code] || {}, base = {};
+  let changed = false;
+  Object.keys(DRAFT_FIELDS).forEach(f => {
+    const loc = fieldJson(c, f), was = dc[f] ? dc[f].base : old[f];
+    if (loc === was || loc === remote[f]) {
+      if (loc !== remote[f]) { c[f] = JSON.parse(remote[f]); changed = true; }
+      if (rb[f] !== undefined) base[f] = rb[f];
+      delete dc[f];
+    } else {
+      const lb = (DBASE[code] || {})[f];
+      if (lb !== undefined) base[f] = lb; else if (rb[f] !== undefined) base[f] = rb[f];
+      if (remote[f] !== was) dc[f] = { base: was, remote: remote[f] };
+      else delete dc[f];
+    }
+  });
+  if (Object.keys(dc).length) DCONF[code] = dc; else delete DCONF[code];
+  SERVER[code] = pub; SYNCED[code] = remote; DBASE[code] = base;
+  if (rec) REV[code] = rec.rev; 
+  trackBase(c); saveLocal(c);
+  return changed;
+}
+function applyDrafts(drafts) {
+  [SERVER, SYNCED, DBASE, REV, DCONF].forEach(o => Object.keys(o).forEach(k => delete o[k]));
+  Object.keys(PUSH).forEach(k => { clearTimeout(PUSH[k].timer); delete PUSH[k]; });
+  cloudOn = state.isLive && Array.isArray(drafts);
   CLIENTS.forEach(c => {
-    SERVER[c.code] = snapFields(c);
+    const pub = snapFields(c);
+    SERVER[c.code] = pub; SYNCED[c.code] = Object.assign({}, pub); DBASE[c.code] = {}; REV[c.code] = "";
     if (!state.isLive) return;
     let d = null;
     try { d = JSON.parse(localStorage.getItem(DRAFT_PREFIX + c.code) || "null"); } catch(e){}
-    if (!d || !d.data) return;
-    const conf = (d.conf || []).slice();
-    Object.keys(d.data).forEach(f => {
+    if (d && d.data) Object.keys(d.data).forEach(f => {
       if (!DRAFT_FIELDS[f]) return;
-      const srv = SERVER[c.code][f];
-      if (srv !== d.base[f] && srv !== d.data[f] && !conf.includes(DRAFT_FIELDS[f][0])) conf.push(DRAFT_FIELDS[f][0]);
       c[f] = JSON.parse(d.data[f]);
+      SYNCED[c.code][f] = d.base[f];
+      DBASE[c.code][f] = (d.dbase || d.base)[f];
     });
-    if (conf.length) CONFLICTS[c.code] = conf;
-    else saveDraft(c);
+    const rec = cloudOn ? drafts.find(x => x.code === c.code) : null;
+    if (cloudOn) reconcile(c, pub, rec || { rev:"", draft:null });
+    else { SYNCED[c.code] = Object.assign({}, pub); trackBase(c); saveLocal(c); }
+    if (cloudOn && diffFields(c, SYNCED[c.code]).length) schedulePush(c.code);
   });
 }
+function schedulePush(code, ms) {
+  const p = PUSH[code] = PUSH[code] || {};
+  clearTimeout(p.timer);
+  p.timer = setTimeout(() => pushDraft(code), ms == null ? 1200 : ms);
+}
+function pushDraft(code, keepalive) {
+  const p = PUSH[code] = PUSH[code] || {}, c = findClient(code);
+  clearTimeout(p.timer); p.timer = null;
+  if (!c || !cloudOn || DCONF[code] || sending === code) return Promise.resolve();
+  if (p.busy) { p.again = true; return p.busy; }
+  if (!diffFields(c, SYNCED[code]).length) { p.err = false; renderDraftState(); return Promise.resolve(); }
+  const sent = snapFields(c), body = { clientCode: code, rev: REV[code] || "", draft: draftPayload(c) };
+  p.busy = apiPost("saveDraft", body, keepalive).then(async r => {
+    if (r.conflict) {
+      await whenIdle();
+      const cur = findClient(code);
+      if (reconcile(cur, SERVER[code], r)) afterRemoteChange(code);
+      p.again = !DCONF[code];
+    } else {
+      SYNCED[code] = sent; REV[code] = r.rev;
+      const cur = findClient(code);
+      if (cur) { saveLocal(cur); if (diffFields(cur, sent).length) p.again = true; }
+    }
+    p.err = false;
+  }).catch(() => { p.err = true; p.retry = true; }).then(() => {
+    p.busy = null;
+    if (p.retry) { p.retry = false; p.again = false; schedulePush(code, 15000); }
+    else if (p.again) { p.again = false; schedulePush(code, 200); }
+    renderDraftState();
+  });
+  renderDraftState();
+  return p.busy;
+}
+// مانغيرش الشاشة وإنت بتكتب أو بتسحب تمرين أو فاتح قايمة الاختيار
+function uiBusy() {
+  const a = document.activeElement;
+  return !!document.querySelector(".ex-card.dragging") || !document.getElementById("pickerModal").classList.contains("hidden")
+    || !!(a && a.tagName === "INPUT" && a.closest("#tabBody") && document.visibilityState === "visible");
+}
+async function whenIdle() { while (uiBusy()) await new Promise(r => setTimeout(r, 300)); }
+function afterRemoteChange(code) {
+  if (state.selectedCode !== code) { if (!state.selectedCode) renderOverview(); return; }
+  state.undoStack = []; state.redoStack = [];
+  updateUndoButtons(); renderProfileHeader(); renderProfileTab();
+  toast("🔄 اتحدّثت بآخر تعديلات من الجهاز التاني أو الشيت");
+}
+let pulling = null;
+function pullSync(force) {
+  if (!cloudOn || !state.isLive) return Promise.resolve();
+  if (pulling) return force ? pulling.then(() => pullSync(false)) : pulling;
+  const code = state.selectedCode || "", gen = CLIENTS;
+  pulling = (async () => {
+    const before = Object.assign({}, REV);
+    const d = await apiGet("sync", { client: code });
+    if (sending !== code) await whenIdle();
+    if (CLIENTS !== gen || !Array.isArray(d.drafts)) return;
+    let other = false;
+    CLIENTS.forEach(c => {
+      // لو فيه حفظ حصل أثناء التحميل، النسخة اللي جت قديمة
+      if (REV[c.code] !== before[c.code] || (PUSH[c.code] || {}).busy) return;
+      const rec = d.drafts.find(x => x.code === c.code) || { rev:"", draft:null };
+      const fresh = d.client && d.client.code === c.code;
+      if (!fresh && rec.rev === REV[c.code]) return;
+      const pub = fresh ? snapFields(d.client) : SERVER[c.code];
+      if (reconcile(c, pub, rec)) { if (c.code === state.selectedCode) afterRemoteChange(c.code); else other = true; }
+      if (diffFields(c, SYNCED[c.code]).length) schedulePush(c.code);
+    });
+    if (other && !state.selectedCode) renderOverview();
+    renderDraftState();
+  })().finally(() => { pulling = null; });
+  return pulling;
+}
+function pullQuiet() { if (!sending) pullSync().catch(() => {}); }
+setInterval(() => { if (document.visibilityState === "visible" && state.selectedCode && !sending) pullQuiet(); }, 45000);
+
 function renderDraftState() {
   const c = getClient(); if (!c) return;
   state.dirty = changedFields(c).length > 0;
+  const dc = DCONF[c.code], p = PUSH[c.code] || {};
   document.getElementById("unsavedDot").classList.toggle("hidden", !state.dirty);
-  document.getElementById("draftBar").classList.toggle("hidden", !state.dirty);
-  if (!state.dirty) return;
-  const conf = CONFLICTS[c.code];
-  document.getElementById("draftTxt").innerHTML = state.draftErr
-    ? `<strong style="color:var(--red)">⚠️ المتصفح رافض يحفظ المسودة</strong> — ابعت للعميل قبل ما تقفل الصفحة`
-    : `<strong style="color:var(--gold)">📝 اتحفظت مسودة على الجهاز ده</strong> — العميل مش هيشوفها غير لما تضغط «ابعت للعميل»`
-      + (conf ? `<div style="color:var(--red);font-weight:700;margin-top:4px">⚠️ الشيت اتعدل بعد المسودة في: ${esc(conf.join("، "))}. لو بعتّ، المسودة هتحل محل تعديل الشيت.</div>` : "");
+  document.getElementById("draftBar").classList.toggle("hidden", !state.dirty && !dc);
+  document.getElementById("discardBtn").classList.toggle("hidden", !!dc);
+  document.getElementById("keepMineBtn").classList.toggle("hidden", !dc);
+  document.getElementById("takeOtherBtn").classList.toggle("hidden", !dc);
+  if (!state.dirty && !dc) return;
+  const conf = sheetConflicts(c), waiting = diffFields(c, SYNCED[c.code]).length > 0;
+  const line = state.draftErr && (!cloudOn || waiting) ? `<strong style="color:var(--red)">⚠️ المسودة لسه ماتحفظتش</strong> — ماتقفلش الصفحة`
+    : !cloudOn ? `<strong style="color:var(--gold)">📝 اتحفظت مسودة على الجهاز ده</strong>`
+    : p.err && waiting ? `<strong style="color:var(--gold)">📝 المسودة على الجهاز ده</strong> — هتوصل لباقي أجهزتك لما الاتصال يرجع`
+    : waiting ? `<strong style="color:var(--gold)">⏳ بيحفظ المسودة…</strong>`
+    : `<strong style="color:var(--gold)">📝 المسودة محفوظة على كل أجهزتك</strong>`;
+  document.getElementById("draftTxt").innerHTML = dc
+    ? `<strong style="color:var(--red)">⚠️ اتعدل من جهازين في نفس الوقت: ${esc(fLabels(Object.keys(dc)))}</strong><div>اختار النسخة اللي تكمل بيها</div>`
+    : line + ` — العميل مش هيشوفها غير لما تضغط «ابعت للعميل»`
+      + (conf.length ? `<div style="color:var(--red);font-weight:700;margin-top:4px">⚠️ النسخة اللي عند العميل اتعدلت بعد المسودة في: ${esc(fLabels(conf))}. لو بعتّ، المسودة هتحل محلها.</div>` : "");
+}
+function resolveDevices(mine) {
+  const c = getClient(), dc = c && DCONF[c.code]; if (!dc) return;
+  if (!mine) pushUndo("اختيار نسخة الجهاز التاني");
+  Object.keys(dc).forEach(f => {
+    if (mine) DBASE[c.code][f] = SERVER[c.code][f];
+    else c[f] = JSON.parse(dc[f].remote);
+  });
+  delete DCONF[c.code];
+  markDirty(); renderProfileHeader(); renderProfileTab();
 }
 function markDirty() {
   const c = getClient(); if (!c) return;
@@ -692,8 +849,13 @@ function flushInput() {
   const a = document.activeElement;
   if (state.selectedCode && a && a.tagName === "INPUT" && a.closest("#tabBody")) a.blur();
 }
-window.addEventListener("pagehide", flushInput);
-document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flushInput(); });
+function flushAll() {
+  flushInput();
+  Object.keys(PUSH).forEach(code => { if (PUSH[code].timer) pushDraft(code, true); });
+}
+window.addEventListener("pagehide", flushAll);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flushAll(); else pullQuiet(); });
+window.addEventListener("online", () => { Object.keys(PUSH).forEach(code => { if (PUSH[code].err) schedulePush(code, 0); }); pullQuiet(); });
 function updateUndoButtons() {
   const u = document.getElementById("undoBtn"), r = document.getElementById("redoBtn"), cnt = document.getElementById("undoCnt");
   u.disabled = state.undoStack.length === 0;
@@ -810,6 +972,7 @@ function openProfile(code) {
   state.undoStack = [];
   state.redoStack = [];
   renderDraftState();
+  pullQuiet();
   document.getElementById("overviewView").classList.add("hidden");
   document.getElementById("profileView").classList.remove("hidden");
   window.scrollTo({ top:0, behavior:"smooth" });
@@ -978,10 +1141,10 @@ function renderTabWorkout(c, box) {
           const ex = EXERCISES.find(e => e[0] === row[0]);
           const mus = ex ? ex[1] : "", vid = ex && ex[2] ? (ex[2].startsWith("http") ? ex[2] : `https://youtube.com/shorts/${ex[2]}`) : "";
           return `
-            <div class="subcard stack" style="gap:8px">
+            <div class="subcard stack ex-card" style="gap:8px">
               <div class="row-between">
                 <div class="row-start">
-                  <span class="badge badge-gold">${idx+1}</span>
+                  <button type="button" class="ex-grip" data-g="${idx}" title="اسحب لفوق أو لتحت لتغيير الترتيب" aria-label="ترتيب ${esc(row[0])}: ${idx+1}. اسحب، أو استخدم سهم فوق وتحت"><i>▲</i><span class="ex-num">${idx+1}</span><i>▼</i></button>
                   <div style="min-width:0"><div class="trunc" style="font-weight:800">${esc(row[0])}</div>${mus?`<div class="sub-muted" style="font-size:11px">${esc(mus)}</div>`:""}
                     <div class="ex-icons">
                       ${vid ? `<a href="${esc(vid)}" target="_blank" rel="noopener" class="btn ico-btn" title="فيديو التمرين" aria-label="فيديو ${esc(row[0])}">${ICO.video}</a>` : ""}
@@ -1023,6 +1186,7 @@ function renderTabWorkout(c, box) {
     markDirty(); renderTabWorkout(c, box);
     toast(`✅ ${k.label}: ${v} لكل تمارين اليوم`);
   }));
+  bindExerciseDrag(c, box);
   box.querySelectorAll(".swap-ex").forEach(btn => btn.addEventListener("click", () => openPicker("exerciseSwap", state.activeDay, Number(btn.dataset.swap))));
   box.querySelectorAll(".del-ex").forEach(btn => btn.addEventListener("click", () => {
     const i = Number(btn.dataset.del);
@@ -1030,6 +1194,81 @@ function renderTabWorkout(c, box) {
     c.days[state.activeDay].splice(i, 1);
     markDirty(); renderTabWorkout(c, box);
   }));
+}
+
+// ---------- ترتيب التمارين بالسحب من الرقم ----------
+function moveExercise(c, day, from, to) {
+  const arr = c.days[day];
+  if (to < 0 || to >= arr.length || from === to) return false;
+  pushUndo(`ترتيب ${arr[from][0]}`);
+  arr.splice(to, 0, arr.splice(from, 1)[0]);
+  markDirty();
+  return true;
+}
+function bindExerciseDrag(c, box) {
+  const cards = [...box.querySelectorAll(".ex-card")], day = state.activeDay;
+  box.querySelectorAll(".ex-grip").forEach(grip => {
+    const from = Number(grip.dataset.g);
+    grip.addEventListener("keydown", e => {
+      const to = e.key === "ArrowUp" ? from - 1 : e.key === "ArrowDown" ? from + 1 : null;
+      if (to === null) return;
+      e.preventDefault();
+      if (moveExercise(c, day, from, to)) { renderTabWorkout(c, box); box.querySelector(`.ex-grip[data-g="${to}"]`).focus(); }
+    });
+    grip.addEventListener("contextmenu", e => e.preventDefault());
+    grip.addEventListener("pointerdown", e => {
+      if (cards.length < 2 || !e.isPrimary || (e.pointerType === "mouse" && e.button !== 0)) return;
+      e.preventDefault();
+      const me = cards[from], pid = e.pointerId;
+      const pos = cards.map(el => { const r = el.getBoundingClientRect(); return { top:r.top + scrollY, h:r.height }; });
+      const gap = pos[1].top - pos[0].top - pos[0].h, step = pos[from].h + gap;
+      const startY = e.clientY + scrollY, last = cards.length - 1;
+      const minD = pos[0].top - pos[from].top, maxD = pos[last].top + pos[last].h - pos[from].top - pos[from].h;
+      let y = e.clientY, to = from, raf = 0, ended = false;
+      try { grip.setPointerCapture(pid); } catch(err){}
+      me.classList.add("dragging");
+      const update = () => {
+        const d = Math.max(minD, Math.min(maxD, y + scrollY - startY));
+        const top = pos[from].top + d, bottom = top + pos[from].h;
+        to = from;
+        for (let i = 0; i < from; i++) if (top < pos[i].top + pos[i].h / 2) { to = i; break; }
+        for (let i = last; i > from; i--) if (bottom > pos[i].top + pos[i].h / 2) { to = i; break; }
+        me.style.transform = `translateY(${d}px)`;
+        cards.forEach((el, i) => {
+          let n = i;
+          if (i === from) n = to;
+          else if (i > from && i <= to) n = i - 1;
+          else if (i < from && i >= to) n = i + 1;
+          if (i !== from) el.style.transform = n === i ? "" : `translateY(${n > i ? step : -step}px)`;
+          el.querySelector(".ex-num").textContent = n + 1;
+        });
+      };
+      // الصفحة بتتحرك لوحدها لما تقرب من طرف الشاشة
+      const tick = () => {
+        if (ended) return;
+        const edge = 90, v = y < edge + 50 ? -Math.min(14, (edge + 50 - y) / 6) : y > innerHeight - edge ? Math.min(14, (y - innerHeight + edge) / 6) : 0;
+        const top = pos[from].top + y + scrollY - startY;
+        if ((v < 0 && top > pos[0].top) || (v > 0 && top < pos[last].top)) { scrollBy(0, v); update(); }
+        raf = requestAnimationFrame(tick);
+      };
+      const move = ev => { if (ev.pointerId === pid) { y = ev.clientY; update(); } };
+      const finish = commit => {
+        if (ended) return;
+        ended = true; cancelAnimationFrame(raf);
+        ["pointermove","pointerup","pointercancel"].forEach(t => grip.removeEventListener(t, handlers[t]));
+        document.removeEventListener("keydown", esckey);
+        if (state.activeTab !== "workout" || state.activeDay !== day || getClient() !== c) return;
+        const nm = c.days[day][from][0];
+        if (commit && moveExercise(c, day, from, to)) toast(`${nm} بقى رقم ${to + 1}`);
+        renderTabWorkout(c, box);
+      };
+      const esckey = ev => { if (ev.key === "Escape") finish(false); };
+      const handlers = { pointermove:move, pointerup:ev => { if (ev.pointerId === pid) finish(true); }, pointercancel:ev => { if (ev.pointerId === pid) finish(false); } };
+      Object.keys(handlers).forEach(t => grip.addEventListener(t, handlers[t]));
+      document.addEventListener("keydown", esckey);
+      raf = requestAnimationFrame(tick);
+    });
+  });
 }
 
 // ---------- TAB 4: DIET ----------
@@ -1224,32 +1463,54 @@ document.querySelectorAll("#profileTabs .tab-btn").forEach(b => b.addEventListen
 }));
 
 document.getElementById("saveBtn").addEventListener("click", async () => {
-  const c = getClient(); if (!c) return;
-  const mac = calcMacros(c);
-  const payload = Object.assign({}, c, { target: { kcal: mac.target, p: mac.p, c: mac.c, f: mac.f } });
-  const sent = snapFields(c), code = c.code;
-  const done = () => {
-    SERVER[code] = sent; delete CONFLICTS[code];
-    const now = CLIENTS.find(x => x.code === code);
-    if (now) saveDraft(now); // أي تعديل حصل أثناء الإرسال يفضل مسودة
-    if (state.selectedCode) renderDraftState(); else renderOverview();
-  };
+  if (sending || !getClient()) return;
+  const code = state.selectedCode, btn = document.getElementById("saveBtn");
   if (!state.isLive) {
-    done();
+    const c = getClient();
+    SERVER[code] = snapFields(c); SYNCED[code] = snapFields(c); DBASE[code] = {};
+    renderDraftState();
     toast("✅ وضع المعاينة — اربط الشيت من ⚙️ للإرسال الحقيقي");
     return;
   }
-  const btn = document.getElementById("saveBtn");
   btn.disabled = true;
+  let sentOk = false;
   try {
-    await apiPost("saveClient", JSON.parse(JSON.stringify(payload)));
-    done();
+    if (cloudOn) {
+      // قبل الإرسال: نتأكد إن مفيش تعديل أحدث من جهاز تاني أو من الشيت
+      const seen = sheetConflicts(getClient()).join();
+      if (DCONF[code]) { toast("اختار الأول النسخة اللي تكمل بيها"); return; }
+      if ((PUSH[code] || {}).busy) await PUSH[code].busy;
+      sending = code;
+      const shown = JSON.stringify(snapFields(findClient(code)));
+      await pullSync(true);
+      const c = findClient(code);
+      if (DCONF[code]) { toast("⚠️ فيه تعديل من جهاز تاني، اختار النسخة الأول"); return; }
+      if (sheetConflicts(c).join() !== seen) { toast("⚠️ راجع التحذير، ولو تمام اضغط «ابعت للعميل» تاني"); return; }
+      if (JSON.stringify(snapFields(c)) !== shown) { toast("🔄 وصلت تعديلات أحدث. راجعها واضغط «ابعت للعميل» تاني"); return; }
+    }
+    sending = code;
+    const c = findClient(code), mac = calcMacros(c), sent = snapFields(c);
+    const payload = Object.assign({}, c, { target: { kcal: mac.target, p: mac.p, c: mac.c, f: mac.f } });
+    if (cloudOn) payload.draftRev = REV[code] || "";
+    const r = await apiPost("saveClient", payload);
+    if (r.draftConflict) { toast("⚠️ المسودة اتعدلت من جهاز تاني دلوقتي. راجعها وابعت تاني"); return; }
+    sentOk = true;
+    SERVER[code] = sent; SYNCED[code] = Object.assign({}, sent); DBASE[code] = {};
+    if (cloudOn) REV[code] = r.draftRev || "";
     toast(`✅ اتبعت لـ ${c.name} وظهر في التطبيق والشيت`);
   } catch (err) {
     toast("❌ ماتبعتش، والمسودة لسه محفوظة: " + err.message);
-  } finally { btn.disabled = false; }
+  } finally {
+    sending = null; btn.disabled = false;
+    const now = findClient(code);
+    if (now) saveDraft(now); // أي تعديل حصل أثناء الإرسال يفضل مسودة
+    if (!sentOk) pullQuiet();
+    if (state.selectedCode) renderDraftState(); else renderOverview();
+  }
 });
 
+document.getElementById("keepMineBtn").addEventListener("click", () => resolveDevices(true));
+document.getElementById("takeOtherBtn").addEventListener("click", () => resolveDevices(false));
 document.getElementById("discardBtn").addEventListener("click", () => {
   const c = getClient(); if (!c || !SERVER[c.code]) return;
   pushUndo("تجاهل التعديلات");
@@ -1288,7 +1549,7 @@ document.getElementById("confirmAddBtn").addEventListener("click", async () => {
     try { await apiPost("createClient", nc); }
     catch(err) { toast("❌ خطأ: " + err.message); return; }
   }
-  SERVER[nc.code] = snapFields(nc);
+  SERVER[nc.code] = snapFields(nc); SYNCED[nc.code] = snapFields(nc); DBASE[nc.code] = {}; REV[nc.code] = "";
   CLIENTS.unshift(nc);
   document.getElementById("addModal").classList.add("hidden");
   toast(`🎉 تم إنشاء حساب ${name} (${code})`);
