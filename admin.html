@@ -58,6 +58,10 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold)}
 .ex-card{transition:transform .15s}
 .ex-card.dragging{transition:none;position:relative;z-index:30;border-color:var(--gold);box-shadow:0 10px 28px rgba(0,0,0,.45)}
 @media(prefers-reduced-motion:reduce){.ex-card{transition:none}}
+.ex-card.linked{border-inline-start:4px solid var(--gold)}
+.ex-card.linked-bad{border-inline-start:4px solid var(--red)}
+.set-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.set-row select{width:auto;flex:1;min-width:150px}
 .ex-icons{display:flex;gap:8px;margin-top:8px}
 .btn.ico-btn{width:40px;height:36px;padding:0}
 .ico-btn svg{width:20px;height:20px;display:block;flex-shrink:0}
@@ -438,6 +442,30 @@ const EX_COLS = [
   { col:3, label:"RIR", list:OPT.rir, def:"1 - 2" },
   { col:4, label:"الراحة", list:OPT.rest, def:"1 - 1.5 Min" }
 ];
+// نوع التمرين (العمود السادس في الصف) — نفس أنواع BePrime وبنفس الترتيب. الرقم = عدد التمارين المربوطة ببعض
+const SET_TYPES = { "Normal set":1, "Superset":2, "Tri-set":3, "Combined set (2)":2, "Combined set (3)":3, "Combined set (4)":4, "Giant set (4)":4, "Giant set (5)":5, "Giant set (6)":6, "Circuit (7)":7, "Circuit (8)":8, "Drop set":1 };
+const setType = row => row[5] || "Normal set";
+function putType(row, t) { if (t === "Normal set") row.length = Math.min(row.length, 5); else { while (row.length < 5) row.push(""); row[5] = t; } }
+// التمارين المتتالية اللي ليها نفس النوع بتتجمع حسب حجم النوع: لكل تمرين { start, count, size }
+function setGroups(list) {
+  const out = [];
+  for (let i = 0; i < list.length;) {
+    const t = setType(list[i]), size = SET_TYPES[t] || 1; let n = 1;
+    while (n < size && i + n < list.length && setType(list[i + n]) === t) n++;
+    for (let k = 0; k < n; k++) out.push({ start:i, count:n, size, type:t });
+    i += n;
+  }
+  return out;
+}
+function applySetType(list, i, t) {
+  const g = setGroups(list), from = g[i].size > 1 ? g[i].start : i;
+  const clear = j => { const x = g[j]; if (x.size > 1) for (let k = 0; k < x.count; k++) putType(list[x.start + k], "Normal set"); };
+  clear(i);
+  if ((SET_TYPES[t] || 1) === 1) { putType(list[i], t); return; }
+  const to = Math.min(list.length, from + SET_TYPES[t]);
+  for (let k = from; k < to; k++) clear(k);
+  for (let k = from; k < to; k++) putType(list[k], t);
+}
 // لو القيمة المحفوظة مش في القايمة بتفضل ظاهرة زي ما هي ومابتتغيرش لوحدها
 function optHtml(list, cur, blank) {
   const v = cur == null ? "" : String(cur).trim();
@@ -1110,6 +1138,7 @@ function renderTabWorkout(c, box) {
   }));
   const dayEx = c.days[state.activeDay] || [];
   const dIdx = Number(state.activeDay) - 1;
+  const groups = setGroups(dayEx);
   box.innerHTML = `
     <div class="card stack" style="gap:8px">
       <div class="row-between"><strong>حجم التمرين الأسبوعي (مجاميع / عضلة)</strong><span class="sub-muted">هدف: 12</span></div>
@@ -1140,8 +1169,9 @@ function renderTabWorkout(c, box) {
         ${dayEx.length ? dayEx.map((row, idx) => {
           const ex = EXERCISES.find(e => e[0] === row[0]);
           const mus = ex ? ex[1] : "", vid = ex && ex[2] ? (ex[2].startsWith("http") ? ex[2] : `https://youtube.com/shorts/${ex[2]}`) : "";
+          const g = groups[idx], linked = g.size > 1, missing = g.size - g.count;
           return `
-            <div class="subcard stack ex-card" style="gap:8px">
+            <div class="subcard stack ex-card ${linked ? (missing ? "linked-bad" : "linked") : ""}" style="gap:8px">
               <div class="row-between">
                 <div class="row-start">
                   <button type="button" class="ex-grip" data-g="${idx}" title="اسحب لفوق أو لتحت لتغيير الترتيب" aria-label="ترتيب ${esc(row[0])}: ${idx+1}. اسحب، أو استخدم سهم فوق وتحت"><i>▲</i><span class="ex-num">${idx+1}</span><i>▼</i></button>
@@ -1153,6 +1183,12 @@ function renderTabWorkout(c, box) {
                     </div>
                   </div>
                 </div>
+              </div>
+              <div class="set-row">
+                <span class="sub-muted">نوع التمرين</span>
+                <select data-i="${idx}" class="set-type opt-ltr" dir="ltr" aria-label="نوع التمرين: ${esc(row[0])}">${optHtml(Object.keys(SET_TYPES), setType(row))}</select>
+                ${linked ? `<span class="badge ${missing ? "badge-red" : "badge-gold"}">🔗 <bdi>${idx - g.start + 1}/${g.size}</bdi></span>` : ""}
+                ${missing && idx === g.start + g.count - 1 ? `<span style="color:var(--red);font-size:12px;font-weight:700">ناقص ${missing === 1 ? "تمرين واحد" : missing === 2 ? "تمرينين" : missing + " تمارين"} تحته بنفس النوع</span>` : ""}
               </div>
               <div class="grid-4">
                 ${EX_COLS.map(k => `<div><label class="lbl">${k.label}</label><select data-i="${idx}" data-c="${k.col}" class="ex-in opt-ltr" dir="ltr" aria-label="${k.label}: ${esc(row[0])}">${optHtml(k.list, row[k.col], "—")}</select></div>`).join("")}
@@ -1185,6 +1221,14 @@ function renderTabWorkout(c, box) {
     rows.forEach(r => { r[col] = exVal(col, v); });
     markDirty(); renderTabWorkout(c, box);
     toast(`✅ ${k.label}: ${v} لكل تمارين اليوم`);
+  }));
+  box.querySelectorAll(".set-type").forEach(sel => sel.addEventListener("change", () => {
+    const list = c.days[state.activeDay], i = Number(sel.dataset.i), t = sel.value;
+    pushUndo(`نوع ${list[i][0]}`);
+    applySetType(list, i, t);
+    markDirty(); renderTabWorkout(c, box);
+    const g = setGroups(list)[i];
+    if (g.size > 1) toast(g.count === g.size ? `🔗 ${t}: اتربط ${g.count} تمارين ورا بعض` : `🔗 ${t}: ضيف باقي التمارين وهتتربط لوحدها`);
   }));
   bindExerciseDrag(c, box);
   box.querySelectorAll(".swap-ex").forEach(btn => btn.addEventListener("click", () => openPicker("exerciseSwap", state.activeDay, Number(btn.dataset.swap))));
@@ -1418,7 +1462,10 @@ function renderPicker() {
       if (!c.days[day]) c.days[day] = [];
       const vals = EX_COLS.map(k => dayDefault(c, day, k));
       pushUndo(`إضافة ${nm}`);
-      c.days[day].push([nm, ...vals]);
+      // لو آخر مجموعة لسه ناقصة تمرين، الجديد يكمّلها
+      const last = setGroups(c.days[day]).pop(), row = [nm, ...vals];
+      if (last && last.size > last.count) putType(row, last.type);
+      c.days[day].push(row);
     } else {
       const f = lookupFood(nm), mo = state.dietMode === "training" ? c.meals : c.restMeals;
       pushUndo(`إضافة ${nm}`);
