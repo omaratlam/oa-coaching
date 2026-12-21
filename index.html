@@ -16,6 +16,8 @@
 <style>
 html,body{margin:0;height:100%;background:#000;overflow:hidden;transition:background .2s;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:#f8fafc}
 iframe{position:fixed;top:0;left:0;width:100%;height:100%;border:0;display:none;background:transparent}
+#oaBlur{position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top,0px);z-index:5;pointer-events:none;display:none;-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);background:rgba(0,0,0,.28)}
+html.oa-light #oaBlur{background:rgba(255,255,255,.35)}
 #oaSafe{position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 #oaLoginShell{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:18px;background:radial-gradient(ellipse 65% 40% at 50% 0%,rgba(250,204,21,.16),transparent 70%),#000}
 .oa-card{width:100%;max-width:380px;background:#111319;border:1px solid #222634;border-radius:20px;padding:30px 24px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.6)}
@@ -42,6 +44,7 @@ iframe{position:fixed;top:0;left:0;width:100%;height:100%;border:0;display:none;
   if(th!=='light'&&th!=='dark')th='dark';
   window.__applyShellTheme=function(t){
     var isL=(t==='light');
+    document.documentElement.classList.toggle('oa-light',isL);
     document.documentElement.style.background=isL?'#ffffff':'#000000';
     if(document.body)document.body.style.background=isL?'#ffffff':'#000000';
     var tc=document.getElementById('tcMeta'); if(tc)tc.setAttribute('content',isL?'#ffffff':'#000000');
@@ -69,6 +72,7 @@ iframe{position:fixed;top:0;left:0;width:100%;height:100%;border:0;display:none;
 </div>
 
 <div id="oaSafe"></div>
+<div id="oaBlur"></div>
 <iframe id="app" title="OA Coaching" allow="camera; clipboard-write; fullscreen"></iframe>
 
 <div id="oaInstallBar">
@@ -106,7 +110,7 @@ function setErr(t){document.getElementById('oaLoginErr').textContent=t||'';}
 function showLogin(msg){
   setErr(msg);
   var frame=document.getElementById('app');
-  frame.style.display='none';
+  frame.style.display='none';document.getElementById('oaBlur').style.display='none';
   frame.src='about:blank';
   document.getElementById('oaLoginShell').style.display='flex';
 }
@@ -118,7 +122,7 @@ function openClientApp(code,sid){
   if(theme==='light'||theme==='dark')params.push('theme='+theme);
   if(lang==='ar'||lang==='en')params.push('lang='+lang);
   frame.src=APP+(params.length?'?'+params.join('&'):'');
-  frame.style.display='block';
+  frame.style.display='block';document.getElementById('oaBlur').style.display='block';
 }
 var LOGIN_ERR={BAD:'اليوزر أو الباسورد غلط',LOCKED:'محاولات كتير. استنى ربع ساعة وجرّب تاني',EXPIRED:'اشتراكك خلص. كلّم الكوتش عشان تجدد'};
 function login(u,p){
