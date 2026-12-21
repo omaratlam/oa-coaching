@@ -13,8 +13,9 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" sizes="192x192" href="upload-a72f9b2f09a1e2ec.png">
 <link rel="apple-touch-icon" sizes="180x180" href="upload-f454438431b5237b.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <style>
-html,body{margin:0;height:100%;background:#000;overflow:hidden;transition:background .2s;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:#f8fafc}
+html,body{margin:0;height:100%;background:#000;overflow:hidden;transition:background .2s;font-family:'Cairo',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:#f8fafc}
 iframe{position:fixed;top:0;left:0;width:100%;height:100%;border:0;display:none;background:transparent}
 #oaBlur{position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top,0px);z-index:5;pointer-events:none;display:none;-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);background:rgba(0,0,0,.28)}
 html.oa-light #oaBlur{background:rgba(255,255,255,.35)}
@@ -29,6 +30,7 @@ html.oa-light #oaBlur{background:rgba(255,255,255,.35)}
 .oa-btn{width:100%;margin-top:14px;padding:14px;border:0;border-radius:12px;background:#facc15;color:#111827;font-size:15px;font-weight:900;cursor:pointer;transition:background .15s}
 .oa-btn:hover{background:#fde047}
 .oa-err{color:#f43f5e;font-size:12px;margin-top:10px;min-height:18px;font-weight:700}
+.oa-input,.oa-btn,#oaInstallBtn,#oaInstallClose{font-family:inherit}
 #oaInstallBar{position:fixed;left:12px;right:12px;bottom:14px;max-width:440px;margin:0 auto;z-index:9999;background:rgba(17,24,39,.96);color:#f8fafc;border:1.5px solid #facc15;border-radius:18px;padding:12px 14px;box-shadow:0 16px 40px rgba(0,0,0,.55);display:none;align-items:center;gap:10px;backdrop-filter:blur(10px);direction:rtl}
 #oaInstallBar img{width:42px;height:42px;border-radius:11px;flex-shrink:0}
 #oaInstallBar .txt{flex:1;min-width:0}
@@ -66,7 +68,6 @@ html.oa-light #oaBlur{background:rgba(255,255,255,.35)}
       <input id="oaPass" class="oa-input" type="password" name="password" dir="ltr" autocomplete="current-password" placeholder="الباسورد" aria-label="الباسورد" />
       <button id="oaLoginBtn" class="oa-btn" type="submit">دخول</button>
     </form>
-    <p class="oa-sub" style="font-size:12px;margin:12px 0 0">لسه معاك كود قديم؟ اكتبه مكان اليوزر وسيب الباسورد فاضي</p>
     <div id="oaLoginErr" class="oa-err"></div>
   </div>
 </div>
