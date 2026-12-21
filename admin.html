@@ -824,7 +824,7 @@ function calcDietTotals(mealsObj) {
 function getClient() { return CLIENTS.find(c => c.code === state.selectedCode); }
 function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
 function waLink(c) {
-  const pw = CREDS[c.code], u = c.username || c.code.toLowerCase(), nm = c.name && c.name !== u ? " يا " + c.name : "";
+  const pw = CREDS[c.code] || c.password, u = c.username || c.code.toLowerCase(), nm = c.name && c.name !== u ? " يا " + c.name : "";
   const txt = `أهلاً${nm} 💪\nده لينك برنامجك على OA Coaching:\nhttps://omaratlam.com/coaching\n\nاليوزر: ${u}${c.hasAccount ? (pw ? "\nالباسورد: " + pw : "\nالباسورد: اللي بعتهولك قبل كده") : ""}`;
   return `https://wa.me/${(c.phone || "").replace(/[^0-9]/g, "")}?text=${encodeURIComponent(txt)}`;
 }
@@ -1784,12 +1784,14 @@ function accountCard(c) {
       <div><label class="lbl" for="acUser">اليوزر نيم</label><input id="acUser" type="text" dir="ltr" autocapitalize="none" autocomplete="off" spellcheck="false" value="${esc(c.hasAccount ? c.username : "")}" placeholder="ahmed.ali" /></div>
       <div><label class="lbl" for="acPass">${c.hasAccount ? "باسورد جديد (سيبه فاضي لو مش هتغيّره)" : "الباسورد"}</label><div style="display:flex;gap:6px"><input id="acPass" type="text" dir="ltr" autocapitalize="none" autocomplete="off" spellcheck="false" /><button id="acGen" class="btn">توليد</button></div></div>
     </div>
-    <div class="row-between"><span class="sub-muted" style="flex:1;min-width:200px">${c.hasAccount ? "الباسورد متخزن مشفّر ومحدش يقدر يشوفه. لو العميل نسيه، اعمله واحد جديد." : "أول ما تعمل الحساب، الكود القديم هيقف والعميل هيدخل باليوزر والباسورد."}</span><button id="acSave" class="btn btn-gold">${c.hasAccount ? "احفظ الحساب" : "اعمل الحساب"}</button></div>
+    ${c.hasAccount ? `<div class="subcard row-between" style="gap:10px;flex-wrap:wrap"><div style="min-width:0"><div class="sub-muted">الباسورد الحالي</div><div class="mono" dir="ltr" id="acCur" style="font-weight:800;font-size:16px;letter-spacing:.04em;word-break:break-all">${esc(c.password || "—")}</div></div><button id="acCopy" class="btn" type="button">📋 نسخ</button></div>` : ""}
+    <div class="row-between"><span class="sub-muted" style="flex:1;min-width:200px">${c.hasAccount ? "الباسورد الحالي ظاهر فوق، ولو عايز تغيّره اكتب واحد جديد." : "أول ما تعمل الحساب، الكود القديم هيقف والعميل هيدخل باليوزر والباسورد."}</span><button id="acSave" class="btn btn-gold">${c.hasAccount ? "احفظ الحساب" : "اعمل الحساب"}</button></div>
   </div>`;
 }
 function bindAccountCard(c) {
   if (!$("acSave")) return;
   $("acGen").addEventListener("click", () => { $("acPass").value = genPass(); });
+  if ($("acCopy")) $("acCopy").addEventListener("click", () => { const t = c.password || ""; (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast("✅ اتنسخ الباسورد"), () => toast("انسخه بإيدك")); });
   $("acSave").addEventListener("click", async () => {
     const u = normUser($("acUser").value), p = $("acPass").value.trim();
     const bad = accError(u, p, !c.hasAccount, c); if (bad) { toast(bad); return; }
@@ -1799,6 +1801,7 @@ function bindAccountCard(c) {
     try {
       const r = await apiPost("setAccount", { clientCode:c.code, username:u, password:p });
       const now = findClient(c.code) || c; now.username = r.username; now.hasAccount = true;
+      if (p) now.password = p;
       if (getClient() === now) { renderProfileHeader(); renderProfileTab(); }
       if (p) showCreds(now, p); else toast("✅ اتغيّر اليوزر");
     } catch(e) { toast("❌ " + accMsg(e.message)); if (b) b.disabled = false; }
