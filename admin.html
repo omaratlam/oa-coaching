@@ -1373,7 +1373,7 @@ function renderCalcLab(c, host) {
     w: c.weight || "", h: c.height || "", age: c.age || "", gender: c.gender === "Female" ? "F" : "M",
     bf: (c.cal && c.cal.bf) || "", actSel: "1.55", actCustom: "", goalSel: "maintain", goalCustom: "",
     bmrAdj: 0, dAdj: 0,
-    dist: "pct", pp: 30, cp: 40, pf: 2, cf: 4, ff: 1, dkcal: ""
+    dist: "gkg", pp: 30, cp: 40, pf: "2", cf: "4", pfCustom: "", cfCustom: "", dkcal: ""
   });
   const num = v => Number(v) || 0;
   const cu = c.cal && c.cal.custom;
@@ -1391,8 +1391,13 @@ function renderCalcLab(c, host) {
     const w = num(S.w), kc = (S.dkcal !== "" && S.dkcal !== undefined ? num(S.dkcal) : S._lastKcal) + num(S.dAdj);
     let p, cc, f;
     if (S.dist === "pct") { p = Math.round(kc * num(S.pp) / 100 / 4); cc = Math.round(kc * num(S.cp) / 100 / 4); f = Math.round(kc * Math.max(0, 100 - num(S.pp) - num(S.cp)) / 100 / 9); }
-    else { p = Math.round(w * num(S.pf)); cc = Math.round(w * num(S.cf)); f = Math.round(w * num(S.ff)); }
-    const tot = p * 4 + cc * 4 + f * 9, K = S.dist === "pct" ? kc : tot;
+    else {
+      p = Math.round(w * (S.pf === "custom" ? num(S.pfCustom) : num(S.pf))); cc = Math.round(w * (S.cf === "custom" ? num(S.cfCustom) : num(S.cf)));
+      f = Math.max(0, Math.round((kc - p * 4 - cc * 4) / 9));
+    }
+    const tot = p * 4 + cc * 4 + f * 9, K = kc;
+    const pc = x => (K > 0 ? Math.round(x / K * 100) : 0), pP = pc(p * 4), cP = pc(cc * 4), fP = pc(f * 9);
+    const over = S.dist !== "pct" && kc - p * 4 - cc * 4 < 0;
     fiberForMeals = Math.round(K / 1000 * 14);
     target = { kcal: K, p, c: cc, f, bmr: 0, tdee: 0, goal: "dist" };
     body = `<div class="grid-3">
@@ -1403,9 +1408,10 @@ function renderCalcLab(c, host) {
           ${num(S.dAdj) ? `<div class="sub-muted num">تعديل ${num(S.dAdj) > 0 ? "+" : ""}${num(S.dAdj)} سعر</div>` : ""}</div>
         ${S.dist === "pct"
           ? `<div><label class="lbl">بروتين %</label>${inp("pp", S.pp)}</div><div><label class="lbl">كارب %</label>${inp("cp", S.cp)}</div><div><label class="lbl">دهون % (الباقي)</label><input type="number" value="${Math.max(0, 100 - num(S.pp) - num(S.cp))}" disabled /></div>`
-          : `<div><label class="lbl">بروتين جم/كجم</label>${inp("pf", S.pf)}</div><div><label class="lbl">كارب جم/كجم</label>${inp("cf", S.cf)}</div><div><label class="lbl">دهون جم/كجم</label>${inp("ff", S.ff)}</div>`}
+          : `<div><label class="lbl">بروتين جم/كجم</label>${sel("pf", [...Array.from({ length: 16 }, (_, i) => { const v = String(+(1.5 + i * 0.1).toFixed(1)); return [v, v + " جم/كجم"]; }), ["custom", "Custom"]], S.pf)}</div>${S.pf === "custom" ? `<div><label class="lbl">بروتين (Custom)</label>${inp("pfCustom", S.pfCustom, 'placeholder="مثلاً 2.3"')}</div>` : ""}<div><label class="lbl">كارب جم/كجم</label>${sel("cf", [...Array.from({ length: 14 }, (_, i) => { const v = String(0.5 + i * 0.5); return [v, v + " جم/كجم"]; }), ["custom", "Custom"]], S.cf)}</div>${S.cf === "custom" ? `<div><label class="lbl">كارب (Custom)</label>${inp("cfCustom", S.cfCustom, 'placeholder="مثلاً 3.2"')}</div>` : ""}<div><label class="lbl">الدهون</label><input type="text" value="تلقائي (الباقي من السعرات)" disabled /></div>`}
       </div>
-      <div class="grid-3">${stat("بروتين", p + "g", "var(--green)", "var(--green-bg)")}${stat("كارب", cc + "g", "var(--sky)", "var(--sky-bg)")}${stat("دهون", f + "g", "var(--gold)", "var(--gold-bg)")}</div>
+      <div class="grid-3">${stat("بروتين", p + "g • " + pP + "%", "var(--green)", "var(--green-bg)")}${stat("كارب", cc + "g • " + cP + "%", "var(--sky)", "var(--sky-bg)")}${stat("دهون", f + "g • " + fP + "%", "var(--gold)", "var(--gold-bg)")}</div>
+      ${over ? `<div class="sub-muted" style="color:var(--red,#ef4444);text-align:center">⚠️ البروتين + الكارب أكتر من السعرات المستهدفة — قلّلهم.</div>` : ""}
       <div class="sub-muted num" style="text-align:center">الإجمالي ${tot} سعر${S.dist === "pct" && kc ? ` • المستهدف ${kc}` : ""}</div>`;
   } else {
     const katch = S.mode === "katch";
