@@ -247,6 +247,37 @@ main.view-in{animation:viewIn .34s var(--ease)}
 #logoutBtn{width:auto;padding:0 14px}
 .cnt:empty{display:none}
 @media(min-width:960px){.topbar .brand img{display:none !important}}
+
+/* ===== Premium polish v1 (additive, CSS-only) ===== */
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;letter-spacing:.01em}
+.topbar{background:color-mix(in srgb,var(--card) 82%,transparent);-webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid color-mix(in srgb,var(--border) 70%,transparent)}
+.card,.subcard,.client-card,.kpi-card{border-radius:var(--radius);transition:border-color .2s var(--ease,ease),box-shadow .25s var(--ease,ease),transform .2s var(--ease,ease)}
+.card{box-shadow:0 1px 0 rgba(255,255,255,.03) inset,0 8px 24px -14px rgba(0,0,0,.55)}
+html.light .card{box-shadow:0 1px 2px rgba(15,23,42,.05),0 10px 24px -16px rgba(15,23,42,.18)}
+.client-card:hover,.kpi-card:hover{border-color:color-mix(in srgb,var(--gold) 45%,var(--border));transform:translateY(-1px)}
+.client-card:active,.btn:active{transform:scale(.985)}
+.btn{border-radius:12px;font-weight:700;transition:background .15s,border-color .15s,transform .12s,box-shadow .2s}
+.btn-gold{box-shadow:0 6px 18px -8px color-mix(in srgb,var(--gold) 70%,transparent)}
+.btn-gold:hover{box-shadow:0 8px 22px -8px color-mix(in srgb,var(--gold) 85%,transparent)}
+.btn:focus-visible,.tab-btn:focus-visible,.nav-a:focus-visible,.client-card:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px var(--gold-bg)}
+.badge{letter-spacing:.02em}
+.sec-h{letter-spacing:.01em;font-weight:800}
+.tab-btn{border-radius:999px;transition:background .15s,color .15s,box-shadow .2s}
+.tab-btn.active{box-shadow:0 6px 16px -8px color-mix(in srgb,var(--gold) 80%,transparent)}
+.bot .nav-a{position:relative;transition:color .15s}
+.bot .nav-a.active::before{content:"";position:absolute;top:0;left:50%;transform:translateX(-50%);width:26px;height:3px;border-radius:0 0 4px 4px;background:var(--gold)}
+.modal-box{border-radius:22px;box-shadow:0 30px 80px -20px rgba(0,0,0,.6)}
+.avatar{box-shadow:0 0 0 2px color-mix(in srgb,var(--gold) 25%,transparent)}
+.ass-item{transition:border-color .2s}
+.ass-item[open]{border-color:color-mix(in srgb,var(--gold) 40%,var(--border))}
+.ass-m{background:var(--card-2)}
+.toast{border-radius:14px;box-shadow:0 14px 40px -12px rgba(0,0,0,.55)}
+::selection{background:var(--gold-bg)}
+*{scrollbar-width:thin;scrollbar-color:var(--border) transparent}
+
+@media(prefers-reduced-motion:reduce){*{transition:none !important;scroll-behavior:auto !important}}
 </style>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
