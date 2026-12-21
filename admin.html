@@ -1510,14 +1510,14 @@ function volCardHtml(c, vol) {
   return `<div class="row-between"><strong>حجم التمرين الأسبوعي (مجاميع / عضلة)</strong><span class="sub-muted num">${reached}/${ms.length} وصلوا للتارجيت</span></div>
     <div class="row-between" style="gap:8px"><span class="sub-muted" style="font-size:12px">حط تارجيت لكل عضلة — لما توصله تنوّر أخضر</span>
       <span style="display:flex;gap:6px;align-items:center"><input id="volAll" type="number" min="0" max="60" placeholder="للكل" style="width:70px" dir="ltr" /><button id="volAllBtn" class="btn">طبّق على الكل</button></span></div>
-    <div class="stack" style="gap:6px">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
       ${ms.map(m => {
         const v = vol[m] || 0, t = volTarget(c, m), ok = t > 0 && v >= t, pct = t > 0 ? Math.min(100, Math.round(v / t * 100)) : 0;
         const col = ok ? "var(--green)" : "var(--gold)";
-        return `<div class="subcard" style="padding:8px 10px;gap:6px;${ok ? "border-color:var(--green);background:var(--green-bg)" : ""}">
-          <div class="row-between" style="gap:8px"><strong style="font-size:13px;${ok ? "color:var(--green)" : ""}">${ok ? "✅ " : ""}${esc(m)}</strong>
+        return `<div class="subcard" style="padding:7px 8px;gap:5px;min-width:0;${ok ? "border-color:var(--green);background:var(--green-bg)" : ""}">
+          <div class="row-between" style="gap:8px"><strong class="trunc" style="font-size:12px;min-width:0;${ok ? "color:var(--green)" : ""}">${ok ? "✅ " : ""}${esc(m)}</strong>
             <span style="display:flex;align-items:center;gap:6px"><span class="num" dir="ltr" style="font-weight:800;${ok ? "color:var(--green)" : ""}">${v}</span><span class="sub-muted">/</span>
-            <input class="vol-t num" data-m="${esc(m)}" type="number" min="0" max="60" value="${t}" dir="ltr" style="width:64px;text-align:center" aria-label="تارجيت ${esc(m)}" /></span></div>
+            <input class="vol-t num" data-m="${esc(m)}" type="number" min="0" max="60" value="${t}" dir="ltr" style="width:46px;padding:4px 2px;text-align:center" aria-label="تارجيت ${esc(m)}" /></span></div>
           <div style="height:6px;border-radius:6px;background:rgba(128,128,128,.25);overflow:hidden"><div style="height:100%;width:${pct}%;background:${col}"></div></div>
         </div>`;
       }).join("")}
