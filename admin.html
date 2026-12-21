@@ -301,7 +301,7 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px var(--gold-bg)}
     </div>
     <input id="gateInput" type="password" dir="ltr" placeholder="كود الكوتش" style="text-align:center;font-size:15px" />
     <button id="gateBtn" class="btn btn-gold" style="padding:12px;font-size:14px">دخول الأدمن</button>
-    <a href="/coaching" id="homeLink" class="sub-muted" style="font-size:12px">← الرجوع لصفحة دخول العملاء</a>
+    <a href="https://omaratlam.com/coaching" id="homeLink" class="sub-muted" style="font-size:12px">← الرجوع لصفحة دخول العملاء</a>
     <div id="gateErr" style="color:var(--red);font-size:12px;min-height:18px"></div>
   </div>
 </div>
@@ -552,7 +552,7 @@ const DEFAULT_API_URL = "https://script.google.com/macros/s/AKfycby5YvKwOo_FtUU8
 const ADMIN_HASH = "f339b8e89553997c5806f7ed90fa61a5d527dfd779ef751873e8af070111270e";
 const CLIENT_APP_URL = "https://script.google.com/macros/s/AKfycbzAN-anuhFNSsF2MR3YVmNGTY-BiDOHmfamnxE_EcMD2kpB__MWl9ei4lP3L_11-4U/exec";
 const LS_ADMIN = "oa_admin_code";
-const OA_HOME = location.hostname === "omaratlam.github.io" ? "./" : "/coaching";
+const OA_HOME = location.hostname === "omaratlam.github.io" ? "./" : "https://omaratlam.com/coaching";
 const LS_API = "oa_admin_api_url";
 const LS_THEME = "oa_theme";
 
@@ -2388,7 +2388,7 @@ document.getElementById("gateInput").addEventListener("keydown", e => { if (e.ke
     state.adminCode = candidate;
     try { localStorage.setItem(LS_ADMIN, candidate); } catch(e){}
     // Clean ?code= from URL bar for privacy
-    if (qCode && history.replaceState) history.replaceState(null, "", location.pathname);
+    if (qCode && history.replaceState) history.replaceState(null, "", location.origin + location.pathname);
     document.getElementById("appShell").classList.remove("hidden");
     loadWorkspace();
   } else {
