@@ -778,6 +778,7 @@ async function loadWorkspace() {
     CLIENTS = data.clients || [];
     EXERCISES = data.exercises || [];
     FOODS = data.foods || [];
+    VOLT = data.volTargets || {};
     state.isLive = true;
     TEMPLATES = (data.templates || []).reverse(); tplOn = Array.isArray(data.templates); accOn = !!data.accounts;
     applyDrafts(data.drafts);
@@ -1505,9 +1506,20 @@ function volMuscles(vol) {
   Object.keys(vol).forEach(m => { if (!list.includes(m)) list.push(m); });
   return list;
 }
+let VOLT = {}, volTimer = null, volPend = {};
+function volSync(o) {
+  Object.assign(VOLT, o); Object.assign(volPend, o);
+  if (!state.isLive) return;
+  clearTimeout(volTimer);
+  volTimer = setTimeout(async () => {
+    const t = volPend; volPend = {};
+    try { await apiPost("saveVolTargets", { targets: t }); toast("✅ التارجيت اتحفظ في الشيت"); }
+    catch (e) { Object.assign(volPend, t); toast("❌ التارجيت ماتحفظش: " + e.message); }
+  }, 700);
+}
 function volStore(c) { try { return JSON.parse(localStorage.getItem("oa_voltarget_" + c.code) || "{}") || {}; } catch (e) { return {}; } }
 function volSave(c, o) { try { localStorage.setItem("oa_voltarget_" + c.code, JSON.stringify(o)); } catch (e) {} }
-function volTarget(c, m) { const t = volStore(c)[m]; return t === undefined || t === "" || t === null ? VOL_DEF : Number(t) || 0; }
+function volTarget(c, m) { const t = VOLT[m] !== undefined ? VOLT[m] : volStore(c)[m]; return t === undefined || t === "" || t === null ? VOL_DEF : Number(t) || 0; }
 function volCardHtml(c, vol) {
   const ms = volMuscles(vol);
   const reached = ms.filter(m => volTarget(c, m) > 0 && (vol[m] || 0) >= volTarget(c, m)).length;
@@ -1531,13 +1543,13 @@ function bindVolCard(c, vol) {
   const card = document.getElementById("volCard"); if (!card) return;
   const redraw = () => { card.innerHTML = volCardHtml(c, vol); bindVolCard(c, vol); };
   card.querySelectorAll(".vol-t").forEach(i => i.addEventListener("change", () => {
-    const o = volStore(c); o[i.dataset.m] = Math.max(0, Number(i.value) || 0); volSave(c, o); redraw();
+    const o = volStore(c), n = Math.max(0, Number(i.value) || 0); o[i.dataset.m] = n; volSave(c, o); volSync({ [i.dataset.m]: n }); redraw();
   }));
   const ab = card.querySelector("#volAllBtn");
   if (ab) ab.addEventListener("click", () => {
     const n = Number(card.querySelector("#volAll").value);
     if (!(n >= 0) || card.querySelector("#volAll").value === "") { toast("اكتب رقم التارجيت الأول"); return; }
-    const o = {}; volMuscles(vol).forEach(m => { o[m] = n; }); volSave(c, o); redraw();
+    const o = {}; volMuscles(vol).forEach(m => { o[m] = n; }); volSave(c, o); volSync(o); redraw();
   });
 }
 
