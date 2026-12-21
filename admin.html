@@ -1336,30 +1336,31 @@ function renderTabOverview(c, box) {
 }
 
 // ---------- TAB 2: CALORIES ----------
-// ===== حاسبة السعرات والماكروز (Katch-McArdle / Mifflin-St Jeor / توزيع الماكروز) =====
-const LAB_ACT = [["sed", 1.2, "خامل", "شغل مكتبي بدون تمرين"], ["light", 1.375, "خفيف", "تمرين 1-3 أيام"], ["mod", 1.55, "متوسط", "تمرين 3-5 أيام"], ["act", 1.725, "نشيط", "تمرين 6-7 أيام"], ["ext", 1.9, "شديد", "مجهود بدني + تمرين يومي"]];
-const LAB_GOALS = [["aggressive", -750, "تنشيف قوي"], ["loss", -500, "تنشيف"], ["mild", -250, "تنشيف خفيف"], ["maintain", 0, "ثبات"], ["lean", 250, "زيادة نظيفة"], ["bulk", 500, "تضخيم"]];
+// ===== حاسبة السعرات والماكروز (Katch-McArdle / Mifflin-St Jeor / توزيع الماكروز) — كل حاجة فيها Custom =====
+const LAB_ACT = [["1.2", "خامل (Sedentary) ×1.2"], ["1.375", "خفيف (Light) ×1.375"], ["1.55", "متوسط (Moderate) ×1.55"], ["1.725", "نشيط (Active) ×1.725"], ["1.9", "شديد (Extreme) ×1.9"]];
+const LAB_GOALS = [["aggressive", -750, "AGGRESSIVE تنشيف قوي (−750)"], ["loss", -500, "LOSS تنشيف (−500)"], ["mild", -250, "MILD تنشيف خفيف (−250)"], ["maintain", 0, "MAINTAIN ثبات (0)"], ["lean", 250, "LEAN زيادة نظيفة (+250)"], ["bulk", 500, "BULK تضخيم (+500)"]];
 const LAB = {};
 function labRound1(n) { return Math.round(n * 10) / 10; }
 function labCalc(o) {
-  // o: {method:'katch'|'mifflin', w, h, age, male, bf, act, goal}
+  // o: method, w,h,age,male,bf, act(number), delta(number), pPerKg(null=auto), fatPct(null=auto), tdeeAdj
   const w = Number(o.w) || 0, h = Number(o.h) || 0, age = Number(o.age) || 0, act = Number(o.act) || 1.55;
-  let bmr = 0, lbm = 0, fm = 0;
+  let bmr = 0, lbm = w, fm = 0;
   if (o.method === "katch") { const bf = Number(o.bf) || 0; lbm = w * (1 - bf / 100); fm = w - lbm; bmr = Math.round(370 + 21.6 * lbm); }
   else bmr = Math.round(10 * w + 6.25 * h - 5 * age + (o.male ? 5 : -161));
-  const tdee = Math.round(bmr * act);
+  const tdee = Math.round(bmr * act) + (Number(o.tdeeAdj) || 0);
   const water = labRound1(0.033 * w + (act <= 1.55 ? 0.5 : act <= 1.725 ? 0.7 : 1));
-  const g = LAB_GOALS.find(x => x[0] === o.goal) || LAB_GOALS[3];
-  const kcal = tdee + g[1];
-  const deficit = g[1] < 0, surplus = g[1] > 0;
-  const pBase = o.method === "katch" ? (deficit ? 2.4 : surplus ? 1.8 : 2.0) : (deficit ? 2.2 : surplus ? 1.6 : 1.8);
-  const p = Math.round(pBase * (o.method === "katch" ? lbm : w));
-  const f = Math.round((kcal * (deficit ? 0.25 : 0.30)) / 9);
+  const delta = Number(o.delta) || 0, kcal = tdee + delta;
+  const deficit = delta < 0, surplus = delta > 0;
+  const autoP = o.method === "katch" ? (deficit ? 2.4 : surplus ? 1.8 : 2.0) : (deficit ? 2.2 : surplus ? 1.6 : 1.8);
+  const pPerKg = (o.pPerKg === null || o.pPerKg === undefined || o.pPerKg === "") ? autoP : Number(o.pPerKg);
+  const p = Math.round(pPerKg * (o.method === "katch" ? lbm : w));
+  const fatPct = (o.fatPct === null || o.fatPct === undefined || o.fatPct === "") ? (deficit ? 25 : 30) : Number(o.fatPct);
+  const f = Math.round((kcal * fatPct / 100) / 9);
   const c = Math.max(0, Math.round((kcal - p * 4 - f * 9) / 4));
   const fiber = Math.round(kcal / 1000 * 14);
   const bmi = h ? labRound1(w / Math.pow(h / 100, 2)) : 0;
   const ideal = h ? [labRound1(18.5 * Math.pow(h / 100, 2)), labRound1(24.9 * Math.pow(h / 100, 2))] : null;
-  return { bmr, tdee, water, kcal, p, c, f, fiber, lbm, fm, bmi, ideal, delta: g[1], pct: tdee ? Math.round(g[1] / tdee * 100) : 0 };
+  return { bmr, tdee, water, kcal, p, c, f, fiber, lbm, fm, bmi, ideal, delta, pPerKg, fatPct, pct: tdee ? Math.round(delta / tdee * 100) : 0 };
 }
 function labMeals(t) {
   return [2, 3, 4, 5, 6].map(n => ({ n, p: Math.round(t.p / n), c: Math.round(t.c / n), f: Math.round(t.f / n), fiber: Math.round(t.fiber / n) }));
@@ -1367,82 +1368,80 @@ function labMeals(t) {
 function renderCalcLab(c, host) {
   const key = c.code || c.name || "_";
   const S = LAB[key] || (LAB[key] = {
-    mode: (c.cal && Number(c.cal.bf) > 0) ? "katch" : "mifflin", goal: "maintain",
-    act: (c.cal && LAB_ACT.some(a => a[1] === Number(c.cal.lab_act))) ? Number(c.cal.lab_act) : 1.55,
-    bf: (c.cal && c.cal.bf) || "", dist: "pct", pp: 30, cp: 40, pf: 2, cf: 4, ff: 1, dkcal: ""
+    mode: (c.cal && Number(c.cal.bf) > 0) ? "katch" : "mifflin",
+    w: c.weight || "", h: c.height || "", age: c.age || "", gender: c.gender === "Female" ? "F" : "M",
+    bf: (c.cal && c.cal.bf) || "", actSel: "1.55", actCustom: "", goalSel: "maintain", goalCustom: "",
+    pSel: "auto", pCustom: "", fSel: "auto", fCustom: "", tdeeAdj: 0,
+    dist: "pct", pp: 30, cp: 40, pf: 2, cf: 4, ff: 1, dkcal: ""
   });
-  const male = c.gender !== "Female";
-  const cu = c.cal && c.cal.custom;
   const num = v => Number(v) || 0;
-  let body = "";
+  const cu = c.cal && c.cal.custom;
+  const sel = (id, opts, cur) => `<select data-lab="${id}">${opts.map(([v, t]) => `<option value="${v}" ${String(cur) === String(v) ? "selected" : ""}>${t}</option>`).join("")}</select>`;
+  const inp = (id, val, extra) => `<input data-lab="${id}" type="number" inputmode="decimal" step="any" value="${esc(val)}" ${extra || ""} />`;
+  const act = S.actSel === "custom" ? num(S.actCustom) : num(S.actSel);
+  const delta = S.goalSel === "custom" ? num(S.goalCustom) : (LAB_GOALS.find(g => g[0] === S.goalSel) || LAB_GOALS[3])[1];
+  const pOverride = S.pSel === "auto" ? null : (S.pSel === "custom" ? S.pCustom : S.pSel);
+  const fOverride = S.fSel === "auto" ? null : (S.fSel === "custom" ? S.fCustom : S.fSel);
+  const male = S.gender !== "F";
+  const stat = (lbl, val, col, bg) => `<div class="subcard" style="${bg ? "background:" + bg + ";" : ""}text-align:center"><div style="font-size:11px;${col ? "color:" + col + ";" : ""}font-weight:700" class="${col ? "" : "sub-muted"}">${lbl}</div><div class="num" style="font-size:20px;font-weight:900;${col ? "color:" + col : ""}">${val}</div></div>`;
+  let body = "", target = null, fiberForMeals = 0;
   if (S.mode === "dist") {
-    const kc = num(S.dkcal) || calcMacros(c).target || 0, w = num(c.weight);
+    const w = num(S.w), kc = num(S.dkcal) || (cu && cu.kcal) || 0;
     let p, cc, f;
     if (S.dist === "pct") { p = Math.round(kc * num(S.pp) / 100 / 4); cc = Math.round(kc * num(S.cp) / 100 / 4); f = Math.round(kc * Math.max(0, 100 - num(S.pp) - num(S.cp)) / 100 / 9); }
     else { p = Math.round(w * num(S.pf)); cc = Math.round(w * num(S.cf)); f = Math.round(w * num(S.ff)); }
-    const tot = p * 4 + cc * 4 + f * 9, t = { p, c: cc, f, fiber: Math.round((S.dist === "pct" ? kc : tot) / 1000 * 14), kcal: S.dist === "pct" ? kc : tot };
-    S._res = t;
-    body = `
-      <div class="grid-3">
-        <div><label class="lbl">السعرات المستهدفة</label><input data-lab="dkcal" type="number" inputmode="decimal" value="${esc(S.dkcal)}" placeholder="${kc || ""}" ${S.dist === "pct" ? "" : "disabled"} /></div>
-        <div><label class="lbl">الطريقة</label><select data-lab="dist"><option value="pct" ${S.dist === "pct" ? "selected" : ""}>نسب % من السعرات</option><option value="gkg" ${S.dist === "gkg" ? "selected" : ""}>جرام لكل كجم</option></select></div>
-        <div><label class="lbl">وزن الجسم (كجم)</label><input type="number" value="${w || ""}" disabled /></div>
+    const tot = p * 4 + cc * 4 + f * 9, K = S.dist === "pct" ? kc : tot;
+    fiberForMeals = Math.round(K / 1000 * 14);
+    target = { kcal: K, p, c: cc, f, bmr: 0, tdee: 0, goal: "dist" };
+    body = `<div class="grid-3">
+        <div><label class="lbl">وزن الجسم (كجم)</label>${inp("w", S.w)}</div>
+        <div><label class="lbl">الطريقة</label>${sel("dist", [["pct", "نسب % من السعرات"], ["gkg", "جرام لكل كجم"]], S.dist)}</div>
+        <div><label class="lbl">السعرات المستهدفة</label>${inp("dkcal", S.dkcal, S.dist === "pct" ? "" : "disabled")}</div>
         ${S.dist === "pct"
-          ? `<div><label class="lbl">بروتين %</label><input data-lab="pp" type="number" value="${esc(S.pp)}" /></div><div><label class="lbl">كارب %</label><input data-lab="cp" type="number" value="${esc(S.cp)}" /></div><div><label class="lbl">دهون % (الباقي)</label><input type="number" value="${Math.max(0, 100 - num(S.pp) - num(S.cp))}" disabled /></div>`
-          : `<div><label class="lbl">بروتين جم/كجم</label><input data-lab="pf" type="number" step="0.1" value="${esc(S.pf)}" /></div><div><label class="lbl">كارب جم/كجم</label><input data-lab="cf" type="number" step="0.1" value="${esc(S.cf)}" /></div><div><label class="lbl">دهون جم/كجم</label><input data-lab="ff" type="number" step="0.1" value="${esc(S.ff)}" /></div>`}
+          ? `<div><label class="lbl">بروتين %</label>${inp("pp", S.pp)}</div><div><label class="lbl">كارب %</label>${inp("cp", S.cp)}</div><div><label class="lbl">دهون % (الباقي)</label><input type="number" value="${Math.max(0, 100 - num(S.pp) - num(S.cp))}" disabled /></div>`
+          : `<div><label class="lbl">بروتين جم/كجم</label>${inp("pf", S.pf)}</div><div><label class="lbl">كارب جم/كجم</label>${inp("cf", S.cf)}</div><div><label class="lbl">دهون جم/كجم</label>${inp("ff", S.ff)}</div>`}
       </div>
-      <div class="grid-3" style="text-align:center">
-        <div class="subcard" style="background:var(--green-bg)"><div style="font-size:11px;color:var(--green);font-weight:700">بروتين</div><div class="num" style="font-weight:900">${p}g</div></div>
-        <div class="subcard" style="background:var(--sky-bg)"><div style="font-size:11px;color:var(--sky);font-weight:700">كارب</div><div class="num" style="font-weight:900">${cc}g</div></div>
-        <div class="subcard" style="background:var(--gold-bg)"><div style="font-size:11px;color:var(--gold);font-weight:700">دهون</div><div class="num" style="font-weight:900">${f}g</div></div>
-      </div>
+      <div class="grid-3">${stat("بروتين", p + "g", "var(--green)", "var(--green-bg)")}${stat("كارب", cc + "g", "var(--sky)", "var(--sky-bg)")}${stat("دهون", f + "g", "var(--gold)", "var(--gold-bg)")}</div>
       <div class="sub-muted num" style="text-align:center">الإجمالي ${tot} سعر${S.dist === "pct" && kc ? ` • المستهدف ${kc}` : ""}</div>`;
-    S._target = { kcal: t.kcal, p, c: cc, f, bmr: 0, tdee: 0, goal: "dist" };
   } else {
-    const r = labCalc({ method: S.mode, w: c.weight, h: c.height, age: c.age, male, bf: S.bf, act: S.act, goal: S.goal });
-    const needBf = S.mode === "katch" && !(num(S.bf) > 0 && num(S.bf) < 70);
-    S._res = r;
-    S._target = { kcal: r.kcal, p: r.p, c: r.c, f: r.f, bmr: r.bmr, tdee: r.tdee, goal: S.goal };
-    body = `
-      <div class="grid-3">
-        <div><label class="lbl">الوزن (كجم)</label><input type="number" value="${c.weight || ""}" disabled /></div>
-        ${S.mode === "katch" ? `<div><label class="lbl">نسبة الدهون %</label><input data-lab="bf" type="number" inputmode="decimal" step="0.1" value="${esc(S.bf)}" placeholder="مثلاً 18" /></div>` : `<div><label class="lbl">الطول (سم)</label><input type="number" value="${c.height || ""}" disabled /></div>`}
-        <div><label class="lbl">${S.mode === "katch" ? "النوع" : "النوع • السن"}</label><input type="text" value="${male ? "ذكر" : "أنثى"}${S.mode === "katch" ? "" : " • " + (c.age || "—")}" disabled /></div>
-      </div>
-      <div><label class="lbl">مستوى النشاط</label>
-        <div class="actions" style="flex-wrap:wrap;gap:6px">${LAB_ACT.map(a => `<button class="pill ${S.act === a[1] ? "active" : ""}" data-labact="${a[1]}" title="${esc(a[3])}">${a[2]} ×${a[1]}</button>`).join("")}</div>
+    const katch = S.mode === "katch";
+    const needBf = katch && !(num(S.bf) > 0 && num(S.bf) < 70);
+    const r = labCalc({ method: S.mode, w: S.w, h: S.h, age: S.age, male, bf: S.bf, act, delta, pPerKg: pOverride, fatPct: fOverride, tdeeAdj: S.tdeeAdj });
+    fiberForMeals = r.fiber;
+    if (!needBf && num(S.w) > 0 && act > 0) target = { kcal: r.kcal, p: r.p, c: r.c, f: r.f, bmr: r.bmr, tdee: r.tdee, goal: S.goalSel };
+    body = `<div class="grid-3">
+        <div><label class="lbl">الوزن (كجم) — قابل للتعديل</label>${inp("w", S.w)}</div>
+        ${katch ? `<div><label class="lbl">نسبة الدهون %</label>${inp("bf", S.bf)}</div>` : `<div><label class="lbl">الطول (سم)</label>${inp("h", S.h)}</div><div><label class="lbl">السن</label>${inp("age", S.age)}</div>`}
+        <div><label class="lbl">النوع</label>${sel("gender", [["M", "ذكر"], ["F", "أنثى"]], S.gender)}</div>
+        <div><label class="lbl">مستوى النشاط</label>${sel("actSel", [...LAB_ACT, ["custom", "Custom (1.0–3.0)"]], S.actSel)}</div>
+        ${S.actSel === "custom" ? `<div><label class="lbl">معامل النشاط</label>${inp("actCustom", S.actCustom, 'min="1" max="3" placeholder="مثلاً 1.65"')}</div>` : ""}
+        <div><label class="lbl">الهدف</label>${sel("goalSel", [...LAB_GOALS.map(g => [g[0], g[2]]), ["custom", "Custom (عجز/زيادة بالسعرات)"]], S.goalSel)}</div>
+        ${S.goalSel === "custom" ? `<div><label class="lbl">عجز/زيادة (سعر)</label>${inp("goalCustom", S.goalCustom, 'placeholder="مثلاً -400"')}</div>` : ""}
+        <div><label class="lbl">البروتين</label>${sel("pSel", [["auto", `تلقائي (${labRound1(r.pPerKg)} جم/كجم${katch ? " من الكتلة الخالية" : ""})`], ["1.6", "1.6 جم/كجم"], ["1.8", "1.8 جم/كجم"], ["2.0", "2.0 جم/كجم"], ["2.2", "2.2 جم/كجم"], ["2.4", "2.4 جم/كجم"], ["custom", "Custom"]], S.pSel)}</div>
+        ${S.pSel === "custom" ? `<div><label class="lbl">بروتين جم/كجم</label>${inp("pCustom", S.pCustom, 'placeholder="مثلاً 2.1"')}</div>` : ""}
+        <div><label class="lbl">الدهون</label>${sel("fSel", [["auto", `تلقائي (${r.fatPct}% من السعرات)`], ["20", "20%"], ["25", "25%"], ["30", "30%"], ["35", "35%"], ["custom", "Custom %"]], S.fSel)}</div>
+        ${S.fSel === "custom" ? `<div><label class="lbl">دهون % من السعرات</label>${inp("fCustom", S.fCustom, 'placeholder="مثلاً 28"')}</div>` : ""}
+        <div><label class="lbl">تعديل TDEE (±سعر)</label>${inp("tdeeAdj", S.tdeeAdj, 'step="50"')}</div>
       </div>
       ${needBf ? `<div class="sub-muted" style="color:var(--gold)">اكتب نسبة الدهون عشان Katch-McArdle يشتغل (أو غيّر لـ Mifflin).</div>` : `
-      <div class="grid-3" style="text-align:center">
-        <div class="subcard"><div class="sub-muted" style="font-size:11px">BMR</div><div class="num" style="font-size:20px;font-weight:900;color:var(--green)">${r.bmr}</div></div>
-        <div class="subcard"><div class="sub-muted" style="font-size:11px">TDEE</div><div class="num" style="font-size:20px;font-weight:900">${r.tdee}</div></div>
-        <div class="subcard"><div class="sub-muted" style="font-size:11px">ماء / يوم</div><div class="num" style="font-size:20px;font-weight:900;color:var(--sky)">${r.water}L</div></div>
-      </div>
-      <div class="sub-muted num" style="text-align:center">${S.mode === "katch" ? `كتلة العضلات ${labRound1(r.lbm)} كجم • الدهون ${labRound1(r.fm)} كجم` : `BMI ${r.bmi || "—"}${r.ideal ? ` • الوزن المثالي ${r.ideal[0]}–${r.ideal[1]} كجم` : ""}`}</div>
-      <div><label class="lbl">الهدف</label>
-        <div class="actions" style="flex-wrap:wrap;gap:6px">${LAB_GOALS.map(g => `<button class="pill ${S.goal === g[0] ? "active" : ""}" data-labgoal="${g[0]}">${g[2]}${g[1] ? ` (${g[1] > 0 ? "+" : ""}${g[1]})` : ""}</button>`).join("")}</div>
-      </div>
+      <div class="grid-3">${stat("BMR", r.bmr, "var(--green)")}${stat("TDEE", r.tdee)}${stat("ماء / يوم", r.water + "L", "var(--sky)")}</div>
+      <div class="sub-muted num" style="text-align:center">${katch ? `كتلة العضلات ${labRound1(r.lbm)} كجم • الدهون ${labRound1(r.fm)} كجم` : `BMI ${r.bmi || "—"}${r.ideal ? ` • الوزن المثالي ${r.ideal[0]}–${r.ideal[1]} كجم` : ""}`}</div>
       <div class="subcard" style="background:var(--gold-bg);border-color:rgba(250,204,21,.4);text-align:center">
         <div style="font-size:11px;color:var(--gold);font-weight:700">السعرات المستهدفة ${r.delta ? `(${r.pct > 0 ? "+" : ""}${r.pct}% عن TDEE)` : "(= TDEE)"}</div>
         <div class="num" style="font-size:26px;font-weight:900;color:var(--gold)">${r.kcal}</div>
       </div>
-      <div class="grid-3" style="text-align:center">
-        <div class="subcard" style="background:var(--green-bg)"><div style="font-size:11px;color:var(--green);font-weight:700">بروتين</div><div class="num" style="font-weight:900">${r.p}g</div></div>
-        <div class="subcard" style="background:var(--sky-bg)"><div style="font-size:11px;color:var(--sky);font-weight:700">كارب</div><div class="num" style="font-weight:900">${r.c}g</div></div>
-        <div class="subcard" style="background:var(--gold-bg)"><div style="font-size:11px;color:var(--gold);font-weight:700">دهون</div><div class="num" style="font-weight:900">${r.f}g</div></div>
-      </div>`}`;
-    if (needBf) S._target = null;
+      <div class="grid-3">${stat("بروتين", r.p + "g", "var(--green)", "var(--green-bg)")}${stat("كارب", r.c + "g", "var(--sky)", "var(--sky-bg)")}${stat("دهون", r.f + "g", "var(--gold)", "var(--gold-bg)")}</div>`}`;
   }
-  const meals = S._target ? labMeals({ p: S._target.p, c: S._target.c, f: S._target.f, fiber: S._res.fiber || 0 }) : [];
+  S._target = target;
+  const meals = target ? labMeals({ p: target.p, c: target.c, f: target.f, fiber: fiberForMeals }) : [];
   host.innerHTML = `
     <div class="card stack" style="gap:12px">
-      <div class="row-between"><strong>🧮 حاسبة السعرات والماكروز</strong></div>
+      <strong>🧮 حاسبة السعرات والماكروز</strong>
       <div class="actions" style="flex-wrap:wrap;gap:6px">
         <button class="pill ${S.mode === "katch" ? "active" : ""}" data-labmode="katch">Katch-McArdle</button>
         <button class="pill ${S.mode === "mifflin" ? "active" : ""}" data-labmode="mifflin">Mifflin-St Jeor</button>
         <button class="pill ${S.mode === "dist" ? "active" : ""}" data-labmode="dist">توزيع الماكروز</button>
       </div>
-      ${(!c.weight || (S.mode === "mifflin" && (!c.height || !c.age))) && S.mode !== "dist" ? `<div class="sub-muted" style="color:var(--gold)">ناقص بيانات العميل (الوزن/الطول/السن) — كمّلها من تاب القياسات.</div>` : ""}
       ${body}
       ${meals.length ? `<details><summary style="cursor:pointer;font-weight:700;font-size:13px">توزيع الماكروز على الوجبات</summary>
         <div style="overflow-x:auto;margin-top:8px"><table style="width:100%;font-size:12px;text-align:center;border-collapse:collapse">
@@ -1450,15 +1449,13 @@ function renderCalcLab(c, host) {
           ${meals.map(m => `<tr class="num"><td>${m.n}</td><td>${m.p}g</td><td>${m.c}g</td><td>${m.f}g</td><td>${m.fiber}g</td></tr>`).join("")}
         </table></div></details>` : ""}
       <div class="actions" style="flex-wrap:wrap;gap:8px">
-        <button class="btn btn-gold" id="labApply" ${S._target ? "" : "disabled"}>✅ اعتمدها كهدف للعميل</button>
+        <button class="btn btn-gold" id="labApply" ${target ? "" : "disabled"}>✅ اعتمدها كهدف للعميل</button>
         ${cu ? `<button class="btn" id="labClear">↩ رجّع للحساب التلقائي</button>` : ""}
       </div>
-      ${cu ? `<div class="sub-muted num">الهدف المعتمد الحالي: ${cu.kcal} سعر • بروتين ${cu.p} • كارب ${cu.c} • دهون ${cu.f}</div>` : ""}
+      ${cu ? `<div class="sub-muted num">الهدف المعتمد الحالي: ${cu.kcal} سعر • بروتين ${cu.p} • كارب ${cu.c} • دهون ${cu.f}</div>` : `<div class="sub-muted">لسه مفيش هدف معتمد — العميل شايف الحساب التلقائي القديم لحد ما تعتمد.</div>`}
     </div>`;
   const redraw = () => renderCalcLab(c, host);
   host.querySelectorAll("[data-labmode]").forEach(b => b.addEventListener("click", () => { S.mode = b.dataset.labmode; redraw(); }));
-  host.querySelectorAll("[data-labact]").forEach(b => b.addEventListener("click", () => { S.act = Number(b.dataset.labact); redraw(); }));
-  host.querySelectorAll("[data-labgoal]").forEach(b => b.addEventListener("click", () => { S.goal = b.dataset.labgoal; redraw(); }));
   host.querySelectorAll("[data-lab]").forEach(i => i.addEventListener("change", () => { S[i.dataset.lab] = i.value; redraw(); }));
   const ap = host.querySelector("#labApply");
   if (ap) ap.addEventListener("click", () => {
@@ -1466,65 +1463,22 @@ function renderCalcLab(c, host) {
     pushUndo("اعتماد هدف السعرات");
     if (!c.cal) c.cal = {};
     c.cal.custom = Object.assign({}, S._target, { method: S.mode, at: new Date().toISOString().slice(0, 10) });
-    if (S.mode === "katch" && Number(S.bf) > 0) c.cal.bf = Number(S.bf);
-    c.cal.lab_act = S.act;
+    if (S.mode === "katch" && num(S.bf) > 0) c.cal.bf = num(S.bf);
     markDirty(); toast("✅ اتعتمد هدف السعرات والماكروز للعميل");
-    renderTabCalories(c, document.getElementById("tabBody"));
+    renderTabCalories(c, document.getElementById("tabBody") || host.parentNode);
   });
   const cl = host.querySelector("#labClear");
   if (cl) cl.addEventListener("click", () => {
     pushUndo("رجوع للحساب التلقائي");
     delete c.cal.custom; markDirty(); toast("رجعنا للحساب التلقائي");
-    renderTabCalories(c, document.getElementById("tabBody"));
+    renderTabCalories(c, document.getElementById("tabBody") || host.parentNode);
   });
 }
 
 function renderTabCalories(c, box) {
   if (!c.cal) c.cal = { adj:0, act:1.4, goal:"Loss Weight", delta:350, prot:2.2, fat:0.9 };
-  const m = calcMacros(c);
-  const pPct = m.target ? Math.round((m.p*4/m.target)*100) : 0;
-  const fPct = m.target ? Math.round((m.f*9/m.target)*100) : 0;
-  const cPct = Math.max(0, 100 - pPct - fPct);
-  box.innerHTML = `<div id="calLabHost"></div>
-    <div class="card stack">
-      <div class="grid-3" style="text-align:center">
-        <div class="subcard"><div class="sub-muted" style="font-size:11px">BMR</div><div class="num" style="font-size:18px;font-weight:900">${m.bmr||"—"}</div></div>
-        <div class="subcard"><div class="sub-muted" style="font-size:11px">سعرات الثبات</div><div class="num" style="font-size:18px;font-weight:900">${m.maint||"—"}</div></div>
-        <div class="subcard" style="background:var(--gold-bg);border-color:rgba(250,204,21,.4)"><div style="font-size:11px;color:var(--gold);font-weight:700">المستهدف</div><div class="num" style="font-size:18px;font-weight:900;color:var(--gold)">${m.target||"—"}</div></div>
-      </div>
-      <div class="grid-3" style="text-align:center">
-        <div class="subcard" style="background:var(--green-bg)"><div style="font-size:11px;color:var(--green);font-weight:700">بروتين (${pPct}%)</div><div class="num" style="font-weight:900">${m.p}g</div></div>
-        <div class="subcard" style="background:var(--sky-bg)"><div style="font-size:11px;color:var(--sky);font-weight:700">كارب (${cPct}%)</div><div class="num" style="font-weight:900">${m.c}g</div></div>
-        <div class="subcard" style="background:var(--gold-bg)"><div style="font-size:11px;color:var(--gold);font-weight:700">دهون (${fPct}%)</div><div class="num" style="font-weight:900">${m.f}g</div></div>
-      </div>
-      <div class="bar-track">
-        <div class="bar-fill" style="width:${pPct}%;background:var(--green)"></div>
-        <div class="bar-fill" style="width:${cPct}%;background:var(--sky)"></div>
-        <div class="bar-fill" style="width:${fPct}%;background:var(--gold)"></div>
-      </div>
-      <div class="grid-3" style="border-top:1px solid var(--border);padding-top:12px">
-        <div><label class="lbl">معامل النشاط</label><select id="calAct">${optHtml(OPT.act, c.cal.act)}</select></div>
-        <div><label class="lbl">الهدف</label><select id="calGoal">${optHtml(OPT.goal, c.cal.goal === "Maintain" ? "Maintenance Weight" : c.cal.goal)}</select></div>
-        <div><label class="lbl">العجز / الزيادة</label><select id="calDelta">${optHtml(OPT.delta, c.cal.delta)}</select></div>
-        <div><label class="lbl">بروتين جم/كجم</label><select id="calProt">${optHtml(OPT.prot, c.cal.prot)}</select></div>
-        <div><label class="lbl">دهون جم/كجم</label><select id="calFat">${optHtml(OPT.fat, c.cal.fat)}</select></div>
-        <div><label class="lbl">تعديل BMR</label><input id="calAdj" type="number" step="50" value="${c.cal.adj}" /></div>
-      </div>
-    </div>
-  `;
+  box.innerHTML = `<div id="calLabHost"></div>`;
   renderCalcLab(c, document.getElementById("calLabHost"));
-  ["calAct","calGoal","calDelta","calProt","calFat","calAdj"].forEach(id => {
-    document.getElementById(id).addEventListener("change", () => {
-      pushUndo("تعديل السعرات");
-      c.cal.act = Number(document.getElementById("calAct").value) || 1.4;
-      c.cal.goal = document.getElementById("calGoal").value;
-      c.cal.delta = Number(document.getElementById("calDelta").value) || 0;
-      c.cal.prot = Number(document.getElementById("calProt").value) || 2;
-      c.cal.fat = Number(document.getElementById("calFat").value) || 0.9;
-      c.cal.adj = Number(document.getElementById("calAdj").value) || 0;
-      markDirty(); renderTabCalories(c, box);
-    });
-  });
 }
 
 // ---------- TAB 3: WORKOUT ----------
