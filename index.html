@@ -42,7 +42,7 @@ html.oa-light #oaBlur{background:rgba(255,255,255,.35)}
 <script>
 (function(){
   var ls=function(f){try{return f(localStorage);}catch(e){return '';}};
-  var th=ls(function(l){return l.getItem('oa_code')?(l.getItem('oa_theme')||'dark'):'dark';});
+  var th='dark';
   if(th!=='light'&&th!=='dark')th='dark';
   window.__applyShellTheme=function(t){
     var isL=(t==='light');
@@ -92,9 +92,9 @@ var ADMIN_HASH='f339b8e89553997c5806f7ed90fa61a5d527dfd779ef751873e8af070111270e
 var K='oa_code',SID='oa_sid',OUT='oa_out',TH='oa_theme',LG='oa_lang',ADM='oa_admin_code';
 var ok=function(c){return /^[A-Za-z0-9_-]{1,32}$/.test(c||'');};
 var ls=function(f){try{return f(localStorage);}catch(e){return '';}};
-var theme=ls(function(l){return l.getItem(TH)||'dark';});
+var theme='dark';ls(function(l){l.setItem(TH,'dark');});
 var lang=ls(function(l){return l.getItem(LG)||'ar';});
-window.__applyShellTheme(ls(function(l){return l.getItem(K);})?theme:'dark');
+window.__applyShellTheme('dark');
 
 function sha256Hex(str){
   return crypto.subtle.digest('SHA-256', new TextEncoder().encode(str)).then(function(buf){
@@ -171,11 +171,11 @@ window.addEventListener('message',function(e){
       else if(d.code===''){l.removeItem(K);l.removeItem(SID);l.setItem(OUT,'1');showLogin(d.why==='relogin'?'سجّل دخولك باليوزر والباسورد':'');}
     });
   }else if(d.oa==='theme'&&(d.theme==='light'||d.theme==='dark')){
-    var changed=(d.theme!==theme);
-    ls(function(l){l.setItem(TH,d.theme);});
-    window.__applyShellTheme(d.theme);
+    var changed=(d.theme!=='dark');
+    ls(function(l){l.setItem(TH,'dark');});
+    window.__applyShellTheme('dark');
     // iOS بيقرا لون/نمط شريط الحالة وقت تحميل الصفحة بس، فنعيد التحميل مرة لما الثيم يتغير
-    if(changed){theme=d.theme;try{location.reload();}catch(x){}}
+    if(changed){try{location.reload();}catch(x){}}
   }else if(d.oa==='lang'&&(d.lang==='ar'||d.lang==='en')){
     ls(function(l){l.setItem(LG,d.lang);});
   }
