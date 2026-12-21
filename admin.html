@@ -389,7 +389,7 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px var(--gold-bg)}
 
     <main id="libView" class="hidden pad stack">
       <div class="row-between"><h2 style="margin:0;font-size:21px">المكتبة</h2><span id="libCount" class="badge badge-muted num"></span></div>
-      <div class="scroll-x"><button class="tab-btn active" data-lib="ex" data-ic="dumb" style="display:inline-flex;gap:7px;align-items:center">التمارين</button><button class="tab-btn" data-lib="food" data-ic="food" style="display:inline-flex;gap:7px;align-items:center">الأكل</button></div>
+      <div class="scroll-x"><button class="tab-btn active" data-lib="ex" data-ic="dumb" style="display:inline-flex;gap:7px;align-items:center">التمارين</button><button class="tab-btn" data-lib="food" data-ic="food" style="display:inline-flex;gap:7px;align-items:center">الأكل</button><button class="tab-btn" data-lib="forms" style="display:inline-flex;gap:7px;align-items:center">📋 الفورمات</button></div>
       <input id="libSearch" type="search" placeholder="ابحث بالاسم أو العضلة أو النوع..." style="background:var(--card)" />
       <div id="libCats" class="scroll-x"></div>
       <div id="libGrid" class="lib-grid"></div>
@@ -2336,7 +2336,25 @@ function openFoodCalc(it) {
   upd(); setTimeout(() => { qty.focus(); qty.select(); }, 60);
 }
 
+const LIB_FORMS = [
+  { name:"Online Coaching Application", sub:"استمارة التقديم للعميل الجديد • 54 سؤال في 6 أقسام (نسخة من Initial Assessment في BePrime)", url:"https://docs.google.com/forms/d/e/1FAIpQLScxIFDPLgsPfrOa_R88-KiGF0aI5nVpCXkxItJpi0ZrZTr8cA/viewform" },
+  { name:"Assessment", sub:"تقييم المتابعة الدورية • 31 سؤال (نسخة من Progress Update في BePrime)", url:"https://docs.google.com/forms/d/e/1FAIpQLSe8xOYkLiNaKZLfAbQtQtk-HygW3p6H3h8wnRZQ3XHzuapsWw/viewform" }
+];
+function renderLibForms() {
+  document.querySelectorAll("[data-lib]").forEach(b => b.classList.toggle("active", b.dataset.lib === "forms"));
+  $("libSearch").classList.add("hidden"); $("libCats").innerHTML = ""; $("libMore").classList.add("hidden");
+  $("libCount").textContent = `${LIB_FORMS.length} فورم`;
+  const g = $("libGrid"); g.className = "stack";
+  g.innerHTML = LIB_FORMS.map((f, i) => `<div class="card stack" style="gap:10px"><div><div dir="auto" style="font-weight:800;font-size:15px">${esc(f.name)}</div><div class="sub-muted" style="font-size:12px">${esc(f.sub)}</div></div>
+    <div style="display:flex;gap:8px"><a class="btn btn-gold" href="${esc(f.url)}" target="_blank" rel="noopener" style="flex:1;text-align:center;text-decoration:none">افتح الفورم</a><button class="btn" data-fcopy="${i}" style="flex:1">📋 انسخ اللينك</button></div></div>`).join("");
+  g.querySelectorAll("[data-fcopy]").forEach(b => b.addEventListener("click", async () => {
+    const u = LIB_FORMS[+b.dataset.fcopy].url;
+    try { await navigator.clipboard.writeText(u); toast("✅ اللينك اتنسخ"); } catch (e) { window.prompt("انسخ اللينك:", u); }
+  }));
+}
 function renderLibrary() {
+  if (state.libTab === "forms") { renderLibForms(); return; }
+  $("libSearch").classList.remove("hidden");
   const ex = state.libTab === "ex", src = ex ? EXERCISES : FOODS, q = state.libQ.trim().toLowerCase();
   document.querySelectorAll("[data-lib]").forEach(b => b.classList.toggle("active", b.dataset.lib === state.libTab));
   const cats = ["الكل", ...new Set(src.map(x => x[1]).filter(Boolean))];
