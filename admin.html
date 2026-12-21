@@ -77,6 +77,20 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--gold)}
 .brand-name{font-weight:800;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap}
 .badge-gold{background:var(--gold-bg);color:var(--gold)}
+.ass-item{border:1px solid var(--border);border-radius:14px;background:var(--bg);overflow:hidden}
+.ass-item+.ass-item{margin-top:8px}
+.ass-item>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:11px 13px;font-weight:800}
+.ass-item>summary::-webkit-details-marker{display:none}
+.ass-item[open]>summary{border-bottom:1px solid var(--border)}
+.ass-body{padding:12px 13px;display:grid;gap:10px}
+.ass-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media(min-width:640px){.ass-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.ass-m{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:8px 10px;text-align:center}
+.ass-m .k{font-size:11px;color:var(--muted)}
+.ass-m .v{font-weight:800;font-size:15px;margin-top:2px}
+.ass-m .d{font-size:11px;font-weight:700;margin-top:1px;min-height:14px}
+.ass-up{color:var(--green)}.ass-down{color:var(--red)}.ass-flat{color:var(--muted)}
+.ass-old{opacity:.82}
 .badge-green{background:var(--green-bg);color:var(--green)}
 .badge-red{background:var(--red-bg);color:var(--red)}
 .badge-muted{background:rgba(148,163,184,.14);color:var(--muted)}
@@ -1104,7 +1118,7 @@ function renderOverview() {
               <div class="sub-muted"><bdi class="mono">${esc(uname(c))}</bdi>${c.pkg ? ` • ${esc(c.pkg)}` : ""}</div>
             </div>
           </div>
-          <div style="display:flex;flex-direction:column;gap:4px;align-items:flex-end"><span class="badge ${st.cls}">${st.label}</span>${changedFields(c).length ? `<span class="badge badge-gold">📝 مسودة ماتبعتتش</span>` : ""}</div>
+          <div style="display:flex;flex-direction:column;gap:4px;align-items:flex-end"><span class="badge ${st.cls}">${st.label}</span>${changedFields(c).length ? `<span class="badge badge-gold">📝 مسودة ماتبعتتش</span>` : ""}${assUnseenCount(c) ? `<span class="badge badge-red">🆕 Assessment</span>` : ""}</div>
         </div>
         <div class="grid-3 subcard" style="text-align:center">
           <div><div class="sub-muted" style="font-size:11px">المتبقي</div><div class="trunc" style="font-weight:800;font-size:12px">${st.rem}</div></div>
@@ -1165,6 +1179,55 @@ function renderProfileTab() {
   else renderTabProgress(c, box);
 }
 
+// ---------- Assessment history ----------
+const ASS_FIELDS = [
+  ["weight","الوزن","كجم",0],["waist","الوسط","سم",-1],["hip","الأرداف","سم",0],["neck","الرقبة","سم",0],
+  ["armR","ذراع يمين","سم",1],["armL","ذراع شمال","سم",1],["thighR","فخذ يمين","سم",1],["thighL","فخذ شمال","سم",1],
+  ["calfR","سمانة يمين","سم",1],["calfL","سمانة شمال","سم",1],
+  ["pushUps","ضغط","عدة",1],["crunches","بطن","عدة",1],["pullUps","عقلة","عدة",1],["plank","بلانك","ث",1],
+  ["bbChestPress","بنش","",1],["legPress","ليج بريس","",1]
+];
+function assList(c) { return (Array.isArray(c.assHistory) ? c.assHistory : []).filter(e => e && typeof e === "object"); }
+function assSeenKey(c) { return "oa_ass_seen_" + c.code; }
+function assSeen(c) {
+  const h = assList(c), newest = h.length ? String(h[0].submittedAt || "") : "";
+  try {
+    let v = localStorage.getItem(assSeenKey(c));
+    if (v === null) { localStorage.setItem(assSeenKey(c), newest); v = newest; }
+    return v;
+  } catch (e) { return newest; }
+}
+function assUnseenCount(c) { const seen = assSeen(c); return assList(c).filter(e => String(e.submittedAt || "") > seen).length; }
+function assMarkSeen(c) { const h = assList(c); try { if (h.length) localStorage.setItem(assSeenKey(c), String(h[0].submittedAt || "")); } catch (e) {} }
+function assNum(v) { const n = parseFloat(String(v == null ? "" : v).replace(",", ".")); return isFinite(n) ? n : null; }
+function assDelta(cur, prev, dir) {
+  const a = assNum(cur), b = assNum(prev);
+  if (a === null || b === null) return `<div class="d ass-flat">&nbsp;</div>`;
+  const d = Math.round((a - b) * 10) / 10;
+  if (!d) return `<div class="d ass-flat">= ثابت</div>`;
+  const cls = dir === 0 ? "ass-flat" : ((d > 0) === (dir > 0) ? "ass-up" : "ass-down");
+  return `<div class="d ${cls}">${d > 0 ? "▲" : "▼"} ${Math.abs(d)}</div>`;
+}
+function assCard(c) {
+  const h = assList(c), seen = assSeen(c);
+  const pending = /ASSESSMENT|BOTH/.test(String(c.reqForm || "").toUpperCase());
+  const head = `<div class="row-between"><strong>📋 سجل الـ Assessment</strong><span class="row-start" style="gap:6px">${pending ? `<span class="badge badge-gold">⏳ مطلوب من العميل</span>` : `<button type="button" id="assReq" class="btn">➕ اطلب اختبار جديد</button>`}<span class="badge badge-green">${h.length} اختبار</span></span></div>`;
+  if (!h.length) return `<div class="card stack">${head}<div class="sub-muted">العميل لسه ما سلّمش أي Assessment.${pending ? "" : " اطلبه من «الفورم المطلوب» فوق."}</div></div>`;
+  const items = h.map((e, i) => {
+    const prev = h[i + 1], n = h.length - i, isNew = String(e.submittedAt || "") > seen;
+    const badges = `${i === 0 ? `<span class="badge badge-green">الأحدث</span>` : `<span class="badge badge-gold">قديم</span>`}${isNew ? `<span class="badge badge-red">🆕 جديد</span>` : ""}`;
+    const cells = ASS_FIELDS.filter(([k]) => String(e[k] == null ? "" : e[k]).trim() !== "").map(([k, label, unit, dir]) =>
+      `<div class="ass-m"><div class="k">${label}</div><div class="v">${esc(e[k])}${unit ? ` <span class="sub-muted">${unit}</span>` : ""}</div>${prev ? assDelta(e[k], prev[k], dir) : `<div class="d">&nbsp;</div>`}</div>`).join("");
+    const photos = String(e.bodyUrls || "").split(/\s*,\s*/).filter(Boolean).map((u, j) => `<a class="badge badge-gold" href="${esc(u)}" target="_blank" rel="noopener">📷 صورة ${j + 1}</a>`).join("");
+    const inb = e.inbodyUrl ? `<a class="badge badge-gold" href="${esc(e.inbodyUrl)}" target="_blank" rel="noopener">📄 InBody</a>` : "";
+    return `<details class="ass-item ${i === 0 ? "" : "ass-old"}" ${i === 0 ? "open" : ""}>
+      <summary><span>#${n} • <bdi class="mono">${esc(e.submittedAt || "—")}</bdi></span><span class="row-start" style="gap:6px">${badges}</span></summary>
+      <div class="ass-body">${cells ? `<div class="ass-grid">${cells}</div>` : `<div class="sub-muted">مفيش قياسات مسجلة في الاختبار ده</div>`}${(inb || photos) ? `<div class="row-start" style="gap:6px;flex-wrap:wrap">${inb}${photos}</div>` : ""}${prev ? `<div class="sub-muted">الأسهم بتقارن بالاختبار السابق (#${n - 1}).</div>` : ""}</div>
+    </details>`;
+  }).join("");
+  return `<div class="card stack">${head}<div>${items}</div></div>`;
+}
+
 // ---------- TAB 1: OVERVIEW ----------
 function renderTabOverview(c, box) {
   const m = c.measures || {};
@@ -1192,6 +1255,7 @@ function renderTabOverview(c, box) {
         ${[["الوزن",c.weight?c.weight+" كجم":"—"],["الطول",c.height?c.height+" سم":"—"],["BMI",bmi],["الوسط",m.waist||"—"],["الأرداف",m.hip||"—"],["WHR",whr],["الرقبة",m.neck||"—"],["ذراع يمين",m.rArm||"—"],["ذراع شمال",m.lArm||"—"],["فخذ يمين",m.rThigh||"—"],["فخذ شمال",m.lThigh||"—"],["سمانة",m.rCalf||"—"]].map(([k,v])=>`<div class="subcard"><div class="sub-muted" style="font-size:11px">${k}</div><div class="num" style="font-weight:800;margin-top:2px">${esc(v)}</div></div>`).join("")}
       </div>
     </div>
+    ${assCard(c)}
     <div class="card stack">
       <strong>إجابات الاستبيان (Questionnaire)</strong>
       <div class="grid-2">
@@ -1200,6 +1264,14 @@ function renderTabOverview(c, box) {
     </div>
   `;
   bindAccountCard(c);
+  setTimeout(() => assMarkSeen(c), 4000);
+  const aq = document.getElementById("assReq");
+  if (aq) aq.addEventListener("click", () => {
+    const sel = document.getElementById("ovForm"), cur = String(sel.value || "").toUpperCase();
+    sel.value = cur === "APPLICATION" ? "BOTH" : "ASSESSMENT";
+    sel.dispatchEvent(new Event("change"));
+    toast("✅ اتحدد Assessment جديد للعميل — اضغط «ابعت للعميل» عشان يوصله");
+  });
   ["ovPkg","ovStart","ovFreeze","ovForm","ovMsg","ovNotes"].forEach(id => {
     document.getElementById(id).addEventListener("change", () => {
       pushUndo("تعديل الاشتراك");
