@@ -329,6 +329,7 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px var(--gold-bg)}
       </div>
       <div class="actions">
         <button id="addClientBtn" class="btn btn-gold">+ عميل</button>
+        <button id="refreshBtn" class="btn btn-icon" title="تحديث البيانات من الشيت">🔄</button>
         <button id="apiConfigBtn" class="btn btn-icon" title="إعدادات ربط الشيت">⚙️</button>
         <button id="themeBtn" class="btn btn-icon" title="تبديل الوضع الفاتح/الداكن">☀️</button>
         <button id="logoutBtn" class="btn btn-icon" title="تسجيل الخروج">خروج</button>
@@ -2608,6 +2609,12 @@ document.getElementById("clearApiBtn").addEventListener("click", () => {
 });
 
 // Theme & Logout
+document.getElementById("refreshBtn").addEventListener("click", async () => {
+  const btn = document.getElementById("refreshBtn");
+  if (btn.disabled) return;
+  btn.disabled = true; btn.style.opacity = ".5";
+  try { await loadWorkspace(); } finally { btn.disabled = false; btn.style.opacity = ""; }
+});
 document.getElementById("themeBtn").addEventListener("click", () => {
   applyTheme(document.documentElement.classList.contains("light") ? "dark" : "light");
 });
