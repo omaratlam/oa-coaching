@@ -1493,6 +1493,50 @@ function renderTabCalories(c, box) {
   renderCalcLab(c, document.getElementById("calLabHost"));
 }
 
+// ---------- الحجم الأسبوعي لكل العضلات + تارجيت ----------
+const VOL_DEF = 12;
+function volMuscles(vol) {
+  const list = [];
+  EXERCISES.forEach(e => { const m = String(e[1] || "").trim(); if (m && !list.includes(m)) list.push(m); });
+  Object.keys(vol).forEach(m => { if (!list.includes(m)) list.push(m); });
+  return list;
+}
+function volStore(c) { try { return JSON.parse(localStorage.getItem("oa_voltarget_" + c.code) || "{}") || {}; } catch (e) { return {}; } }
+function volSave(c, o) { try { localStorage.setItem("oa_voltarget_" + c.code, JSON.stringify(o)); } catch (e) {} }
+function volTarget(c, m) { const t = volStore(c)[m]; return t === undefined || t === "" || t === null ? VOL_DEF : Number(t) || 0; }
+function volCardHtml(c, vol) {
+  const ms = volMuscles(vol);
+  const reached = ms.filter(m => volTarget(c, m) > 0 && (vol[m] || 0) >= volTarget(c, m)).length;
+  return `<div class="row-between"><strong>حجم التمرين الأسبوعي (مجاميع / عضلة)</strong><span class="sub-muted num">${reached}/${ms.length} وصلوا للتارجيت</span></div>
+    <div class="row-between" style="gap:8px"><span class="sub-muted" style="font-size:12px">حط تارجيت لكل عضلة — لما توصله تنوّر أخضر</span>
+      <span style="display:flex;gap:6px;align-items:center"><input id="volAll" type="number" min="0" max="60" placeholder="للكل" style="width:70px" dir="ltr" /><button id="volAllBtn" class="btn">طبّق على الكل</button></span></div>
+    <div class="stack" style="gap:6px">
+      ${ms.map(m => {
+        const v = vol[m] || 0, t = volTarget(c, m), ok = t > 0 && v >= t, pct = t > 0 ? Math.min(100, Math.round(v / t * 100)) : 0;
+        const col = ok ? "var(--green)" : "var(--gold)";
+        return `<div class="subcard" style="padding:8px 10px;gap:6px;${ok ? "border-color:var(--green);background:var(--green-bg)" : ""}">
+          <div class="row-between" style="gap:8px"><strong style="font-size:13px;${ok ? "color:var(--green)" : ""}">${ok ? "✅ " : ""}${esc(m)}</strong>
+            <span style="display:flex;align-items:center;gap:6px"><span class="num" dir="ltr" style="font-weight:800;${ok ? "color:var(--green)" : ""}">${v}</span><span class="sub-muted">/</span>
+            <input class="vol-t num" data-m="${esc(m)}" type="number" min="0" max="60" value="${t}" dir="ltr" style="width:64px;text-align:center" aria-label="تارجيت ${esc(m)}" /></span></div>
+          <div style="height:6px;border-radius:6px;background:rgba(128,128,128,.25);overflow:hidden"><div style="height:100%;width:${pct}%;background:${col}"></div></div>
+        </div>`;
+      }).join("")}
+    </div>`;
+}
+function bindVolCard(c, vol) {
+  const card = document.getElementById("volCard"); if (!card) return;
+  const redraw = () => { card.innerHTML = volCardHtml(c, vol); bindVolCard(c, vol); };
+  card.querySelectorAll(".vol-t").forEach(i => i.addEventListener("change", () => {
+    const o = volStore(c); o[i.dataset.m] = Math.max(0, Number(i.value) || 0); volSave(c, o); redraw();
+  }));
+  const ab = card.querySelector("#volAllBtn");
+  if (ab) ab.addEventListener("click", () => {
+    const n = Number(card.querySelector("#volAll").value);
+    if (!(n >= 0) || card.querySelector("#volAll").value === "") { toast("اكتب رقم التارجيت الأول"); return; }
+    const o = {}; volMuscles(vol).forEach(m => { o[m] = n; }); volSave(c, o); redraw();
+  });
+}
+
 // ---------- TAB 3: WORKOUT ----------
 function renderTabWorkout(c, box) {
   if (!c.days) c.days = {"1":[],"2":[],"3":[],"4":[],"5":[],"6":[]};
@@ -1507,12 +1551,7 @@ function renderTabWorkout(c, box) {
   const dIdx = Number(state.activeDay) - 1;
   const groups = setGroups(dayEx);
   box.innerHTML = `
-    <div class="card stack" style="gap:8px">
-      <div class="row-between"><strong>حجم التمرين الأسبوعي (مجاميع / عضلة)</strong><span class="sub-muted">هدف: 12</span></div>
-      <div style="display:flex;flex-wrap:wrap;gap:6px">
-        ${Object.keys(vol).length ? Object.keys(vol).map(k => `<span class="badge ${vol[k]>=12?'badge-green':'badge-gold'} num">${esc(k)}: ${vol[k]}/12</span>`).join("") : `<span class="sub-muted">لم تتم إضافة تمارين بعد</span>`}
-      </div>
-    </div>
+    <div class="card stack" style="gap:8px" id="volCard">${volCardHtml(c, vol)}</div>
     <div class="card stack">
       <div class="scroll-x">
         ${["1","2","3","4","5","6"].map((d,i)=>`<button data-day="${d}" class="tab-btn day-pill ${state.activeDay===d?'active':''}">يوم ${d}${c.dayNames[i]?` (${esc(c.dayNames[i])})`:""} ${(c.days[d]||[]).length?`• ${c.days[d].length}`:""}</button>`).join("")}
@@ -1569,6 +1608,7 @@ function renderTabWorkout(c, box) {
       </div>
     </div>
   `;
+  bindVolCard(c, vol);
   box.querySelectorAll(".day-pill").forEach(b => b.addEventListener("click", () => { state.activeDay = b.dataset.day; renderTabWorkout(c, box); }));
   document.getElementById("dayNameInp").addEventListener("change", e => { pushUndo(`اسم يوم ${state.activeDay}`); c.dayNames[dIdx] = e.target.value; markDirty(); renderTabWorkout(c, box); });
   document.getElementById("addExBtn").addEventListener("click", () => openPicker("exercise", state.activeDay));
