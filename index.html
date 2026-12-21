@@ -31,6 +31,11 @@ html.oa-light #oaBlur{background:rgba(255,255,255,.35)}
 .oa-btn:hover{background:#fde047}
 .oa-err{color:#f43f5e;font-size:12px;margin-top:10px;min-height:18px;font-weight:700}
 .oa-input,.oa-btn,#oaInstallBtn,#oaInstallClose{font-family:inherit}
+html.oa-light #oaLoginShell{background:radial-gradient(ellipse 65% 40% at 50% 0%,rgba(250,204,21,.28),transparent 70%),#fff}
+html.oa-light .oa-card{background:#fff;border-color:#e2e8f0;box-shadow:0 20px 50px rgba(15,23,42,.12)}
+html.oa-light .oa-title{color:#0f172a}
+html.oa-light .oa-sub{color:#64748b}
+html.oa-light .oa-input{background:#f8fafc;border-color:#e2e8f0;color:#0f172a}
 #oaInstallBar{position:fixed;left:12px;right:12px;bottom:14px;max-width:440px;margin:0 auto;z-index:9999;background:rgba(17,24,39,.96);color:#f8fafc;border:1.5px solid #facc15;border-radius:18px;padding:12px 14px;box-shadow:0 16px 40px rgba(0,0,0,.55);display:none;align-items:center;gap:10px;backdrop-filter:blur(10px);direction:rtl}
 #oaInstallBar img{width:42px;height:42px;border-radius:11px;flex-shrink:0}
 #oaInstallBar .txt{flex:1;min-width:0}
@@ -42,7 +47,7 @@ html.oa-light #oaBlur{background:rgba(255,255,255,.35)}
 <script>
 (function(){
   var ls=function(f){try{return f(localStorage);}catch(e){return '';}};
-  var th='dark';
+  var th=ls(function(l){return l.getItem('oa_theme')||'dark';});
   if(th!=='light'&&th!=='dark')th='dark';
   window.__applyShellTheme=function(t){
     var isL=(t==='light');
@@ -92,9 +97,9 @@ var ADMIN_HASH='f339b8e89553997c5806f7ed90fa61a5d527dfd779ef751873e8af070111270e
 var K='oa_code',SID='oa_sid',OUT='oa_out',TH='oa_theme',LG='oa_lang',ADM='oa_admin_code';
 var ok=function(c){return /^[A-Za-z0-9_-]{1,32}$/.test(c||'');};
 var ls=function(f){try{return f(localStorage);}catch(e){return '';}};
-var theme='dark';ls(function(l){l.setItem(TH,'dark');});
+var theme=ls(function(l){return l.getItem(TH)||'dark';});
 var lang=ls(function(l){return l.getItem(LG)||'ar';});
-window.__applyShellTheme('dark');
+window.__applyShellTheme(theme);
 
 function sha256Hex(str){
   return crypto.subtle.digest('SHA-256', new TextEncoder().encode(str)).then(function(buf){
@@ -110,7 +115,6 @@ function isAdminCode(raw){
 function setErr(t){document.getElementById('oaLoginErr').textContent=t||'';}
 function showLogin(msg){
   setErr(msg);
-  window.__applyShellTheme('dark');
   var frame=document.getElementById('app');
   frame.style.display='none';document.getElementById('oaBlur').style.display='none';
   frame.src='about:blank';
@@ -171,11 +175,11 @@ window.addEventListener('message',function(e){
       else if(d.code===''){l.removeItem(K);l.removeItem(SID);l.setItem(OUT,'1');showLogin(d.why==='relogin'?'سجّل دخولك باليوزر والباسورد':'');}
     });
   }else if(d.oa==='theme'&&(d.theme==='light'||d.theme==='dark')){
-    var changed=(d.theme!=='dark');
-    ls(function(l){l.setItem(TH,'dark');});
-    window.__applyShellTheme('dark');
+    var changed=(d.theme!==theme);
+    ls(function(l){l.setItem(TH,d.theme);});
+    window.__applyShellTheme(d.theme);
     // iOS بيقرا لون/نمط شريط الحالة وقت تحميل الصفحة بس، فنعيد التحميل مرة لما الثيم يتغير
-    if(changed){try{location.reload();}catch(x){}}
+    if(changed){theme=d.theme;try{location.reload();}catch(x){}}
   }else if(d.oa==='lang'&&(d.lang==='ar'||d.lang==='en')){
     ls(function(l){l.setItem(LG,d.lang);});
   }
