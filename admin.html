@@ -278,6 +278,13 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px var(--gold-bg)}
 *{scrollbar-width:thin;scrollbar-color:var(--border) transparent}
 
 @media(prefers-reduced-motion:reduce){*{transition:none !important;scroll-behavior:auto !important}}
+
+/* food library photos */
+.food-card{cursor:default !important;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;text-align:right}
+.food-thumb{aspect-ratio:4/3;background:var(--card-2);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.food-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:14px;background:var(--card-2);z-index:1}
+.food-thumb .food-ph{font-size:30px;opacity:.5}
+.pick-thumb{width:44px;height:44px;border-radius:10px;object-fit:contain;background:var(--card-2);flex-shrink:0;margin-inline-end:10px;padding:3px}
 </style>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
@@ -294,7 +301,7 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px var(--gold-bg)}
     </div>
     <input id="gateInput" type="password" dir="ltr" placeholder="كود الكوتش" style="text-align:center;font-size:15px" />
     <button id="gateBtn" class="btn btn-gold" style="padding:12px;font-size:14px">دخول الأدمن</button>
-    <a href="./" class="sub-muted" style="font-size:12px">← الرجوع لصفحة دخول العملاء</a>
+    <a href="/coaching" id="homeLink" class="sub-muted" style="font-size:12px">← الرجوع لصفحة دخول العملاء</a>
     <div id="gateErr" style="color:var(--red);font-size:12px;min-height:18px"></div>
   </div>
 </div>
@@ -545,6 +552,7 @@ const DEFAULT_API_URL = "https://script.google.com/macros/s/AKfycby5YvKwOo_FtUU8
 const ADMIN_HASH = "f339b8e89553997c5806f7ed90fa61a5d527dfd779ef751873e8af070111270e";
 const CLIENT_APP_URL = "https://script.google.com/macros/s/AKfycbzAN-anuhFNSsF2MR3YVmNGTY-BiDOHmfamnxE_EcMD2kpB__MWl9ei4lP3L_11-4U/exec";
 const LS_ADMIN = "oa_admin_code";
+const OA_HOME = location.hostname === "omaratlam.github.io" ? "./" : "/coaching";
 const LS_API = "oa_admin_api_url";
 const LS_THEME = "oa_theme";
 
@@ -1706,6 +1714,7 @@ function renderPicker() {
   const le = document.getElementById("pickerList");
   le.innerHTML = flt.map(it => `
     <button data-p="${esc(it[0])}" class="subcard row-between pick-it" style="cursor:pointer;text-align:right;width:100%">
+      ${isEx ? "" : `<img class="pick-thumb" loading="lazy" referrerpolicy="no-referrer" alt="" src="${esc(foodPhoto(it[0], it[1]))}" onerror="this.style.visibility='hidden'">`}
       <div style="min-width:0;flex:1"><div class="trunc" style="font-weight:800">${esc(it[0])}</div><div class="sub-muted" style="font-size:11px">${isEx ? esc(it[1]) : `${esc(it[1])} • ${it[2]} ${esc(it[3])} = ${it[4]} kcal (${it[5]}g P)`}</div></div>
       <span style="color:var(--gold);font-weight:800">${isSwap || state.pickerMode === "foodSwap" ? "اختيار" : "+ إضافة"}</span>
     </button>
@@ -1886,6 +1895,144 @@ function openVideo(name, url) {
   $("vidOpen").href = "https://youtube.com/shorts/" + id;
   $("vidModal").classList.remove("hidden");
 }
+// ===== Food photo resolver (same as client app) =====
+var MDB_BASE = 'https://www.themealdb.com/images/ingredients/';
+var MDB_FOODS = {
+eggs:'Eggs', eggwhites:'Egg White', chicken:'Chicken', turkey:'Turkey',
+beef:'Beef Fillet', pastrami:'Beef Brisket', minced:'Minced Beef', liver:'Chicken Liver',
+tuna:'Tuna', salmon:'Salmon', shrimp:'Prawns', sardine:'Sardines', fish:'White Fish Fillets',
+pizza:'Tomato Puree', falafel:'Chickpeas', foul:'Broad Beans', lentils:'Lentils',
+chickpeas:'Chickpeas', beans:'Kidney Beans', tofu:'Tofu',
+cottage:'Ricotta', feta:'Feta', halloumi:'Feta', cheese:'Cheddar Cheese',
+yogurt:'Greek Yogurt', milk:'Milk', almondmilk:'Almond Milk',
+rice:'Basmati Rice', brownrice:'Brown Rice', pasta:'Penne Rigate', oats:'Rolled Oats',
+potato:'Potatoes', sweetpotato:'Sweet Potatoes', bread:'Toast', pita:'Pita Bread',
+tortilla:'Tortillas', granola:'Porridge oats', quinoa:'Quinoa', ricecake:'Rice',
+broccoli:'Broccoli', cucumber:'Cucumber', tomato:'Tomatoes', pepper:'Red Pepper',
+carrot:'Carrots', squash:'Butternut Squash', corn:'Sweetcorn', mushroom:'Mushrooms',
+eggplant:'Aubergine', spinach:'Spinach', zucchini:'Courgettes', salad:'Lettuce',
+peas:'Green Beans',
+banana:'Banana', apple:'Apples', dates:'Medjool Dates', strawberry:'Strawberries',
+berries:'Blueberries', orange:'Orange', mango:'Mango', watermelon:'Pomegranate',
+grapes:'Raisins', kiwi:'Lime', pomegranate:'Pomegranate', pineapple:'Pineapple Chunks',
+pear:'Pears', fruit:'Strawberries',
+avocado:'Avocado', almonds:'Almonds', walnuts:'Walnuts', cashew:'Cashew Nuts',
+pistachio:'Pistachio', hazelnuts:'Hazlenuts', pecans:'Pecan Nuts', peanuts:'Peanuts',
+peanutbutter:'Peanut Butter', oliveoil:'Olive Oil', olives:'Black Olives',
+butter:'Butter', chia:'Sesame Seed', coconut:'Desiccated Coconut', tahini:'Tahini',
+honey:'Honey', chocolate:'Dark Chocolate', cocoa:'Cocoa', coffee:'Cocoa',
+soda:'Lime', popcorn:'Sweetcorn', proteinbar:'Dark Chocolate', jam:'Jam',
+cinnamon:'Cinnamon', bbq:'Barbeque Sauce', protein:'Almond Milk',
+supplements:'Almond Milk', vitamins:'Orange'
+};
+function mdbUrl(key){
+  var nm = MDB_FOODS[key] || 'Lettuce';
+  return MDB_BASE + encodeURIComponent(nm) + '-Small.png';
+}
+function getFoodPhotoKey(name, cat){
+var s = (String(name || '') + ' ' + String(cat || '')).toLowerCase();
+if (/بروتين بار|protein bar|vitamin bar/.test(s)) return 'proteinbar';
+if (/واي|ديزل بروتين|كازين|جينر|سيريس ماس|iso 100|iso pure|gold standard|vegan protein|بروتين نباتي|هيدرو بيف|egg white protein|بروتين بياض/.test(s)) return 'protein';
+if (/بياض البيض|egg white/.test(s)) return 'eggwhites';
+if (/بيض|egg/.test(s)) return 'eggs';
+if (/سلمون|سالمون|salmon/.test(s)) return 'salmon';
+if (/جمبر|shrimp/.test(s)) return 'shrimp';
+if (/سردين|sardine/.test(s)) return 'sardine';
+if (/تون|tuna/.test(s)) return 'tuna';
+if (/سمك|بلطي|بوري|دنيس|قاروص|هامور|tilapia|mullet|sea bass|sea bream|grouper|fish/.test(s)) return 'fish';
+if (/بيتزا|pizza/.test(s)) return 'pizza';
+if (/بسطرم|pastrami/.test(s)) return 'pastrami';
+if (/كبد|liver|kebda/.test(s)) return 'liver';
+if (/مفروم|كفت|كرات لحم|minced|kofta|meatball/.test(s)) return 'minced';
+if (/ستيك|روست بيف|مكعبات لحم|لحوم بقري|beef|steak/.test(s)) return 'beef';
+if (/تركي|turkey/.test(s)) return 'turkey';
+if (/دجاج|فراخ|صدور|ناجتس|تندرز|chicken|nugget|tender/.test(s)) return 'chicken';
+if (/طعمي|falafel/.test(s)) return 'falafel';
+if (/فول مدمس|foul|fava/.test(s)) return 'foul';
+if (/عدس|lentil/.test(s)) return 'lentils';
+if (/حمص|ترمس|chickpea|lupini/.test(s)) return 'chickpeas';
+if (/توفو|tofu/.test(s)) return 'tofu';
+if (/فاصوليا خضراء|بسلة|باميا|بامية|green beans|peas|okra/.test(s)) return 'peas';
+if (/فاصوليا|لوبيا|فول صويا|beans|soybean/.test(s)) return 'beans';
+if (/قريش|cottage/.test(s)) return 'cottage';
+if (/حلومي|halloumi/.test(s)) return 'halloumi';
+if (/فيتا|جبنة بيضاء|جبنة كريم|فلاديفيا|لبن[ةه]|اسبريد|feta|white cheese|cream cheese|philadelphia|labneh/.test(s)) return 'feta';
+if (/شيدار|شيدر|جودا|موزاريلا|رومانو|مثلثات|جبنة برجر|برايد|جبن|cheddar|gouda|mozzarella|romano|cheese/.test(s)) return 'cheese';
+if (/زبادي|هاي برو|yogurt|hipro/.test(s)) return 'yogurt';
+if (/لبن لوز|almond milk/.test(s)) return 'almondmilk';
+if (/شوكولاتة ميكس|لبن|حليب|رايب|كفير|كريمة الطبخ|milk|kefir|buttermilk|cooking cream/.test(s)) return 'milk';
+if (/مكرون|pasta|macaroni/.test(s)) return 'pasta';
+if (/بطاطا|sweet potato/.test(s)) return 'sweetpotato';
+if (/بطاطس|potato/.test(s)) return 'potato';
+if (/تورتيل|tortilla/.test(s)) return 'tortilla';
+if (/عيش بلدي|عيش أسمر|عيش أبيض|balady|pita/.test(s)) return 'pita';
+if (/جرانولا|رقائق|حبوب كرانش|granola|cereal|corn flakes/.test(s)) return 'granola';
+if (/كينوا|برغل|فريك|quinoa|bulgur|freekeh/.test(s)) return 'quinoa';
+if (/كيك أرز|بسكويت|rice cake|biscuit/.test(s)) return 'ricecake';
+if (/شوفان|سيريلاك|oat|cerelac/.test(s)) return 'oats';
+if (/أرز بني|brown rice/.test(s)) return 'brownrice';
+if (/أرز|رز|كريمة الأرز|rice/.test(s)) return 'rice';
+if (/خبز|عيش|توست|باجيت|دقيق|bread|toast|baguette|flour/.test(s)) return 'bread';
+if (/بروكلي|قرنبيط|هليون|broccoli|cauliflower|asparagus/.test(s)) return 'broccoli';
+if (/خيار|cucumber/.test(s)) return 'cucumber';
+if (/طماطم|صلصة|tomato/.test(s)) return 'tomato';
+if (/فلفل|pepper/.test(s)) return 'pepper';
+if (/قرع عسل|pumpkin/.test(s)) return 'squash';
+if (/جزر|بنجر|carrot|beet/.test(s)) return 'carrot';
+if (/بوبكورن|popcorn/.test(s)) return 'popcorn';
+if (/ذرة|corn/.test(s)) return 'corn';
+if (/مشروم|mushroom/.test(s)) return 'mushroom';
+if (/باذنجان|بصل|قلقاس|eggplant|aubergine|onion|taro/.test(s)) return 'eggplant';
+if (/سبانخ|spinach/.test(s)) return 'spinach';
+if (/كوسة|zucchini/.test(s)) return 'zucchini';
+if (/موز|banana/.test(s)) return 'banana';
+if (/تفاح|جوافة|apple|guava/.test(s)) return 'apple';
+if (/بلح|تمر|date/.test(s)) return 'dates';
+if (/مربى|jam/.test(s)) return 'jam';
+if (/فراول|كرز|strawberr|cherr/.test(s)) return 'strawberry';
+if (/توت|blueberr|blackberr|berr/.test(s)) return 'berries';
+if (/برتقال|يوسفي|orange|mandarin/.test(s)) return 'orange';
+if (/مانجو|خوخ|كاكا|كانتلوب|mango|peach|persimmon|cantaloupe/.test(s)) return 'mango';
+if (/بطيخ|watermelon/.test(s)) return 'watermelon';
+if (/عنب|زبيب|حرنكش|grape|raisin|groundcherry/.test(s)) return 'grapes';
+if (/كيوي|kiwi/.test(s)) return 'kiwi';
+if (/رمان|pomegranate/.test(s)) return 'pomegranate';
+if (/أناناس|pineapple/.test(s)) return 'pineapple';
+if (/كمثرى|pear/.test(s)) return 'pear';
+if (/زبدة فول سوداني|زبدة لوز|دهان صحي|peanut butter|almond butter|spread/.test(s)) return 'peanutbutter';
+if (/طحين|tahini/.test(s)) return 'tahini';
+if (/زيت زيتون|زيت جوز هند|olive oil|coconut oil/.test(s)) return 'oliveoil';
+if (/زيتون|olive/.test(s)) return 'olives';
+if (/أفوكادو|avocado/.test(s)) return 'avocado';
+if (/عين جمل|walnut/.test(s)) return 'walnuts';
+if (/كاجو|cashew/.test(s)) return 'cashew';
+if (/فستق|pistachio/.test(s)) return 'pistachio';
+if (/بندق|hazelnut/.test(s)) return 'hazelnuts';
+if (/بيكان|pecan/.test(s)) return 'pecans';
+if (/سوداني|peanut/.test(s)) return 'peanuts';
+if (/لوز|almond/.test(s)) return 'almonds';
+if (/زبدة|سمن|butter|ghee/.test(s)) return 'butter';
+if (/جوز هند|coconut/.test(s)) return 'coconut';
+if (/شيا|لب أبيض|chia|pumpkin seed/.test(s)) return 'chia';
+if (/كاكاو|cocoa/.test(s)) return 'cocoa';
+if (/شوكولات|chocolate/.test(s)) return 'chocolate';
+if (/قهوة|كابتشينو|نسكافيه|سحلب|coffee|cappuccino|nescafe|sahlab/.test(s)) return 'coffee';
+if (/ببسى|بيبسي|كوب ماء|pepsi|cola|water/.test(s)) return 'soda';
+if (/bbq|صوص|sauce/.test(s)) return 'bbq';
+if (/قرفة|فانيلا|cinnamon|vanilla/.test(s)) return 'cinnamon';
+if (/عسل|سكر|salt|honey|sugar/.test(s)) return 'honey';
+if (/كرياتين|بري وورك|أمينو|جلوتامين|سيترولين|أرجينين|إكستيند|كارب أد|جين أد|hmb|abe|eaa|bcaa|xtend|creatine|pre-workout|glutamine|citrulline|arginine/.test(s)) return 'supplements';
+if (/فيتامين|أوميجا|زنك|ماغنيسيوم|سنتروم|أوبتي|أشواغاندا|كولاجين|سبيرولينا|أوستيوكير|بيرفيكتيل|جنيوفيل|كروماكس|كروميوم|أدفانسد|في-دروب|zma|cla|co10|vitamin|omega|zinc|magnesium|multi|collagen|ashwagandha|spirulina|osteocare|chromax/.test(s)) return 'vitamins';
+var c = String(cat || '').toLowerCase();
+if (/بروتين|لحوم|protein/.test(c)) return 'chicken';
+if (/كارب|نشويات|حبوب|carb/.test(c)) return 'rice';
+if (/دهون|مكسرات|fat/.test(c)) return 'avocado';
+if (/ألبان|dairy/.test(c)) return 'yogurt';
+if (/فاكه|fruit/.test(c)) return 'fruit';
+return 'salad';
+}
+function foodPhoto(name, cat){ return mdbUrl(getFoodPhotoKey(name, cat)); }
+
 function renderLibrary() {
   const ex = state.libTab === "ex", src = ex ? EXERCISES : FOODS, q = state.libQ.trim().toLowerCase();
   document.querySelectorAll("[data-lib]").forEach(b => b.classList.toggle("active", b.dataset.lib === state.libTab));
@@ -1895,13 +2042,13 @@ function renderLibrary() {
   const list = src.filter(x => (state.libCat === "الكل" || x[1] === state.libCat) && (!q || x[0].toLowerCase().includes(q) || String(x[1]).toLowerCase().includes(q)));
   $("libCount").textContent = `${list.length} ${ex ? "تمرين" : "صنف"}`;
   const part = list.slice(0, state.libN), g = $("libGrid");
-  g.className = ex ? "lib-grid" : "grid-clients";
+  g.className = "lib-grid";
   g.innerHTML = !list.length ? `<div class="empty" style="grid-column:1/-1">مفيش نتايج. جرّب كلمة تانية</div>` : part.map(x => {
-    if (!ex) return `<div class="card stack" style="gap:8px"><div style="font-weight:700">${esc(x[0])}</div><div class="sub-muted">${esc(x[1])} • لكل ${esc(x[2])} ${esc(x[3])}</div><div class="mac num"><span>${x[4]} سعر</span><span class="p">${x[5]} بروتين</span><span class="c">${x[6]} كارب</span><span class="f">${x[7]} دهون</span></div></div>`;
+    if (!ex) return `<div class="lib-card food-card"><div class="lib-thumb food-thumb"><img loading="lazy" referrerpolicy="no-referrer" alt="" src="${esc(foodPhoto(x[0], x[1]))}" onerror="this.style.display='none'"><b class="food-ph">🍽️</b></div><div style="padding:11px 13px 13px;display:grid;gap:6px"><div dir="auto" style="font-weight:700;font-size:13px">${esc(x[0])}</div><div class="sub-muted">${esc(x[1])} • لكل ${esc(x[2])} ${esc(x[3])}</div><div class="mac num"><span>${x[4]} سعر</span><span class="p">${x[5]} بروتين</span><span class="c">${x[6]} كارب</span><span class="f">${x[7]} دهون</span></div></div></div>`;
     const id = ytId(x[2]);
     return `<button class="lib-card" data-v="${esc(x[2])}" data-n="${esc(x[0])}"><div class="lib-thumb">${id ? `<img loading="lazy" alt="" src="https://i.ytimg.com/vi/${id}/hqdefault.jpg">` : ""}<span>${IC.play}</span></div><div style="padding:11px 13px 13px"><div dir="auto" style="font-weight:700;font-size:13px">${esc(x[0])}</div><div class="sub-muted">${esc(x[1])}</div></div></button>`;
   }).join("");
-  g.querySelectorAll(".lib-card").forEach(b => b.addEventListener("click", () => openVideo(b.dataset.n, b.dataset.v)));
+  g.querySelectorAll(".lib-card[data-v]").forEach(b => b.addEventListener("click", () => openVideo(b.dataset.n, b.dataset.v)));
   $("libMore").classList.toggle("hidden", list.length <= state.libN);
 }
 
@@ -2207,7 +2354,7 @@ document.getElementById("themeBtn").addEventListener("click", () => {
 });
 document.getElementById("logoutBtn").addEventListener("click", () => {
   try { localStorage.removeItem(LS_ADMIN); localStorage.removeItem("oa_code"); localStorage.setItem("oa_out", "1"); } catch(e){}
-  location.href = "./";
+  location.href = OA_HOME;
 });
 
 // Auth Gate submit
@@ -2241,7 +2388,7 @@ document.getElementById("gateInput").addEventListener("keydown", e => { if (e.ke
     state.adminCode = candidate;
     try { localStorage.setItem(LS_ADMIN, candidate); } catch(e){}
     // Clean ?code= from URL bar for privacy
-    if (qCode && history.replaceState) history.replaceState(null, "", "admin.html");
+    if (qCode && history.replaceState) history.replaceState(null, "", location.pathname);
     document.getElementById("appShell").classList.remove("hidden");
     loadWorkspace();
   } else {
