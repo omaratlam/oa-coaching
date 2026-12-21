@@ -95,6 +95,8 @@ html.oa-light .oa-input{background:#f8fafc;border-color:#e2e8f0;color:#0f172a}
 var APP='https://script.google.com/macros/s/AKfycbzAN-anuhFNSsF2MR3YVmNGTY-BiDOHmfamnxE_EcMD2kpB__MWl9ei4lP3L_11-4U/exec';
 var ADMIN_HASH='f339b8e89553997c5806f7ed90fa61a5d527dfd779ef751873e8af070111270e';
 var K='oa_code',SID='oa_sid',OUT='oa_out',TH='oa_theme',LG='oa_lang',ADM='oa_admin_code';
+function ckGet(n){try{var m=document.cookie.match(new RegExp('(?:^|; )'+n+'=([^;]*)'));return m?decodeURIComponent(m[1]):'';}catch(e){return '';}}
+function ckSet(n,v){try{document.cookie=n+'='+encodeURIComponent(v)+'; path=/; max-age=31536000; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'');}catch(e){}}
 var ok=function(c){return /^[A-Za-z0-9_-]{1,32}$/.test(c||'');};
 var ls=function(f){try{return f(localStorage);}catch(e){return '';}};
 var theme=ls(function(l){return l.getItem(TH)||'dark';});
@@ -137,7 +139,7 @@ function login(u,p){
   if(!u){setErr('اكتب اليوزر');return;}
   setErr('');
   isAdminCode(u).then(function(isAdm){
-    if(isAdm){ls(function(l){l.setItem(ADM,u);l.removeItem(OUT);});location.replace('admin.html');return;}
+    if(isAdm){ls(function(l){l.setItem(ADM,u);l.removeItem(OUT);});ckSet(ADM,u);location.replace('admin.html');return;}
     var b=document.getElementById('oaLoginBtn');b.disabled=true;b.textContent='ثواني…';
     return fetch(APP,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'login',u:u,p:String(p||'')})})
       .then(function(r){return r.json();})
@@ -193,14 +195,14 @@ document.getElementById('oaForm').addEventListener('submit',function(e){
 // Initial Boot Routing
 (function boot(){
   var q=new URLSearchParams(location.search).get('code')||'';
-  var savedAdmin=ls(function(l){return l.getItem(ADM)||'';});
+  var savedAdmin=ls(function(l){return l.getItem(ADM)||'';})||ckGet(ADM);
   var st=ls(function(l){return l.getItem(K)||'';});
   var out=ls(function(l){return l.getItem(OUT)||'';});
   var sid=ls(function(l){return l.getItem(SID)||'';});
 
   if(ok(q)){
     isAdminCode(q).then(function(isAdm){
-      if(isAdm){ ls(function(l){ l.setItem(ADM, q); l.removeItem(OUT); }); location.replace('admin.html'); }
+      if(isAdm){ ls(function(l){ l.setItem(ADM, q); l.removeItem(OUT); }); ckSet(ADM,q); location.replace('admin.html'); }
       else if(!out){ openClientApp(q); }
       else if(ok(st)){ openClientApp(st,sid); }
       else { showLogin(); }
