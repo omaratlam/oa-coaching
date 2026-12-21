@@ -2039,6 +2039,47 @@ return 'salad';
 }
 function foodPhoto(it){ return it && it[8] ? "https://drive.google.com/thumbnail?id=" + encodeURIComponent(it[8]) + "&sz=w400" : ""; }
 
+function openFoodCalc(it) {
+  if (!it) return;
+  const unit = it[3] || "جم", base = Number(it[2]) || 100, ph = foodPhoto(it);
+  const old = document.getElementById("foodCalc"); if (old) old.remove();
+  const el = document.createElement("div");
+  el.id = "foodCalc"; el.className = "modal-bg";
+  const quick = (unit === "جم" || unit === "مل" ? [50, 100, 150, 200, 250] : [1, 2, 3, 4]);
+  el.innerHTML = `<div class="modal-box" style="gap:14px">
+    <div style="display:flex;gap:12px;align-items:center">
+      ${ph ? `<img src="${esc(ph)}" referrerpolicy="no-referrer" alt="" style="width:72px;height:72px;border-radius:14px;object-fit:cover;flex:none" onerror="this.style.display='none'">` : `<div style="width:72px;height:72px;border-radius:14px;display:grid;place-items:center;font-size:30px;background:var(--bg2,rgba(255,255,255,.06));flex:none">🍽️</div>`}
+      <div style="min-width:0;flex:1"><div dir="auto" style="font-weight:800;font-size:16px">${esc(it[0])}</div><div class="sub-muted">${esc(it[1])} • القيم الأصلية لكل ${base} ${esc(unit)}</div></div>
+      <button class="btn" id="fcClose" aria-label="إغلاق" style="flex:none">✕</button>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <button class="btn" id="fcMinus" style="width:44px;height:44px;font-size:20px">−</button>
+      <input id="fcQty" type="number" inputmode="decimal" min="0" step="any" value="${base}" style="flex:1;height:44px;text-align:center;font-size:20px;font-weight:800;border-radius:12px;border:1px solid var(--border);background:transparent;color:inherit">
+      <button class="btn" id="fcPlus" style="width:44px;height:44px;font-size:20px">+</button>
+      <b style="min-width:34px">${esc(unit)}</b>
+    </div>
+    <div id="fcQuick" style="display:flex;gap:6px;flex-wrap:wrap">${quick.map(q => `<button class="pill" data-q="${q}">${q}</button>`).join("")}</div>
+    <div id="fcRes" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center"></div>
+  </div>`;
+  document.body.appendChild(el);
+  const qty = el.querySelector("#fcQty"), res = el.querySelector("#fcRes");
+  const row = (v, l, c) => `<div class="card" style="padding:10px 4px"><div class="num" style="font-weight:800;font-size:18px;color:${c}">${v}</div><div class="sub-muted" style="font-size:11px">${l}</div></div>`;
+  const round1 = n => Math.round(n * 10) / 10;
+  function upd() {
+    const q = Math.max(0, parseFloat(qty.value) || 0), k = q / base;
+    res.innerHTML = row(Math.round((Number(it[4]) || 0) * k), "سعر", "var(--yellow,#facc15)") + row(round1((Number(it[5]) || 0) * k), "بروتين", "#4ade80") + row(round1((Number(it[6]) || 0) * k), "كارب", "#60a5fa") + row(round1((Number(it[7]) || 0) * k), "دهون", "#fbbf24");
+  }
+  const step = unit === "جم" || unit === "مل" ? 10 : 1;
+  qty.addEventListener("input", upd);
+  el.querySelector("#fcMinus").addEventListener("click", () => { qty.value = Math.max(0, (parseFloat(qty.value) || 0) - step); upd(); });
+  el.querySelector("#fcPlus").addEventListener("click", () => { qty.value = (parseFloat(qty.value) || 0) + step; upd(); });
+  el.querySelectorAll("[data-q]").forEach(b => b.addEventListener("click", () => { qty.value = b.dataset.q; upd(); }));
+  const close = () => el.remove();
+  el.querySelector("#fcClose").addEventListener("click", close);
+  el.addEventListener("click", e => { if (e.target === el) close(); });
+  upd(); setTimeout(() => { qty.focus(); qty.select(); }, 60);
+}
+
 function renderLibrary() {
   const ex = state.libTab === "ex", src = ex ? EXERCISES : FOODS, q = state.libQ.trim().toLowerCase();
   document.querySelectorAll("[data-lib]").forEach(b => b.classList.toggle("active", b.dataset.lib === state.libTab));
@@ -2047,14 +2088,16 @@ function renderLibrary() {
   $("libCats").querySelectorAll("button").forEach(b => b.addEventListener("click", () => { state.libCat = b.dataset.cat; state.libN = 40; renderLibrary(); }));
   const list = src.filter(x => (state.libCat === "الكل" || x[1] === state.libCat) && (!q || x[0].toLowerCase().includes(q) || String(x[1]).toLowerCase().includes(q)));
   $("libCount").textContent = `${list.length} ${ex ? "تمرين" : "صنف"}`;
+  state._fl = list;
   const part = list.slice(0, state.libN), g = $("libGrid");
   g.className = "lib-grid";
   g.innerHTML = !list.length ? `<div class="empty" style="grid-column:1/-1">مفيش نتايج. جرّب كلمة تانية</div>` : part.map(x => {
-    if (!ex) return `<div class="lib-card food-card"><div class="lib-thumb food-thumb">${foodPhoto(x) ? `<img loading="lazy" referrerpolicy="no-referrer" alt="" src="${esc(foodPhoto(x))}" onerror="this.style.display='none'">` : ""}<b class="food-ph">🍽️</b></div><div style="padding:11px 13px 13px;display:grid;gap:6px"><div dir="auto" style="font-weight:700;font-size:13px">${esc(x[0])}</div><div class="sub-muted">${esc(x[1])} • لكل ${esc(x[2])} ${esc(x[3])}</div><div class="mac num"><span>${x[4]} سعر</span><span class="p">${x[5]} بروتين</span><span class="c">${x[6]} كارب</span><span class="f">${x[7]} دهون</span></div></div></div>`;
+    if (!ex) return `<div class="lib-card food-card" data-fi="${state._fl.indexOf(x)}" style="cursor:pointer"><div class="lib-thumb food-thumb">${foodPhoto(x) ? `<img loading="lazy" referrerpolicy="no-referrer" alt="" src="${esc(foodPhoto(x))}" onerror="this.style.display='none'">` : ""}<b class="food-ph">🍽️</b></div><div style="padding:11px 13px 13px;display:grid;gap:6px"><div dir="auto" style="font-weight:700;font-size:13px">${esc(x[0])}</div><div class="sub-muted">${esc(x[1])} • لكل ${esc(x[2])} ${esc(x[3])}</div><div class="mac num"><span>${x[4]} سعر</span><span class="p">${x[5]} بروتين</span><span class="c">${x[6]} كارب</span><span class="f">${x[7]} دهون</span></div></div></div>`;
     const id = ytId(x[2]);
     return `<button class="lib-card" data-v="${esc(x[2])}" data-n="${esc(x[0])}"><div class="lib-thumb">${id ? `<img loading="lazy" alt="" src="https://i.ytimg.com/vi/${id}/hqdefault.jpg">` : ""}<span>${IC.play}</span></div><div style="padding:11px 13px 13px"><div dir="auto" style="font-weight:700;font-size:13px">${esc(x[0])}</div><div class="sub-muted">${esc(x[1])}</div></div></button>`;
   }).join("");
   g.querySelectorAll(".lib-card[data-v]").forEach(b => b.addEventListener("click", () => openVideo(b.dataset.n, b.dataset.v)));
+  g.querySelectorAll(".food-card[data-fi]").forEach(b => b.addEventListener("click", () => openFoodCalc(state._fl[+b.dataset.fi])));
   $("libMore").classList.toggle("hidden", list.length <= state.libN);
 }
 
