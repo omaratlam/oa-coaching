@@ -42,7 +42,7 @@ html.oa-light #oaBlur{background:rgba(255,255,255,.35)}
 <script>
 (function(){
   var ls=function(f){try{return f(localStorage);}catch(e){return '';}};
-  var th=ls(function(l){return l.getItem('oa_theme')||'dark';});
+  var th=ls(function(l){return l.getItem('oa_code')?(l.getItem('oa_theme')||'dark'):'dark';});
   if(th!=='light'&&th!=='dark')th='dark';
   window.__applyShellTheme=function(t){
     var isL=(t==='light');
@@ -94,7 +94,7 @@ var ok=function(c){return /^[A-Za-z0-9_-]{1,32}$/.test(c||'');};
 var ls=function(f){try{return f(localStorage);}catch(e){return '';}};
 var theme=ls(function(l){return l.getItem(TH)||'dark';});
 var lang=ls(function(l){return l.getItem(LG)||'ar';});
-window.__applyShellTheme(theme);
+window.__applyShellTheme(ls(function(l){return l.getItem(K);})?theme:'dark');
 
 function sha256Hex(str){
   return crypto.subtle.digest('SHA-256', new TextEncoder().encode(str)).then(function(buf){
@@ -110,12 +110,14 @@ function isAdminCode(raw){
 function setErr(t){document.getElementById('oaLoginErr').textContent=t||'';}
 function showLogin(msg){
   setErr(msg);
+  window.__applyShellTheme('dark');
   var frame=document.getElementById('app');
   frame.style.display='none';document.getElementById('oaBlur').style.display='none';
   frame.src='about:blank';
   document.getElementById('oaLoginShell').style.display='flex';
 }
 function openClientApp(code,sid){
+  window.__applyShellTheme(theme);
   document.getElementById('oaLoginShell').style.display='none';
   var frame=document.getElementById('app');
   var params=[];
