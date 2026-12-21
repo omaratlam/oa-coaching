@@ -552,6 +552,12 @@ const DEFAULT_API_URL = "https://script.google.com/macros/s/AKfycby5YvKwOo_FtUU8
 const ADMIN_HASH = "f339b8e89553997c5806f7ed90fa61a5d527dfd779ef751873e8af070111270e";
 const CLIENT_APP_URL = "https://script.google.com/macros/s/AKfycbzAN-anuhFNSsF2MR3YVmNGTY-BiDOHmfamnxE_EcMD2kpB__MWl9ei4lP3L_11-4U/exec";
 const LS_ADMIN = "oa_admin_code";
+function ckGet(n){ try{ const m=document.cookie.match(new RegExp("(?:^|; )"+n+"=([^;]*)")); return m?decodeURIComponent(m[1]):""; }catch(e){ return ""; } }
+function ckSet(n,v){ try{ document.cookie=n+"="+encodeURIComponent(v)+"; path=/; max-age=31536000; SameSite=Lax"+(location.protocol==="https:"?"; Secure":""); }catch(e){} }
+function ckDel(n){ try{ document.cookie=n+"=; path=/; max-age=0"; }catch(e){} }
+function admSave(v){ try{ localStorage.setItem(LS_ADMIN,v); }catch(e){} ckSet(LS_ADMIN,v); }
+function admLoad(){ let v=""; try{ v=localStorage.getItem(LS_ADMIN)||""; }catch(e){} return v||ckGet(LS_ADMIN); }
+try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persist(); }catch(e){}
 const OA_HOME = location.hostname === "omaratlam.github.io" ? "./" : "https://omaratlam.com/coaching";
 const LS_API = "oa_admin_api_url";
 const LS_THEME = "oa_theme";
@@ -2353,7 +2359,7 @@ document.getElementById("themeBtn").addEventListener("click", () => {
   applyTheme(document.documentElement.classList.contains("light") ? "dark" : "light");
 });
 document.getElementById("logoutBtn").addEventListener("click", () => {
-  try { localStorage.removeItem(LS_ADMIN); localStorage.removeItem("oa_code"); localStorage.setItem("oa_out", "1"); } catch(e){}
+  try { localStorage.removeItem(LS_ADMIN); localStorage.removeItem("oa_code"); localStorage.setItem("oa_out", "1"); } catch(e){} ckDel(LS_ADMIN);
   location.href = OA_HOME;
 });
 
@@ -2362,7 +2368,7 @@ async function handleGateSubmit() {
   const val = document.getElementById("gateInput").value.trim();
   if (await verifyAdminCode(val)) {
     state.adminCode = val;
-    try { localStorage.setItem(LS_ADMIN, val); } catch(e){}
+    admSave(val);
     document.getElementById("authGate").classList.add("hidden");
     document.getElementById("appShell").classList.remove("hidden");
     loadWorkspace();
@@ -2381,12 +2387,12 @@ document.getElementById("gateInput").addEventListener("keydown", e => { if (e.ke
 
   const qCode = new URLSearchParams(location.search).get("code") || "";
   let saved = "";
-  try { saved = localStorage.getItem(LS_ADMIN) || ""; } catch(e){}
+  saved = admLoad();
   const candidate = qCode || saved;
 
   if (candidate && await verifyAdminCode(candidate)) {
     state.adminCode = candidate;
-    try { localStorage.setItem(LS_ADMIN, candidate); } catch(e){}
+    admSave(candidate);
     // Clean ?code= from URL bar for privacy
     if (qCode && history.replaceState) history.replaceState(null, "", location.origin + location.pathname);
     document.getElementById("appShell").classList.remove("hidden");
