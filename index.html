@@ -113,7 +113,6 @@ function openClientApp(code,sid){
   var frame=document.getElementById('app');
   var params=[];
   if(code)params.push('code='+encodeURIComponent(code));
-  if(sid)params.push('sid='+encodeURIComponent(sid));
   if(theme==='light'||theme==='dark')params.push('theme='+theme);
   if(lang==='ar'||lang==='en')params.push('lang='+lang);
   frame.src=APP+(params.length?'?'+params.join('&'):'');

@@ -1150,7 +1150,7 @@ function renderProfileHeader() {
   const sp = document.getElementById("pStatus");
   sp.textContent = st.label; sp.className = `badge ${st.cls}`;
   document.getElementById("waBtn").href = waLink(c);
-  document.getElementById("viewAsBtn").href = CLIENT_APP_URL + "?code=" + encodeURIComponent(c.code) + "&sid=" + encodeURIComponent(c.code);
+  document.getElementById("viewAsBtn").href = CLIENT_APP_URL + "?code=" + encodeURIComponent(c.code);
   document.querySelectorAll("#profileTabs .tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === state.activeTab));
   const at = document.querySelector("#profileTabs .active"), tb = document.getElementById("profileTabs");
   if (at) tb.scrollLeft += at.getBoundingClientRect().left - tb.getBoundingClientRect().left - (tb.clientWidth - at.offsetWidth) / 2;
@@ -1711,7 +1711,7 @@ async function openAsClient(c, w) {
   let token = c.code;
   try { token = (await apiPost("previewToken", { clientCode:c.code })).token; }
   catch(e) { if (w) w.close(); toast("❌ ماقدرتش أفتح تطبيق العميل: " + e.message); return; }
-  const url = CLIENT_APP_URL + "?code=" + encodeURIComponent(token) + "&sid=" + encodeURIComponent(c.code);
+  const url = CLIENT_APP_URL + "?code=" + encodeURIComponent(token);
   if (w) w.location.href = url; else location.href = url;
 }
 state.view = "home"; state.libTab = "ex"; state.libCat = "الكل"; state.libQ = ""; state.libN = 40; state.tplTab = "day";
