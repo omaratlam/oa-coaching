@@ -1726,6 +1726,8 @@ function renderTabDiet(c, box) {
             <div class="row-start" style="flex:1;min-width:170px"><strong style="white-space:nowrap">الوجبة ${m}</strong>
               ${state.dietMode === "training" ? `<input class="meal-sub" data-m="${m}" value="${esc(sub)}" placeholder="اسمها (فطار، غدا…)" aria-label="اسم الوجبة ${m}" style="max-width:170px;padding:6px 11px" />` : `<span class="sub-muted">${esc(sub)}</span>`}</div>
             <div class="actions">
+              <button data-mup="${m}" class="btn ico-btn" title="اطلع الوجبة فوق" aria-label="اطلع الوجبة ${m} فوق" ${m > 1 ? "" : "disabled"}>▲</button>
+              <button data-mdn="${m}" class="btn ico-btn" title="نزّل الوجبة تحت" aria-label="نزّل الوجبة ${m} تحت" ${m < 6 ? "" : "disabled"}>▼</button>
               <button data-muse="${m}" class="btn ico-btn" title="وجبة جاهزة" aria-label="وجبة جاهزة للوجبة ${m}">${IC.open}</button>
               <button data-msave="${m}" class="btn ico-btn" title="احفظ الوجبة كقالب" aria-label="احفظ الوجبة ${m} كقالب">${IC.save}</button>
               <button data-m="${m}" class="btn btn-gold add-fd">+ صنف</button>
@@ -1745,6 +1747,8 @@ function renderTabDiet(c, box) {
                 <div class="actions">
                   <input data-m="${m}" data-i="${idx}" type="number" min="0" step="any" inputmode="decimal" value="${esc(q)}" class="fd-qty" aria-label="كمية ${esc(fn)}" style="width:72px;padding:7px;text-align:center" />
                   <span class="sub-muted" style="min-width:34px;text-align:center">${esc(r.unit)}</span>
+                  <button data-m="${m}" data-i="${idx}" class="btn ico-btn fd-up" title="اطلع الصنف فوق" aria-label="اطلع ${esc(fn)} فوق" ${idx ? "" : "disabled"}>▲</button>
+                  <button data-m="${m}" data-i="${idx}" class="btn ico-btn fd-dn" title="نزّل الصنف تحت" aria-label="نزّل ${esc(fn)} تحت" ${idx < items.length - 1 ? "" : "disabled"}>▼</button>
                   <button data-m="${m}" data-i="${idx}" class="btn ico-btn fd-swap" title="بدّل بصنف تاني بنفس السعرات" aria-label="تبديل ${esc(fn)}">${ICO.swap}</button>
                   <button data-m="${m}" data-i="${idx}" class="btn btn-red ico-btn del-fd" title="حذف" aria-label="حذف ${esc(fn)}">${ICO.trash}</button>
                 </div>
@@ -2339,6 +2343,18 @@ function dietTools(c, box, mealsObj) {
   box.querySelectorAll("[data-muse]").forEach(b => b.addEventListener("click", () => openTplPicker("meal", async (d, n) => { const m = b.dataset.muse, k = (mealsObj[m] || []).length; if (!await okReplace(k ? k + " أصناف" : 0, "الوجبة")) return; pushUndo(`استخدام وجبة جاهزة ${m}`); mealsObj[m] = d.items; done(`✅ اتحطت «${n}»`); })));
   box.querySelectorAll("[data-msave]").forEach(b => b.addEventListener("click", () => { const it = mealsObj[b.dataset.msave] || []; it.length ? saveTpl("meal", { items:clone(it) }, "") : toast("الوجبة فاضية"); }));
   box.querySelectorAll(".meal-sub").forEach(inp => inp.addEventListener("change", () => { pushUndo("اسم الوجبة"); const v = inp.value.trim().replace(/^\(|\)$/g, ""); c.mealSubs[Number(inp.dataset.m) - 1] = v ? `(${v})` : ""; markDirty(); }));
+  const moveItem = (m, i, d) => { const arr = mealsObj[m], j = i + d; if (j < 0 || j >= arr.length) return; pushUndo(`ترتيب ${arr[i][0]}`); arr.splice(j, 0, arr.splice(i, 1)[0]); markDirty(); renderTabDiet(c, box); };
+  box.querySelectorAll(".fd-up").forEach(b => b.addEventListener("click", () => moveItem(b.dataset.m, Number(b.dataset.i), -1)));
+  box.querySelectorAll(".fd-dn").forEach(b => b.addEventListener("click", () => moveItem(b.dataset.m, Number(b.dataset.i), 1)));
+  const moveMeal = (m, d) => {
+    const a = String(m), b = String(m + d); if (m + d < 1 || m + d > 6) return;
+    pushUndo(`ترتيب الوجبة ${m}`);
+    const t = mealsObj[a]; mealsObj[a] = mealsObj[b]; mealsObj[b] = t;
+    if (state.dietMode === "training") { const s = c.mealSubs[m - 1]; c.mealSubs[m - 1] = c.mealSubs[m + d - 1]; c.mealSubs[m + d - 1] = s; }
+    markDirty(); renderTabDiet(c, box); toast(`الوجبة اتحركت لرقم ${m + d}`);
+  };
+  box.querySelectorAll("[data-mup]").forEach(b => b.addEventListener("click", () => moveMeal(Number(b.dataset.mup), -1)));
+  box.querySelectorAll("[data-mdn]").forEach(b => b.addEventListener("click", () => moveMeal(Number(b.dataset.mdn), 1)));
   box.querySelectorAll(".fd-swap").forEach(b => b.addEventListener("click", () => openPicker("foodSwap", b.dataset.m, Number(b.dataset.i))));
   box.querySelectorAll(".meal-list").forEach(l => { const m = l.dataset.m; bindSortable([...l.querySelectorAll(".ex-card")], () => state.activeTab === "diet" && getClient() === c, (from, to) => {
     if (to < 0 || to >= mealsObj[m].length || from === to) return false;
