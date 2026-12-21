@@ -148,8 +148,11 @@ window.addEventListener('message',function(e){
       else if(d.code===''){l.removeItem(K);l.removeItem(SID);l.setItem(OUT,'1');showLogin(d.why==='relogin'?'سجّل دخولك باليوزر والباسورد':'');}
     });
   }else if(d.oa==='theme'&&(d.theme==='light'||d.theme==='dark')){
+    var changed=(d.theme!==theme);
     ls(function(l){l.setItem(TH,d.theme);});
     window.__applyShellTheme(d.theme);
+    // iOS بيقرا لون/نمط شريط الحالة وقت تحميل الصفحة بس، فنعيد التحميل مرة لما الثيم يتغير
+    if(changed){theme=d.theme;try{location.reload();}catch(x){}}
   }else if(d.oa==='lang'&&(d.lang==='ar'||d.lang==='en')){
     ls(function(l){l.setItem(LG,d.lang);});
   }
