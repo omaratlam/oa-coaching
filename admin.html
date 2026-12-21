@@ -596,7 +596,7 @@ const DEMO_CLIENTS = [
     mealSubs:["(الفطار)","(الغداء)","(بعد التمرين)","(العشاء)","",""],
     meals:{ "1":[["بيض كامل",3],["شوفان",60]], "2":[["صدور دجاج (بعد الطهي)",180],["أرز بسمتي (بعد الطهي)",200]], "3":[["ديزل بروتين",1]], "4":[], "5":[], "6":[] },
     restMeals:{ "1":[["بيض كامل",3]], "2":[["صدور دجاج (بعد الطهي)",180]], "3":[], "4":[], "5":[], "6":[] },
-    checkins:[{date:"2026-12-01",weight:81.5,water:"3",note:"بداية"},{date:"2026-12-15",weight:80,water:"3.2",note:"التزام ممتاز"}],
+    checkins:[{date:"2026-12-01",weight:81.5,note:"بداية"},{date:"2026-12-15",weight:80,note:"التزام ممتاز"}],
     photos:[]
   }
 ];
@@ -1429,11 +1429,11 @@ function renderCalcLab(c, host) {
         ${S.goalSel === "custom" ? `<div><label class="lbl">عجز/زيادة (سعر)</label>${inp("goalCustom", S.goalCustom, 'placeholder="مثلاً -400"')}</div>` : ""}
       </div>
       ${needBf ? `<div class="sub-muted" style="color:var(--gold)">اكتب نسبة الدهون عشان Katch-McArdle يشتغل (أو غيّر لـ Mifflin).</div>` : `
-      <div class="grid-3" style="align-items:stretch">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:stretch">
         <div class="subcard" style="text-align:center"><div style="font-size:11px;color:var(--green);font-weight:700">BMR${num(S.bmrAdj) ? ` (${S.bmrAdj > 0 ? "+" : ""}${S.bmrAdj})` : ""}</div>
           <div class="actions" style="justify-content:center;gap:6px;align-items:center;margin-top:4px"><button class="btn" data-nudge="bmrAdj:-50">−50</button><span class="num" style="font-size:20px;font-weight:900;color:var(--green)">${r.bmr}</span><button class="btn" data-nudge="bmrAdj:50">+50</button></div>
           <button class="btn" data-reset="b" style="margin-top:6px" title="رجّع BMR زي الأول">🔁</button></div>
-        ${stat("TDEE", r.tdee)}${stat("ماء / يوم", r.water + "L", "var(--sky)")}</div>
+        ${stat("TDEE", r.tdee)}</div>
       <div class="sub-muted num" style="text-align:center">${katch ? `كتلة العضلات ${labRound1(r.lbm)} كجم • الدهون ${labRound1(r.fm)} كجم` : `BMI ${r.bmi || "—"}${r.ideal ? ` • الوزن المثالي ${r.ideal[0]}–${r.ideal[1]} كجم` : ""}`}</div>
       <div class="subcard" style="background:var(--gold-bg);border-color:rgba(250,204,21,.4);text-align:center">
         <div style="font-size:11px;color:var(--gold);font-weight:700">السعرات المستهدفة ${r.delta ? `(${r.pct > 0 ? "+" : ""}${r.pct}% عن TDEE)` : "(= TDEE)"}</div>
@@ -1779,39 +1779,69 @@ function renderTabDiet(c, box) {
 }
 
 // ---------- TAB 5: PROGRESS ----------
+const PROG_F = {};
 function renderTabProgress(c, box) {
   const cks = c.checkins || [];
+  const f = PROG_F[c.code] || (PROG_F[c.code] = "all");
   let svg = `<div class="sub-muted" style="text-align:center;padding:24px">سجّل وزنين أو أكتر ليظهر منحنى التقدم</div>`;
   if (cks.length >= 2) {
     const ws = cks.map(x => Number(x.weight) || 0);
     const mn = Math.min(...ws) - 1, mx = Math.max(...ws) + 1;
     const pts = cks.map((x,i) => `${30+(i/(cks.length-1))*280},${100-((x.weight-mn)/(mx-mn||1))*72}`).join(" ");
-    svg = `<svg viewBox="0 0 340 120" style="width:100%;height:125px"><polyline fill="none" stroke="#facc15" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="${pts}"/>${cks.map((x,i)=>{const px=30+(i/(cks.length-1))*280,py=100-((x.weight-mn)/(mx-mn||1))*72;return `<circle cx="${px}" cy="${py}" r="4.5" fill="#facc15"/><text x="${px}" y="${py-9}" text-anchor="middle" fill="currentColor" font-size="12" font-weight="bold">${x.weight}</text>`;}).join("")}</svg>`;
+    svg = `<svg viewBox="0 0 340 120" style="width:100%;height:125px"><polyline fill="none" stroke="#facc15" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="${pts}"/>${cks.map((x,i)=>{const px=30+(i/(cks.length-1))*280,py=100-((x.weight-mn)/(mx-mn||1))*72;return `<circle cx="${px}" cy="${py}" r="4.5" fill="#facc15"/><text x="${px}" y="${py-9}" text-anchor="middle" font-size="10" font-weight="800" fill="#fff">${x.weight}</text>`}).join("")}</svg>`;
   }
+  // ---- كل اللي العميل عمله في تطبيقه ----
+  const ev = [];
+  cks.forEach(x => ev.push({ d: String(x.date || ""), t: "w", title: `⚖️ سجّل وزنه: ${x.weight} كجم`, sub: x.note || "" }));
+  const byDay = {};
+  (c.logs || []).forEach(g => { (byDay[g.date] = byDay[g.date] || []).push(g); });
+  Object.keys(byDay).forEach(d => {
+    const gs = byDay[d], sets = gs.reduce((a, g) => a + g.sets.length, 0);
+    ev.push({ d, t: "t", title: `🏋️ تمرّن: ${gs.length} تمرين • ${sets} مجموعة`, rows: gs.map(g => `<div class="row-between" style="gap:8px"><span style="font-weight:700">${esc(g.ex)}</span><span class="sub-muted num" dir="ltr">${g.sets.map(s => `${esc(s[1] || "–")}×${esc(s[2] || "–")}`).join(" • ")}</span></div>`).join("") });
+  });
+  (c.photos || []).forEach(p => ev.push({ d: String(p.date || ""), t: "p", title: `📸 رفع صورة تقدّم${p.angle ? " (" + p.angle + ")" : ""}`, thumb: p.thumb }));
+  assList(c).forEach(a => ev.push({ d: String(a.submittedAt || "").slice(0, 10), t: "a", title: "📋 سلّم Assessment", sub: a.weight ? `الوزن ${a.weight} كجم` : "" }));
+  ev.sort((a, b) => (a.d < b.d ? 1 : a.d > b.d ? -1 : 0));
+  const shown = ev.filter(e => f === "all" || e.t === f);
+  const cnt = k => ev.filter(e => e.t === k).length;
+  const chip = (k, l) => `<button class="pill ${f === k ? "active" : ""}" data-pf="${k}">${l}</button>`;
+  const now = Date.now(), recent = ev.filter(e => e.d && now - new Date(e.d).getTime() < 14 * 864e5);
+  const trainDays = new Set(recent.filter(e => e.t === "t").map(e => e.d)).size;
+  const last = ev.length ? ev[0].d : "";
   box.innerHTML = `
     <div class="card stack">
-      <strong>متابعة الوزن (Check-ins)</strong>
+      <strong>متابعة الوزن</strong>
       <div class="subcard">${svg}</div>
-      <div class="grid-4">
+      <div class="grid-3" style="text-align:center">
+        <div class="subcard"><div class="sub-muted" style="font-size:11px">آخر نشاط</div><div class="num" style="font-weight:800">${esc(last || "—")}</div></div>
+        <div class="subcard"><div class="sub-muted" style="font-size:11px">أيام تمرين (آخر 14 يوم)</div><div class="num" style="font-weight:800">${trainDays}</div></div>
+        <div class="subcard"><div class="sub-muted" style="font-size:11px">تسجيلات وزن</div><div class="num" style="font-weight:800">${cks.length}</div></div>
+      </div>
+      <div class="grid-3">
         <input id="ckW" type="number" step="0.1" placeholder="الوزن (كجم)" />
-        <input id="ckWa" type="number" step="0.5" placeholder="المياه (لتر)" />
         <input id="ckN" type="text" placeholder="ملاحظة..." />
         <button id="addCkBtn" class="btn btn-gold">+ تسجيل وزن</button>
       </div>
-      <div class="stack" style="gap:6px">
-        ${cks.length ? [...cks].reverse().map(x => `<div class="subcard row-between"><span class="mono sub-muted">${esc(x.date)}</span><strong style="color:var(--gold)">${x.weight} كجم</strong><span class="sub-muted">${x.water?x.water+" لتر":"—"}</span><span class="trunc" style="max-width:120px">${esc(x.note||"—")}</span></div>`).join("") : `<div class="sub-muted" style="text-align:center;padding:10px">لا توجد تسجيلات بعد</div>`}
+    </div>
+    <div class="card stack">
+      <strong>🕒 نشاط العميل في التطبيق</strong>
+      <div class="actions" style="flex-wrap:wrap;gap:6px">${chip("all", `الكل (${ev.length})`)}${chip("w", `وزن (${cnt("w")})`)}${chip("t", `تمارين (${cnt("t")})`)}${chip("p", `صور (${cnt("p")})`)}${chip("a", `تقييمات (${cnt("a")})`)}</div>
+      <div class="stack" style="gap:8px">
+        ${shown.length ? shown.map(e => `<div class="subcard stack" style="gap:6px"><div class="row-between"><strong style="font-size:13px">${e.title}</strong><span class="mono sub-muted">${esc(e.d || "—")}</span></div>${e.sub ? `<div class="sub-muted">${esc(e.sub)}</div>` : ""}${e.rows ? `<div class="stack" style="gap:4px;font-size:12px">${e.rows}</div>` : ""}${e.thumb ? `<img loading="lazy" referrerpolicy="no-referrer" alt="" src="${esc(e.thumb)}" style="max-width:110px;border-radius:10px" onerror="this.style.display='none'">` : ""}</div>`).join("") : `<div class="sub-muted">مفيش نشاط من النوع ده لسه</div>`}
       </div>
+      <div class="sub-muted" style="font-size:11px">التطبيق مابيسجّلش حالياً وجبات ولا «يوم كامل» — اللي بيظهر هنا: الوزن، تسجيل التمارين، الصور، والـAssessment.</div>
     </div>
   `;
+  box.querySelectorAll("[data-pf]").forEach(b => b.addEventListener("click", () => { PROG_F[c.code] = b.dataset.pf; renderTabProgress(c, box); }));
   document.getElementById("addCkBtn").addEventListener("click", async () => {
     const w = parseFloat(document.getElementById("ckW").value);
     if (!w) { toast("اكتب الوزن أولاً"); return; }
-    const water = document.getElementById("ckWa").value, note = document.getElementById("ckN").value.trim();
+    const note = document.getElementById("ckN").value.trim();
     pushUndo(`تسجيل وزن ${w}`);
-    c.checkins.push({ date: todayStr(), weight: w, water, note });
+    c.checkins.push({ date: todayStr(), weight: w, note });
     renderTabProgress(c, box);
     if (state.isLive) {
-      try { await apiPost("addCheckin", { clientCode: c.code, clientName: c.name, weight: w, water, note }); toast("✅ تم حفظ الوزن في الشيتين"); }
+      try { await apiPost("addCheckin", { clientCode: c.code, clientName: c.name, weight: w, water: "", note }); toast("✅ تم حفظ الوزن في الشيتين"); }
       catch(e) { toast("⚠️ خطأ في الحفظ: " + e.message); }
     } else { markDirty(); toast("✅ تم تسجيل الوزن (معاينة)"); }
   });
