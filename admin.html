@@ -1303,13 +1303,15 @@ function renderTabOverview(c, box) {
     </div>
     ${assCard(c)}
     <div class="card stack">
-      <strong>إجابات الاستبيان (Questionnaire)</strong>
+      <div class="row-between"><strong>إجابات الاستبيان (Questionnaire)</strong>${(c.qa||[]).length?`<button class="btn btn-gold" id="qaOpen">📋 كل الإجابات (${(c.qa||[]).filter(x=>x[1]).length}/${(c.qa||[]).length})</button>`:""}</div>
       <div class="grid-2">
         ${[["الهدف",c.goal||"—"],["أيام ووقت التمرين",`${c.trainDays||"—"} ${c.workoutTime?"• "+c.workoutTime:""}`],["الوجبات والميزان",`${c.mealsPref||"—"} • ميزان: ${c.hasScale||"—"}`],["طبيعة اليوم / الشغل",`${c.dayNature||"—"} ${c.work?"• "+c.work:""}`],["النوم",c.sleep||"—"],["التواصل والمصدر",`${c.phone||"—"} • ${c.source||"—"}`]].map(([k,v])=>`<div class="subcard"><div class="sub-muted" style="font-size:11px">${k}</div><div style="font-weight:600;margin-top:2px">${esc(v)}</div></div>`).join("")}
       </div>
     </div>
   `;
   bindAccountCard(c);
+  const qo = document.getElementById("qaOpen");
+  if (qo) qo.addEventListener("click", () => openQaPanel(c));
   setTimeout(() => assMarkSeen(c), 4000);
   const aq = document.getElementById("assReq");
   if (aq) aq.addEventListener("click", () => {
@@ -2184,6 +2186,45 @@ return 'salad';
 }
 function foodPhoto(it){ return it && it[8] ? "https://drive.google.com/thumbnail?id=" + encodeURIComponent(it[8]) + "&sz=w400" : ""; }
 
+function openQaPanel(c) {
+  const old = document.getElementById("qaPanel"); if (old) old.remove();
+  const qa = c.qa || [];
+  const g = document.createElement("div"); g.className = "modal-bg"; g.id = "qaPanel"; g.style.display = "flex";
+  g.innerHTML = `<div class="modal-box" style="max-width:640px;width:94vw;max-height:88vh;display:flex;flex-direction:column;gap:10px">
+    <div class="row-between"><strong>📋 إجابات الاستبيان — ${esc(c.name || "")}</strong><button class="btn" id="qaClose">✕</button></div>
+    <div class="actions" style="gap:6px">
+      <button class="pill active" data-qv="all">الكل</button><button class="pill" data-qv="one">واحد واحد</button>
+      <span class="sub-muted num" style="margin-inline-start:auto">${qa.filter(x => x[1]).length}/${qa.length} مجاوب</span>
+    </div>
+    <input id="qaSearch" type="search" placeholder="ابحث في الأسئلة والإجابات..." />
+    <div id="qaBody" style="overflow:auto;flex:1;display:flex;flex-direction:column;gap:6px"></div>
+  </div>`;
+  document.body.appendChild(g);
+  let mode = "all", idx = 0, term = "";
+  const body = g.querySelector("#qaBody");
+  const isUrl = v => /^https?:\/\//i.test(v);
+  const val = v => !v ? `<span class="sub-muted">— لم تتم الإجابة</span>` : (isUrl(v) ? `<a href="${esc(v)}" target="_blank" rel="noopener">${esc(v)}</a>` : esc(v).replace(/\n/g, "<br>"));
+  const draw = () => {
+    if (mode === "one") {
+      const [q, a] = qa[idx] || ["", ""];
+      body.innerHTML = `<div class="subcard stack"><div class="sub-muted num">سؤال ${idx + 1} من ${qa.length}</div><div style="font-weight:800">${esc(q)}</div><div>${val(a)}</div></div>
+        <div class="actions"><button class="btn" id="qaPrev" ${idx ? "" : "disabled"}>السابق</button><button class="btn btn-gold" id="qaNext" ${idx < qa.length - 1 ? "" : "disabled"}>التالي</button></div>`;
+      body.querySelector("#qaPrev").onclick = () => { idx--; draw(); };
+      body.querySelector("#qaNext").onclick = () => { idx++; draw(); };
+      return;
+    }
+    const t = term.trim().toLowerCase();
+    const rows = qa.map((x, i) => [i, x[0], x[1]]).filter(x => !t || (x[1] + " " + x[2]).toLowerCase().includes(t));
+    body.innerHTML = rows.length ? rows.map(([i, q, a]) => `<div class="subcard"><div class="sub-muted" style="font-size:12px"><span class="num">${i + 1}.</span> ${esc(q)}</div><div style="font-weight:600;margin-top:3px">${val(a)}</div></div>`).join("") : `<div class="sub-muted">مفيش نتائج</div>`;
+  };
+  g.querySelectorAll("[data-qv]").forEach(b => b.addEventListener("click", () => {
+    mode = b.dataset.qv; g.querySelectorAll("[data-qv]").forEach(x => x.classList.toggle("active", x === b)); draw();
+  }));
+  g.querySelector("#qaSearch").addEventListener("input", e => { term = e.target.value; if (mode === "all") draw(); });
+  g.querySelector("#qaClose").onclick = () => g.remove();
+  g.addEventListener("click", e => { if (e.target === g) g.remove(); });
+  draw();
+}
 function openFoodCalc(it) {
   if (!it) return;
   const unit = it[3] || "جم", base = Number(it[2]) || 100, ph = foodPhoto(it);
@@ -2448,7 +2489,7 @@ document.getElementById("saveBtn").addEventListener("click", async () => {
     }
     sending = code;
     const c = findClient(code), mac = calcMacros(c), sent = snapFields(c);
-    const payload = Object.assign({}, c, { target: { kcal: mac.target, p: mac.p, c: mac.c, f: mac.f } });
+    const payload = Object.assign({}, c, { qa: undefined, target: { kcal: mac.target, p: mac.p, c: mac.c, f: mac.f } });
     if (cloudOn) payload.draftRev = REV[code] || "";
     const r = await apiPost("saveClient", payload);
     if (r.draftConflict) { toast("⚠️ المسودة اتعدلت من جهاز تاني دلوقتي. راجعها وابعت تاني"); return; }
