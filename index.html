@@ -15,7 +15,8 @@
 <link rel="apple-touch-icon" sizes="180x180" href="upload-f454438431b5237b.png">
 <style>
 html,body{margin:0;height:100%;background:#000;overflow:hidden;transition:background .2s;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;color:#f8fafc}
-iframe{position:fixed;top:env(safe-area-inset-top,0px);left:0;width:100%;height:calc(100% - env(safe-area-inset-top,0px));border:0;display:none;background:transparent}
+iframe{position:fixed;top:0;left:0;width:100%;height:100%;border:0;display:none;background:transparent}
+#oaSafe{position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 #oaLoginShell{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:18px;background:radial-gradient(ellipse 65% 40% at 50% 0%,rgba(250,204,21,.16),transparent 70%),#000}
 .oa-card{width:100%;max-width:380px;background:#111319;border:1px solid #222634;border-radius:20px;padding:30px 24px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.6)}
 .oa-title{font-size:21px;font-weight:900;margin:12px 0 6px;color:#fff}
@@ -67,6 +68,7 @@ iframe{position:fixed;top:env(safe-area-inset-top,0px);left:0;width:100%;height:
   </div>
 </div>
 
+<div id="oaSafe"></div>
 <iframe id="app" title="OA Coaching" allow="camera; clipboard-write; fullscreen"></iframe>
 
 <div id="oaInstallBar">
@@ -139,9 +141,23 @@ function login(u,p){
   });
 }
 
+function sendInset(){
+  try{
+    var cs=getComputedStyle(document.getElementById('oaSafe'));
+    var msg={oa:'inset',top:parseFloat(cs.paddingTop)||0,bottom:parseFloat(cs.paddingBottom)||0};
+    var f=document.getElementById('app'),w=f&&f.contentWindow;
+    if(!w)return;
+    try{w.postMessage(msg,'*');}catch(x){}
+    try{for(var i=0;i<w.frames.length;i++){w.frames[i].postMessage(msg,'*');}}catch(x){}
+  }catch(x){}
+}
+window.addEventListener('resize',sendInset);
+window.addEventListener('orientationchange',sendInset);
+(function(){var f=document.getElementById('app');if(f)f.addEventListener('load',function(){sendInset();setTimeout(sendInset,800);setTimeout(sendInset,2500);});})();
 window.addEventListener('message',function(e){
   if(!/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(e.origin))return;
   var d=e.data;if(!d)return;
+  if(d.oa==='ready'){sendInset();return;}
   if(d.oa==='code'){
     ls(function(l){
       if(ok(d.code)){l.setItem(K,d.code);if(ok(d.sid))l.setItem(SID,d.sid);l.removeItem(OUT);}
