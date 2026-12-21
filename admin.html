@@ -1720,7 +1720,7 @@ function renderPicker() {
   const le = document.getElementById("pickerList");
   le.innerHTML = flt.map(it => `
     <button data-p="${esc(it[0])}" class="subcard row-between pick-it" style="cursor:pointer;text-align:right;width:100%">
-      ${isEx ? "" : `<img class="pick-thumb" loading="lazy" referrerpolicy="no-referrer" alt="" src="${esc(foodPhoto(it[0], it[1]))}" onerror="this.style.visibility='hidden'">`}
+      ${isEx || !foodPhoto(it) ? "" : `<img class="pick-thumb" loading="lazy" referrerpolicy="no-referrer" alt="" src="${esc(foodPhoto(it))}" onerror="this.style.visibility='hidden'">`}
       <div style="min-width:0;flex:1"><div class="trunc" style="font-weight:800">${esc(it[0])}</div><div class="sub-muted" style="font-size:11px">${isEx ? esc(it[1]) : `${esc(it[1])} • ${it[2]} ${esc(it[3])} = ${it[4]} kcal (${it[5]}g P)`}</div></div>
       <span style="color:var(--gold);font-weight:800">${isSwap || state.pickerMode === "foodSwap" ? "اختيار" : "+ إضافة"}</span>
     </button>
@@ -2037,7 +2037,7 @@ if (/ألبان|dairy/.test(c)) return 'yogurt';
 if (/فاكه|fruit/.test(c)) return 'fruit';
 return 'salad';
 }
-function foodPhoto(name, cat){ return mdbUrl(getFoodPhotoKey(name, cat)); }
+function foodPhoto(it){ return it && it[8] ? "https://drive.google.com/thumbnail?id=" + encodeURIComponent(it[8]) + "&sz=w400" : ""; }
 
 function renderLibrary() {
   const ex = state.libTab === "ex", src = ex ? EXERCISES : FOODS, q = state.libQ.trim().toLowerCase();
@@ -2050,7 +2050,7 @@ function renderLibrary() {
   const part = list.slice(0, state.libN), g = $("libGrid");
   g.className = "lib-grid";
   g.innerHTML = !list.length ? `<div class="empty" style="grid-column:1/-1">مفيش نتايج. جرّب كلمة تانية</div>` : part.map(x => {
-    if (!ex) return `<div class="lib-card food-card"><div class="lib-thumb food-thumb"><img loading="lazy" referrerpolicy="no-referrer" alt="" src="${esc(foodPhoto(x[0], x[1]))}" onerror="this.style.display='none'"><b class="food-ph">🍽️</b></div><div style="padding:11px 13px 13px;display:grid;gap:6px"><div dir="auto" style="font-weight:700;font-size:13px">${esc(x[0])}</div><div class="sub-muted">${esc(x[1])} • لكل ${esc(x[2])} ${esc(x[3])}</div><div class="mac num"><span>${x[4]} سعر</span><span class="p">${x[5]} بروتين</span><span class="c">${x[6]} كارب</span><span class="f">${x[7]} دهون</span></div></div></div>`;
+    if (!ex) return `<div class="lib-card food-card"><div class="lib-thumb food-thumb">${foodPhoto(x) ? `<img loading="lazy" referrerpolicy="no-referrer" alt="" src="${esc(foodPhoto(x))}" onerror="this.style.display='none'">` : ""}<b class="food-ph">🍽️</b></div><div style="padding:11px 13px 13px;display:grid;gap:6px"><div dir="auto" style="font-weight:700;font-size:13px">${esc(x[0])}</div><div class="sub-muted">${esc(x[1])} • لكل ${esc(x[2])} ${esc(x[3])}</div><div class="mac num"><span>${x[4]} سعر</span><span class="p">${x[5]} بروتين</span><span class="c">${x[6]} كارب</span><span class="f">${x[7]} دهون</span></div></div></div>`;
     const id = ytId(x[2]);
     return `<button class="lib-card" data-v="${esc(x[2])}" data-n="${esc(x[0])}"><div class="lib-thumb">${id ? `<img loading="lazy" alt="" src="https://i.ytimg.com/vi/${id}/hqdefault.jpg">` : ""}<span>${IC.play}</span></div><div style="padding:11px 13px 13px"><div dir="auto" style="font-weight:700;font-size:13px">${esc(x[0])}</div><div class="sub-muted">${esc(x[1])}</div></div></button>`;
   }).join("");
