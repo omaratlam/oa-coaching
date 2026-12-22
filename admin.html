@@ -2189,7 +2189,7 @@ async function renderPushView() {
       const r = await apiPost("pushSend", { title, body, to });
       $("pushRes").textContent = r && r.ok ? ("✅ اتبعت. وصل لـ " + (r.recipients != null ? r.recipients : "؟") + " جهاز") : ("❌ " + ((r && r.error) || "حصلت مشكلة"));
       if (r && r.ok) { $("pushTitle").value = ""; $("pushBody").value = ""; upd(); }
-    } catch (e) { $("pushRes").textContent = "❌ مفيش اتصال"; }
+    } catch (e) { $("pushRes").textContent = "❌ " + (e && e.message ? e.message : "مفيش اتصال"); }
     b.disabled = false; b.textContent = "🚀 إرسال الإشعار";
   });
   try {
