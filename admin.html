@@ -327,6 +327,7 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px var(--gold-bg)}
   .topbar .actions{gap:6px}
   #logoutBtn{padding:0 10px;font-size:12px}
 }
+html.acc .btn-gold{background:var(--gold);border-color:var(--gold);color:var(--gold-fg)}
 </style>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
@@ -432,6 +433,8 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px var(--gold-bg)}
       <div id="libGrid" class="lib-grid"></div>
       <button id="libMore" class="btn hidden" style="padding:12px">عرض المزيد</button>
     </main>
+
+    <main id="settingsView" class="hidden pad stack"></main>
 
     <main id="tplView" class="hidden pad stack">
       <div><h2 style="margin:0;font-size:21px">القوالب</h2><div class="sub-muted">احفظ اليوم أو الوجبة مرة، واستخدمها مع أي عميل</div></div>
@@ -2078,6 +2081,7 @@ const IC = {
   dumb: svgI('<path d="M6.500 7v10M3.500 9.500v5M17.500 7v10M20.500 9.500v5M6.500 12h11"/>'),
   food: svgI('<path d="M7 3v7a2.500 2.500 0 0 1-5 0M4.500 3v18M17 3c-2.500 1.500-3.500 4.500-3.500 8H17zM17 3v18"/>'),
   layers: svgI('<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12.500l9 5 9-5M3 17l9 5 9-5" opacity=".75"/>'),
+  gear: svgI('<circle cx="12" cy="12" r="3"/><path d="M12 2.800v3M12 18.200v3M2.800 12h3M18.200 12h3M5.500 5.500l2.100 2.100M16.400 16.400l2.100 2.100M18.500 5.500l-2.100 2.100M7.600 16.400l-2.100 2.100"/>'),
   search: svgI('<circle cx="11" cy="11" r="6.500"/><path d="M16 16l4.500 4.500"/>'),
   plus: svgI('<path d="M12 5v14M5 12h14"/>'),
   copy: svgI('<rect x="8.500" y="8.500" width="12" height="12" rx="3"/><path d="M15.500 5.500a2 2 0 0 0-2-2h-8a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/>'),
@@ -2088,7 +2092,7 @@ const IC = {
   play: svgI('<path d="M8 5.500v13l11-6.500z" fill="currentColor"/>')
 };
 const $ = id => document.getElementById(id);
-const VIEWS = { home:"homeView", overview:"overviewView", library:"libView", templates:"tplView", profile:"profileView" };
+const VIEWS = { home:"homeView", overview:"overviewView", library:"libView", templates:"tplView", settings:"settingsView", profile:"profileView" };
 let TEMPLATES = [], tplOn = false, accOn = false;
 // ---------- حسابات العملاء ----------
 const CREDS = {}; // الباسورد بيفضل في الصفحة دي بس لحد ما تقفلها، عشان رسالة الواتساب
@@ -2166,6 +2170,7 @@ function showView(v, fromPop) {
   });
   document.querySelectorAll("[data-nav]").forEach(b => { const on = b.dataset.nav === (v === "profile" ? "overview" : v); b.classList.toggle("active", on); if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
   if (!fromPop) { try { history.pushState({ v, code: state.selectedCode }, ""); } catch(e){} }
+  if (v === "settings") renderSettingsView();
   if (v !== "profile") { renderOverview(); window.scrollTo({ top:0 }); }
 }
 window.addEventListener("popstate", e => {
@@ -2180,7 +2185,7 @@ function rowItem(c, sub, badge, tab) {
 }
 function bindRows(el) { el.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => openProfile(b.dataset.go, b.dataset.gotab))); }
 function listCard(title, rows, empty) {
-  return `<section class="card stack" style="gap:8px"><div class="sec-h">${title}${rows.length ? `<span class="badge badge-muted num">${rows.length}</span>` : ""}</div>${rows.length ? `<div>${rows.slice(0, 7).join("")}</div>${rows.length > 7 ? `<div class="sub-muted" style="text-align:center">و${rows.length - 7} كمان في صفحة العملاء</div>` : ""}` : `<div class="empty">${empty}</div>`}</section>`;
+  return `<section class="card stack" style="gap:8px"><div class="sec-h">${title}${rows.length ? `<span class="badge badge-muted num">${rows.length}</span>` : ""}</div>${rows.length ? `<div>${rows.slice(0, PREFS.rows || 7).join("")}</div>${rows.length > (PREFS.rows || 7) ? `<div class="sub-muted" style="text-align:center">و${rows.length - (PREFS.rows || 7)} كمان في صفحة العملاء</div>` : ""}` : `<div class="empty">${empty}</div>`}</section>`;
 }
 function renderHome() {
   const h = new Date().getHours();
@@ -2195,12 +2200,14 @@ function renderHome() {
   });
   soon.sort((a, b) => (b[0].end || "").localeCompare(a[0].end || ""));
   cks.sort((a, b) => String(b[1].date).localeCompare(String(a[1].date)));
-  $("homeCols").innerHTML =
-    (drafts.length ? listCard("مسودات ماتبعتتش", drafts, "") : "") +
-    (accOn && CLIENTS.some(c => !c.hasAccount) ? listCard("لسه من غير يوزر وباسورد", CLIENTS.filter(c => !c.hasAccount).map(c => rowItem(c, "بيدخل بالكود القديم: " + esc(c.code), `<span class="badge badge-gold">اعمل حساب</span>`)), "") : "") +
-    listCard("محتاجين برنامج", need, "كل العملاء عندهم تمرين ودايت 👏") +
-    listCard("تجديد الاشتراك", soon.map(([c, st]) => rowItem(c, esc(st.key === "expired" ? st.rem : "باقي " + st.rem), `<span class="badge ${st.cls}">${st.key === "expired" ? "منتهي" : "قرب يخلص"}</span>`)), "مفيش اشتراكات قربت تخلص") +
-    listCard("آخر المتابعات", cks.map(([c, k]) => rowItem(c, `${esc(k.date)}${k.note ? " • " + esc(String(k.note).slice(0, 40)) : ""}`, k.weight ? `<span class="badge badge-muted num">${esc(k.weight)} كجم</span>` : "", "progress")), "لسه مفيش متابعات متسجلة");
+  const SEC = {
+    drafts: () => drafts.length ? listCard("مسودات ماتبعتتش", drafts, "") : "",
+    noacc: () => (accOn && CLIENTS.some(c => !c.hasAccount)) ? listCard("لسه من غير يوزر وباسورد", CLIENTS.filter(c => !c.hasAccount).map(c => rowItem(c, "بيدخل بالكود القديم: " + esc(c.code), `<span class="badge badge-gold">اعمل حساب</span>`)), "") : "",
+    need: () => listCard("محتاجين برنامج", need, "كل العملاء عندهم تمرين ودايت 👏"),
+    soon: () => listCard("تجديد الاشتراك", soon.map(([c, st]) => rowItem(c, esc(st.key === "expired" ? st.rem : "باقي " + st.rem), `<span class="badge ${st.cls}">${st.key === "expired" ? "منتهي" : "قرب يخلص"}</span>`)), "مفيش اشتراكات قربت تخلص"),
+    cks: () => listCard("آخر المتابعات", cks.map(([c, k]) => rowItem(c, `${esc(k.date)}${k.note ? " • " + esc(String(k.note).slice(0, 40)) : ""}`, k.weight ? `<span class="badge badge-muted num">${esc(k.weight)} كجم</span>` : "", "progress")), "لسه مفيش متابعات متسجلة")
+  };
+  $("homeCols").innerHTML = PREFS.homeOrder.filter(k => !PREFS.homeHide.includes(k)).map(k => SEC[k]()).join("");
   bindRows($("homeCols"));
 }
 
@@ -2718,12 +2725,6 @@ function drawPalette() {
 function renderNavCounts() { document.querySelectorAll('[data-nav="overview"] .cnt').forEach(e => e.textContent = CLIENTS.length || ""); document.querySelectorAll('[data-nav="templates"] .cnt').forEach(e => e.textContent = TEMPLATES.length || ""); }
 
 (function wireConsole() {
-  const nav = [["home","الرئيسية",IC.home],["overview","العملاء",IC.users],["library","المكتبة",IC.dumb],["templates","القوالب",IC.layers]];
-  $("sideNav").innerHTML = nav.map(n => `<button class="nav-a" data-nav="${n[0]}">${n[2]}<span>${n[1]}</span><span class="cnt num"></span></button>`).join("");
-  $("botNav").innerHTML = nav.slice(0, 2).map(n => `<button data-nav="${n[0]}">${n[2]}${n[1]}</button>`).join("") + `<button data-pal>${IC.search}بحث</button>` + nav.slice(2).map(n => `<button data-nav="${n[0]}">${n[2]}${n[1]}</button>`).join("");
-  document.querySelectorAll("[data-nav]").forEach(b => b.addEventListener("click", () => showView(b.dataset.nav)));
-  document.querySelectorAll("[data-ic]").forEach(e => e.insertAdjacentHTML("afterbegin", IC[e.dataset.ic]));
-  document.querySelectorAll("[data-pal]").forEach(b => b.addEventListener("click", openPalette));
   $("ncGen").addEventListener("click", () => { $("ncPass").value = genPass(); });
   $("viewAsBtn").addEventListener("click", e => {
     const c = getClient(); if (!c || !c.hasAccount) return;
@@ -2838,6 +2839,7 @@ document.getElementById("discardBtn").addEventListener("click", () => {
 document.getElementById("addClientBtn").addEventListener("click", () => {
   ["ncUser","ncPass","ncName","ncPaid"].forEach(id => { $(id).value = ""; });
   document.getElementById("ncStart").value = todayStr();
+  $("ncPkg").value = PREFS.defPkg; $("ncCur").value = PREFS.defCur; $("ncMsg").value = PREFS.defMsg; $("ncForm").value = PREFS.defForm;
   document.getElementById("addModal").classList.remove("hidden");
 });
 document.getElementById("closeAddBtn").addEventListener("click", () => document.getElementById("addModal").classList.add("hidden"));
@@ -2929,11 +2931,184 @@ async function handleGateSubmit() {
 document.getElementById("gateBtn").addEventListener("click", handleGateSubmit);
 document.getElementById("gateInput").addEventListener("keydown", e => { if (e.key === "Enter") handleGateSubmit(); });
 
+// ==================== SETTINGS / PREFERENCES (per device) ====================
+const LS_PREFS = "oa_prefs";
+const PREF_DEFAULTS = {
+  accent:"", fs:100, radius:16, name:"كوتش عمر عتلم", hello:"أهلاً يا كوتش عمر", title:"OA Coaching", logo:"",
+  homeOrder:["drafts","noacc","need","soon","cks"], homeHide:[], kpiHide:[], rows:7, heroHide:false, heroBtnsHide:false,
+  navOrder:["home","overview","library","templates","settings"], navHide:[], tabHide:[],
+  defPkg:"3 Months", defCur:"EGP", defMsg:"أهلاً بك في OA Coaching 💪 جاهزين لأقوى نتيجة!", defForm:"APPLICATION"
+};
+const HOME_SECS = { drafts:"مسودات ماتبعتتش", noacc:"عملاء من غير يوزر وباسورد", need:"محتاجين برنامج", soon:"تجديد الاشتراك", cks:"آخر المتابعات" };
+const KPI_NAMES = { all:"إجمالي العملاء", active:"نشط الآن", expired:"منتهي / تجديد", injury:"تنبيهات إصابات" };
+const NAV_NAMES = { home:"الرئيسية", overview:"العملاء", library:"المكتبة", templates:"القوالب", settings:"الإعدادات" };
+const TAB_NAMES = { overview:"الملف والتقييم", calories:"السعرات", diet:"الدايت", workout:"التمرين", progress:"المتابعة" };
+const ACCENTS = ["#facc15","#22c55e","#38bdf8","#f43f5e","#a855f7","#fb923c","#14b8a6","#e5e7eb"];
+let PREFS = loadPrefs();
+function loadPrefs() {
+  let p = {};
+  try { p = JSON.parse(localStorage.getItem(LS_PREFS) || "{}") || {}; } catch(e) {}
+  const o = Object.assign({}, PREF_DEFAULTS, p);
+  ["homeOrder","navOrder"].forEach(k => { const d = PREF_DEFAULTS[k]; o[k] = (Array.isArray(o[k]) ? o[k] : d).filter(x => d.includes(x)); d.forEach(x => { if (!o[k].includes(x)) o[k].push(x); }); });
+  ["homeHide","kpiHide","navHide","tabHide"].forEach(k => { if (!Array.isArray(o[k])) o[k] = []; });
+  o.navHide = o.navHide.filter(x => x !== "settings" && x !== "home");
+  return o;
+}
+function savePrefs() { try { localStorage.setItem(LS_PREFS, JSON.stringify(PREFS)); } catch(e) { toast("الذاكرة ممتلية، الشعار كبير؟"); } }
+function accentFg(hex) { const n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255; return (0.299*r + 0.587*g + 0.114*b) > 150 ? "#0a0a0a" : "#ffffff"; }
+function applyPrefs() {
+  const root = document.documentElement, p = PREFS;
+  if (/^#[0-9a-f]{6}$/i.test(p.accent)) {
+    root.classList.add("acc");
+    root.style.setProperty("--gold", p.accent); root.style.setProperty("--gold-h", p.accent);
+    root.style.setProperty("--gold-bg", p.accent + "22"); root.style.setProperty("--gold-fg", accentFg(p.accent));
+  } else {
+    root.classList.remove("acc");
+    ["--gold","--gold-h","--gold-bg","--gold-fg"].forEach(v => root.style.removeProperty(v));
+  }
+  root.style.setProperty("--radius", (Number(p.radius) || 16) + "px");
+  let st = document.getElementById("prefCss");
+  if (!st) { st = document.createElement("style"); st.id = "prefCss"; document.head.appendChild(st); }
+  const css = [];
+  css.push(`main.pad,#profileView{zoom:${(Number(p.fs) || 100) / 100}}`);
+  p.kpiHide.forEach(k => css.push(`[data-kpi="${k}"]{display:none !important}`));
+  if (p.kpiHide.length >= 4) css.push(`.grid-kpi{display:none !important}`);
+  if (p.heroHide) css.push(`#homeView .hero{display:none !important}`);
+  if (p.heroBtnsHide) css.push(`#homeView .hero .actions{display:none !important}`);
+  p.tabHide.forEach(t => css.push(`#profileTabs [data-tab="${t}"]{display:none !important}`));
+  st.textContent = css.join("\n");
+  document.querySelectorAll(".brand-name").forEach(e => e.textContent = p.name || PREF_DEFAULTS.name);
+  const h1 = document.querySelector("#homeView .hero h1"); if (h1) h1.textContent = p.hello || PREF_DEFAULTS.hello;
+  document.title = p.title || "OA Coaching";
+  document.querySelectorAll('img[src="oa-logo.png"],img[data-userlogo]').forEach(i => { i.dataset.userlogo = "1"; i.src = p.logo || "oa-logo.png"; });
+  buildNav();
+  if (state && state.view === "home" && typeof renderHome === "function" && CLIENTS.length) renderHome();
+}
+function buildNav() {
+  const all = { home:["home","الرئيسية",IC.home], overview:["overview","العملاء",IC.users], library:["library","المكتبة",IC.dumb], templates:["templates","القوالب",IC.layers], settings:["settings","الإعدادات",IC.gear] };
+  const nav = PREFS.navOrder.filter(k => !PREFS.navHide.includes(k)).map(k => all[k]);
+  $("sideNav").innerHTML = nav.map(n => `<button class="nav-a" data-nav="${n[0]}">${n[2]}<span>${n[1]}</span><span class="cnt num"></span></button>`).join("");
+  const btn = n => `<button data-nav="${n[0]}">${n[2]}${n[1]}</button>`, half = Math.ceil(nav.length / 2);
+  $("botNav").innerHTML = nav.slice(0, half).map(btn).join("") + `<button data-pal>${IC.search}بحث</button>` + nav.slice(half).map(btn).join("");
+  document.querySelectorAll("[data-nav]").forEach(b => b.addEventListener("click", () => showView(b.dataset.nav)));
+  document.querySelectorAll("[data-pal]").forEach(b => b.addEventListener("click", openPalette));
+  const cur = state.view === "profile" ? "overview" : state.view;
+  document.querySelectorAll("[data-nav]").forEach(b => b.classList.toggle("active", b.dataset.nav === cur));
+  if (typeof renderNavCounts === "function") renderNavCounts();
+}
+function moveIn(arr, key, d) { const i = arr.indexOf(key), j = i + d; if (i < 0 || j < 0 || j >= arr.length) return; [arr[i], arr[j]] = [arr[j], arr[i]]; }
+function toggleIn(arr, key, on) { const i = arr.indexOf(key); if (on && i >= 0) arr.splice(i, 1); else if (!on && i < 0) arr.push(key); }
+function renderSettingsView() {
+  const p = PREFS, box = $("settingsView");
+  const seg = (name, vals, cur) => `<div class="scroll-x" style="gap:6px">${vals.map(([v, l]) => `<button class="tab-btn ${String(cur) === String(v) ? "active" : ""}" data-set="${name}" data-v="${v}">${l}</button>`).join("")}</div>`;
+  const orderList = (kind, order, hidden, names, lock) => order.map((k, i) => `<div class="row-item" style="cursor:default;gap:8px">
+      <label style="display:flex;align-items:center;gap:8px;flex:1;margin:0"><input type="checkbox" data-show="${kind}" data-k="${k}" ${hidden.includes(k) ? "" : "checked"} ${lock && lock.includes(k) ? "disabled" : ""} style="width:18px;height:18px"><span style="font-weight:700">${names[k]}</span></label>
+      <button class="btn btn-icon" data-mv="${kind}" data-k="${k}" data-d="-1" ${i === 0 ? "disabled" : ""}>▲</button><button class="btn btn-icon" data-mv="${kind}" data-k="${k}" data-d="1" ${i === order.length - 1 ? "disabled" : ""}>▼</button></div>`).join("");
+  const chk = (kind, keys, hidden, names) => keys.map(k => `<label style="display:flex;align-items:center;gap:8px;margin:0;padding:6px 0"><input type="checkbox" data-show="${kind}" data-k="${k}" ${hidden.includes(k) ? "" : "checked"} style="width:18px;height:18px"><span>${names[k]}</span></label>`).join("");
+  const isLight = document.documentElement.classList.contains("light");
+  box.innerHTML = `
+  <div><h2 style="margin:0;font-size:21px">الإعدادات</h2><div class="sub-muted">كل التعديلات بتتحفظ على الجهاز ده وبتتطبق فوراً</div></div>
+
+  <section class="card stack"><div class="sec-h">🎨 الشكل</div>
+    <div><label class="lbl">الوضع</label>${seg("theme", [["dark","🌙 داكن"],["light","☀️ فاتح"]], isLight ? "light" : "dark")}</div>
+    <div><label class="lbl">لون التمييز</label><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+      ${ACCENTS.map(c => `<button data-set="accent" data-v="${c}" aria-label="${c}" style="width:34px;height:34px;border-radius:50%;background:${c};border:3px solid ${p.accent.toLowerCase() === c ? "var(--fg)" : "transparent"};padding:0"></button>`).join("")}
+      <input type="color" id="setAccent" value="${/^#[0-9a-f]{6}$/i.test(p.accent) ? p.accent : "#facc15"}" style="width:44px;height:34px;padding:0;border:none;background:none">
+      <button class="btn" data-set="accent" data-v="">الأصلي</button></div></div>
+    <div><label class="lbl">حجم الخط والعناصر</label>${seg("fs", [[90,"صغير"],[100,"عادي"],[110,"كبير"],[120,"كبير جداً"]], p.fs)}</div>
+    <div><label class="lbl">استدارة الكروت (${p.radius}px)</label><input type="range" id="setRadius" min="6" max="30" value="${p.radius}"></div>
+  </section>
+
+  <section class="card stack"><div class="sec-h">🪪 الهوية</div>
+    <div class="grid-2"><div><label class="lbl">اسمك فوق</label><input id="setName" value="${esc(p.name)}"></div><div><label class="lbl">جملة الترحيب</label><input id="setHello" value="${esc(p.hello)}"></div></div>
+    <div><label class="lbl">عنوان التبويب في المتصفح</label><input id="setTitle" value="${esc(p.title)}"></div>
+    <div><label class="lbl">اللوجو / البادچ</label><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+      <img src="${esc(p.logo || "oa-logo.png")}" data-userlogo="1" style="height:44px;width:auto;border-radius:8px;background:var(--card-2);padding:4px">
+      <label class="btn" style="cursor:pointer">ارفع صورة<input type="file" id="setLogo" accept="image/*" hidden></label>
+      <button class="btn" data-act="logoReset">رجّع الأصلي</button></div></div>
+  </section>
+
+  <section class="card stack"><div class="sec-h">🏠 الصفحة الرئيسية</div>
+    <div><label class="lbl">الأقسام (رتّب وأخفي)</label>${orderList("home", p.homeOrder, p.homeHide, HOME_SECS)}</div>
+    <div><label class="lbl">كروت الأرقام</label>${chk("kpi", Object.keys(KPI_NAMES), p.kpiHide, KPI_NAMES)}</div>
+    <div><label class="lbl">عدد العملاء في كل قسم</label>${seg("rows", [[3,"3"],[5,"5"],[7,"7"],[10,"10"],[20,"20"]], p.rows)}</div>
+    <label style="display:flex;align-items:center;gap:8px;margin:0"><input type="checkbox" data-flag="heroHide" ${p.heroHide ? "checked" : ""} style="width:18px;height:18px">اخفي كارت الترحيب</label>
+    <label style="display:flex;align-items:center;gap:8px;margin:0"><input type="checkbox" data-flag="heroBtnsHide" ${p.heroBtnsHide ? "checked" : ""} style="width:18px;height:18px">اخفي زراري «عميل جديد» و«دوّر» من الكارت</label>
+  </section>
+
+  <section class="card stack"><div class="sec-h">🧭 القايمة (تحت/جنب)</div>
+    <div class="sub-muted">الرئيسية والإعدادات ثابتين</div>${orderList("nav", p.navOrder, p.navHide, NAV_NAMES, ["home","settings"])}
+  </section>
+
+  <section class="card stack"><div class="sec-h">👤 صفحة العميل</div>
+    <div class="sub-muted">التابات اللي تظهر</div>${chk("tab", Object.keys(TAB_NAMES), p.tabHide, TAB_NAMES)}
+  </section>
+
+  <section class="card stack"><div class="sec-h">➕ عميل جديد: القيم الافتراضية</div>
+    <div class="grid-2">
+      <div><label class="lbl">الباقة</label><select id="setDefPkg">${["1 Month","2 Months","3 Months"].map(x => `<option ${p.defPkg === x ? "selected" : ""}>${x}</option>`).join("")}</select></div>
+      <div><label class="lbl">العملة</label><select id="setDefCur">${["EGP","USD","SAR","AED","EUR","KWD","QAR"].map(x => `<option ${p.defCur === x ? "selected" : ""}>${x}</option>`).join("")}</select></div>
+    </div>
+    <div><label class="lbl">يملا إيه أول ما يدخل</label><select id="setDefForm">${[["APPLICATION","فورم البيانات"],["BOTH","فورم البيانات + Assessment"],["ASSESSMENT","Assessment بس"],["","ولا حاجة"]].map(([v,n]) => `<option value="${v}" ${p.defForm === v ? "selected" : ""}>${n}</option>`).join("")}</select></div>
+    <div><label class="lbl">رسالة الكوتش</label><input id="setDefMsg" value="${esc(p.defMsg)}"></div>
+  </section>
+
+  <section class="card stack"><div class="sec-h">⚙️ متقدم</div>
+    <div class="actions" style="flex-wrap:wrap">
+      <button class="btn" data-act="api">ربط الشيت (Apps Script)</button>
+      <button class="btn" data-act="export">نسخ الإعدادات</button>
+      <button class="btn" data-act="import">لصق إعدادات</button>
+      <button class="btn" data-act="reset" style="color:var(--red)">رجّع كل شيء للأصل</button>
+    </div>
+  </section>`;
+  bindSettings(box);
+}
+function bindSettings(box) {
+  const rerender = () => { savePrefs(); applyPrefs(); const y = window.scrollY; renderSettingsView(); window.scrollTo(0, y); };
+  const live = () => { savePrefs(); applyPrefs(); };
+  box.querySelectorAll("[data-set]").forEach(b => b.addEventListener("click", () => {
+    const k = b.dataset.set, v = b.dataset.v;
+    if (k === "theme") { applyTheme(v); renderSettingsView(); return; }
+    PREFS[k] = (k === "accent") ? v : Number(v); rerender();
+  }));
+  box.querySelectorAll("[data-mv]").forEach(b => b.addEventListener("click", () => { moveIn(b.dataset.mv === "home" ? PREFS.homeOrder : PREFS.navOrder, b.dataset.k, Number(b.dataset.d)); rerender(); }));
+  box.querySelectorAll("[data-show]").forEach(b => b.addEventListener("change", () => {
+    const m = { home:PREFS.homeHide, nav:PREFS.navHide, kpi:PREFS.kpiHide, tab:PREFS.tabHide }[b.dataset.show];
+    toggleIn(m, b.dataset.k, b.checked); rerender();
+  }));
+  box.querySelectorAll("[data-flag]").forEach(b => b.addEventListener("change", () => { PREFS[b.dataset.flag] = b.checked; live(); }));
+  const bindVal = (id, key) => { const el = $(id); if (el) el.addEventListener("change", () => { PREFS[key] = el.value; live(); }); };
+  bindVal("setName","name"); bindVal("setHello","hello"); bindVal("setTitle","title"); bindVal("setDefPkg","defPkg"); bindVal("setDefCur","defCur"); bindVal("setDefForm","defForm"); bindVal("setDefMsg","defMsg");
+  $("setAccent").addEventListener("input", e => { PREFS.accent = e.target.value; live(); });
+  $("setAccent").addEventListener("change", () => rerender());
+  $("setRadius").addEventListener("input", e => { PREFS.radius = Number(e.target.value); live(); });
+  $("setRadius").addEventListener("change", () => rerender());
+  $("setLogo").addEventListener("change", e => {
+    const f = e.target.files && e.target.files[0]; if (!f) return;
+    const img = new Image(), fr = new FileReader();
+    fr.onload = () => { img.onload = () => {
+      const s = Math.min(1, 256 / Math.max(img.width, img.height)), c = document.createElement("canvas");
+      c.width = Math.round(img.width * s); c.height = Math.round(img.height * s); c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      PREFS.logo = c.toDataURL("image/png"); rerender(); toast("✅ اللوجو اتغير");
+    }; img.src = fr.result; };
+    fr.readAsDataURL(f);
+  });
+  box.querySelectorAll("[data-act]").forEach(b => b.addEventListener("click", () => {
+    const a = b.dataset.act;
+    if (a === "logoReset") { PREFS.logo = ""; rerender(); }
+    else if (a === "api") openApiModal();
+    else if (a === "export") { const t = JSON.stringify(PREFS); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast("✅ اتنسخت"), () => prompt("انسخ الإعدادات:", t)); }
+    else if (a === "import") { const t = prompt("الصق الإعدادات هنا"); if (!t) return; try { PREFS = Object.assign({}, PREF_DEFAULTS, JSON.parse(t)); localStorage.setItem(LS_PREFS, JSON.stringify(PREFS)); PREFS = loadPrefs(); rerender(); toast("✅ اتطبقت"); } catch(e) { toast("الإعدادات دي مش صالحة"); } }
+    else if (a === "reset") { if (!confirm("ترجّع كل الإعدادات للأصل؟")) return; PREFS = Object.assign({}, PREF_DEFAULTS); rerender(); toast("اتـرجّعت"); }
+  }));
+}
+
 // ==================== BOOT ====================
 (async function boot() {
   let th = "dark";
   try { th = localStorage.getItem(LS_THEME) || "dark"; } catch(e){}
   applyTheme(th);
+  applyPrefs();
 
   const qCode = new URLSearchParams(location.search).get("code") || "";
   let saved = "";
