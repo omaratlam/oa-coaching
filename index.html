@@ -43,6 +43,40 @@ html.oa-light .oa-input{background:#f8fafc;border-color:#e2e8f0;color:#0f172a}
 #oaInstallBar .sub{font-size:11px;color:#cbd5e1;margin-top:2px;line-height:1.35}
 #oaInstallBtn{background:#facc15;color:#111827;border:0;border-radius:11px;padding:8px 12px;font-weight:900;font-size:12px;cursor:pointer;flex-shrink:0}
 #oaInstallClose{background:transparent;border:0;color:#94a3b8;font-size:16px;font-weight:900;cursor:pointer;padding:4px 6px;flex-shrink:0}
+
+#oaLanding{position:fixed;inset:0;display:none;overflow-y:auto;-webkit-overflow-scrolling:touch;background:radial-gradient(ellipse 80% 38% at 50% 0%,rgba(250,204,21,.18),transparent 70%),#000;padding-bottom:calc(40px + env(safe-area-inset-bottom,0px))}
+.ln-top{position:sticky;top:0;z-index:10;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;background:rgba(0,0,0,.78);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid #1d2230}
+.ln-login{width:100%;max-width:520px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;background:#facc15;color:#111827;border:0;border-radius:14px;padding:12px 16px;font-family:inherit;font-weight:900;font-size:15px;cursor:pointer;box-shadow:0 8px 24px rgba(250,204,21,.25)}
+.ln-wrap{max-width:520px;margin:0 auto;padding:0 16px}
+.ln-hero{text-align:center;padding:26px 0 8px}
+.ln-hero h1{font-size:26px;font-weight:900;margin:12px 0 6px;color:#fff;line-height:1.35}
+.ln-hero p{margin:0;color:#94a3b8;font-size:14px;line-height:1.7}
+.ln-tabs{display:flex;gap:8px;overflow-x:auto;padding:18px 0 10px;scrollbar-width:none}
+.ln-tabs::-webkit-scrollbar{display:none}
+.ln-tab{flex:0 0 auto;background:#111319;color:#cbd5e1;border:1px solid #222634;border-radius:999px;padding:10px 16px;font-family:inherit;font-weight:800;font-size:13px;cursor:pointer;white-space:nowrap}
+.ln-tab.on{background:#facc15;color:#111827;border-color:#facc15}
+.ln-card{background:#111319;border:1px solid #222634;border-radius:20px;padding:20px 18px;margin-top:6px}
+.ln-card h2{margin:0 0 4px;font-size:18px;font-weight:900;color:#fff}
+.ln-card .d{margin:0 0 16px;color:#94a3b8;font-size:13px}
+.ln-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ln-l{display:block;font-size:12px;font-weight:700;color:#94a3b8;margin:0 0 5px}
+.ln-i,.ln-s{width:100%;box-sizing:border-box;padding:13px 12px;border-radius:12px;border:1px solid #2a3040;background:#0b0d12;color:#fff;font-family:inherit;font-size:15px;text-align:center;outline:none}
+.ln-i:focus,.ln-s:focus{border-color:#facc15}
+.ln-f{margin-bottom:12px}
+.ln-go{width:100%;margin-top:6px;padding:14px;border:0;border-radius:12px;background:#facc15;color:#111827;font-family:inherit;font-size:15px;font-weight:900;cursor:pointer}
+.ln-res{margin-top:16px;display:none}
+.ln-big{text-align:center;background:#0b0d12;border:1px solid #2a3040;border-radius:16px;padding:16px}
+.ln-big b{display:block;font-size:34px;font-weight:900;color:#facc15;line-height:1.2}
+.ln-big span{font-size:12px;color:#94a3b8}
+.ln-m{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.ln-m div{background:#0b0d12;border:1px solid #2a3040;border-radius:14px;padding:12px 6px;text-align:center}
+.ln-m b{display:block;font-size:20px;font-weight:900;color:#fff}
+.ln-m span{font-size:11px;color:#94a3b8}
+.ln-note{margin-top:12px;font-size:12px;color:#94a3b8;line-height:1.7;text-align:center}
+.ln-cta{margin-top:26px;text-align:center;background:linear-gradient(160deg,#1b1706,#111319);border:1px solid #4d3d0a;border-radius:22px;padding:24px 18px}
+.ln-cta h3{margin:0 0 6px;font-size:19px;font-weight:900;color:#fff}
+.ln-cta p{margin:0 0 16px;color:#cbd5e1;font-size:13px;line-height:1.7}
+.ln-wa{display:inline-block;background:#22c55e;color:#04210f;font-weight:900;text-decoration:none;padding:14px 26px;border-radius:14px;font-size:15px}
 </style>
 <script>
 (function(){
@@ -63,6 +97,60 @@ html.oa-light .oa-input{background:#f8fafc;border-color:#e2e8f0;color:#0f172a}
 </head>
 <body>
 
+<div id="oaLanding">
+  <div class="ln-top"><button class="ln-login" id="lnLogin" type="button"><span>👤 سجّل دخولك كعميل</span><span>←</span></button></div>
+  <div class="ln-wrap">
+    <div class="ln-hero">
+      <img src="oa-logo.png" alt="OA Coaching" style="height:58px;width:auto">
+      <h1>أدوات مجانية للياقتك</h1>
+      <p>احسب سعراتك وماكروزك ووزنك المثالي في ثواني، من كوتش عمر عتلم</p>
+    </div>
+    <div class="ln-tabs" id="lnTabs">
+      <button class="ln-tab on" data-t="cal">🔥 السعرات والماكروز</button>
+      <button class="ln-tab" data-t="bmi">⚖️ BMI والوزن المثالي</button>
+      <button class="ln-tab" data-t="water">💧 شرب المية</button>
+      <button class="ln-tab" data-t="rm">🏋️ أقصى وزن (1RM)</button>
+    </div>
+
+    <div class="ln-card" id="t-cal">
+      <h2>حاسبة السعرات والماكروز</h2><p class="d">عدد السعرات اللي جسمك محتاجها، موزعة على بروتين وكارب ودهون</p>
+      <div class="ln-row ln-f"><div><label class="ln-l">النوع</label><select class="ln-s" id="cG"><option value="m">ذكر</option><option value="f">أنثى</option></select></div><div><label class="ln-l">السن</label><input class="ln-i" id="cA" type="number" inputmode="numeric" placeholder="25"></div></div>
+      <div class="ln-row ln-f"><div><label class="ln-l">الطول (سم)</label><input class="ln-i" id="cH" type="number" inputmode="decimal" placeholder="175"></div><div><label class="ln-l">الوزن (كجم)</label><input class="ln-i" id="cW" type="number" inputmode="decimal" placeholder="80"></div></div>
+      <div class="ln-f"><label class="ln-l">مستوى نشاطك</label><select class="ln-s" id="cAct"><option value="1.2">قليل الحركة (مكتبي)</option><option value="1.375">تمرين خفيف 1-3 أيام</option><option value="1.55" selected>تمرين متوسط 3-5 أيام</option><option value="1.725">تمرين شديد 6-7 أيام</option><option value="1.9">مجهود عالي جداً</option></select></div>
+      <div class="ln-f"><label class="ln-l">هدفك</label><select class="ln-s" id="cGoal"><option value="-500">تنشيف (نزول وزن)</option><option value="-250">تنشيف خفيف</option><option value="0" selected>ثبات</option><option value="250">زيادة نظيفة</option><option value="500">تضخيم</option></select></div>
+      <button class="ln-go" id="cGo" type="button">احسب</button>
+      <div class="ln-res" id="cRes"></div>
+    </div>
+
+    <div class="ln-card" id="t-bmi" style="display:none">
+      <h2>BMI والوزن المثالي</h2><p class="d">اعرف مؤشر كتلة جسمك والمدى الصحي لوزنك</p>
+      <div class="ln-row ln-f"><div><label class="ln-l">الطول (سم)</label><input class="ln-i" id="bH" type="number" inputmode="decimal" placeholder="175"></div><div><label class="ln-l">الوزن (كجم)</label><input class="ln-i" id="bW" type="number" inputmode="decimal" placeholder="80"></div></div>
+      <button class="ln-go" id="bGo" type="button">احسب</button>
+      <div class="ln-res" id="bRes"></div>
+    </div>
+
+    <div class="ln-card" id="t-water" style="display:none">
+      <h2>كام لتر مية تشرب في اليوم؟</h2><p class="d">حسب وزنك ومجهودك</p>
+      <div class="ln-row ln-f"><div><label class="ln-l">الوزن (كجم)</label><input class="ln-i" id="wW" type="number" inputmode="decimal" placeholder="80"></div><div><label class="ln-l">تمرين النهارده؟</label><select class="ln-s" id="wT"><option value="0">لأ</option><option value="0.5">أيوه (حوالي ساعة)</option><option value="1">أيوه (أكتر من ساعة)</option></select></div></div>
+      <button class="ln-go" id="wGo" type="button">احسب</button>
+      <div class="ln-res" id="wRes"></div>
+    </div>
+
+    <div class="ln-card" id="t-rm" style="display:none">
+      <h2>أقصى وزن ترفعه (1RM)</h2><p class="d">اكتب الوزن اللي رفعته وعدد التكرارات</p>
+      <div class="ln-row ln-f"><div><label class="ln-l">الوزن (كجم)</label><input class="ln-i" id="rW" type="number" inputmode="decimal" placeholder="80"></div><div><label class="ln-l">التكرارات</label><input class="ln-i" id="rR" type="number" inputmode="numeric" placeholder="8"></div></div>
+      <button class="ln-go" id="rGo" type="button">احسب</button>
+      <div class="ln-res" id="rRes"></div>
+    </div>
+
+    <div class="ln-cta">
+      <h3>عايز برنامج تمرين ودايت مخصوص ليك؟</h3>
+      <p>متابعة شخصية معايا خطوة بخطوة لحد ما توصل لهدفك</p>
+      <a class="ln-wa" id="lnWa" target="_blank" rel="noopener" href="https://wa.me/201055750900?text=%D8%A3%D9%87%D9%84%D8%A7%D9%8B%20%D9%83%D9%88%D8%AA%D8%B4%20%D8%B9%D9%85%D8%B1%D8%8C%20%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%B9%D8%B1%D9%81%20%D8%B9%D9%86%20%D8%A7%D9%84%D9%85%D8%AA%D8%A7%D8%A8%D8%B9%D8%A9%20%D8%A7%D9%84%D8%A3%D9%88%D9%86%D9%84%D8%A7%D9%8A%D9%86">💬 كلمني على واتساب</a>
+    </div>
+  </div>
+</div>
+
 <div id="oaLoginShell">
   <div class="oa-card">
     <img src="oa-logo.png" alt="OA Coaching" style="height:56px;width:auto;display:block;margin:0 auto" />
@@ -74,6 +162,7 @@ html.oa-light .oa-input{background:#f8fafc;border-color:#e2e8f0;color:#0f172a}
       <button id="oaLoginBtn" class="oa-btn" type="submit">دخول</button>
     </form>
     <div id="oaLoginErr" class="oa-err"></div>
+    <button type="button" id="lnBack" style="background:none;border:0;color:#94a3b8;font-family:inherit;font-size:13px;cursor:pointer;margin-top:6px;display:none">← رجوع للأدوات المجانية</button>
   </div>
 </div>
 
@@ -120,6 +209,7 @@ function showLogin(msg){
   var frame=document.getElementById('app');
   frame.style.display='none';document.getElementById('oaBlur').style.display='none';
   frame.src='about:blank';
+  var ld=document.getElementById('oaLanding');if(ld)ld.style.display='none';
   document.getElementById('oaLoginShell').style.display='flex';
 }
 function openClientApp(code,sid){
@@ -218,7 +308,54 @@ document.getElementById('oaForm').addEventListener('submit',function(e){
     return;
   }
   if(ok(st)){ openClientApp(st,sid); return; }
-  showLogin();
+  if(location.hash==='#login'){ showLogin(); document.getElementById('lnBack').style.display='inline-block'; return; }
+  showLanding();
+})();
+
+
+// ===== Landing (public) =====
+function showLanding(){
+  var f=document.getElementById('app');f.style.display='none';f.src='about:blank';
+  document.getElementById('oaBlur').style.display='none';
+  document.getElementById('oaLoginShell').style.display='none';
+  document.getElementById('oaLanding').style.display='block';
+}
+(function(){
+  var $=function(i){return document.getElementById(i);};
+  var num=function(i){return parseFloat($(i).value);};
+  var show=function(i,h){var e=$(i);e.innerHTML=h;e.style.display='block';};
+  var bad=function(i,t){show(i,'<div class="ln-note" style="color:#f43f5e;font-weight:700">'+t+'</div>');};
+  $('lnLogin').addEventListener('click',function(){
+    $('oaLanding').style.display='none';showLogin();$('lnBack').style.display='inline-block';
+  });
+  $('lnBack').addEventListener('click',function(){showLanding();});
+  document.querySelectorAll('.ln-tab').forEach(function(b){b.addEventListener('click',function(){
+    document.querySelectorAll('.ln-tab').forEach(function(x){x.classList.toggle('on',x===b);});
+    ['cal','bmi','water','rm'].forEach(function(t){$('t-'+t).style.display=(t===b.dataset.t)?'block':'none';});
+  });});
+  $('cGo').addEventListener('click',function(){
+    var a=num('cA'),h=num('cH'),w=num('cW');
+    if(!(a>10&&a<100&&h>100&&h<250&&w>30&&w<300)){bad('cRes','اكتب السن والطول والوزن صح');return;}
+    var bmr=10*w+6.25*h-5*a+($('cG').value==='m'?5:-161),tdee=bmr*parseFloat($('cAct').value),d=parseInt($('cGoal').value,10);
+    var kcal=Math.max(1200,Math.round(tdee+d)),pr=Math.round(w*(d<0?2.2:2)),fat=Math.round(w*0.8),carb=Math.max(0,Math.round((kcal-pr*4-fat*9)/4));
+    show('cRes','<div class="ln-big"><span>سعراتك اليومية</span><b>'+kcal+'</b><span>سعر حراري</span></div><div class="ln-m"><div><b>'+pr+'</b><span>بروتين (جم)</span></div><div><b>'+carb+'</b><span>كارب (جم)</span></div><div><b>'+fat+'</b><span>دهون (جم)</span></div></div><div class="ln-note">معدل حرقك الأساسي '+Math.round(bmr)+' وإجمالي حرقك '+Math.round(tdee)+' سعر. الأرقام تقديرية وبتتظبط حسب نتيجتك.</div>');
+  });
+  $('bGo').addEventListener('click',function(){
+    var h=num('bH'),w=num('bW');
+    if(!(h>100&&h<250&&w>30&&w<300)){bad('bRes','اكتب الطول والوزن صح');return;}
+    var m=h/100,b=w/(m*m),c=b<18.5?'نحافة':b<25?'وزن طبيعي':b<30?'وزن زيادة':'سمنة';
+    show('bRes','<div class="ln-big"><span>مؤشر كتلة الجسم</span><b>'+b.toFixed(1)+'</b><span>'+c+'</span></div><div class="ln-m" style="grid-template-columns:1fr 1fr"><div><b>'+(18.5*m*m).toFixed(1)+'</b><span>أقل وزن صحي (كجم)</span></div><div><b>'+(24.9*m*m).toFixed(1)+'</b><span>أعلى وزن صحي (كجم)</span></div></div><div class="ln-note">الـBMI مقياس عام ومابيفرقش بين العضل والدهون.</div>');
+  });
+  $('wGo').addEventListener('click',function(){
+    var w=num('wW');if(!(w>20&&w<300)){bad('wRes','اكتب وزنك صح');return;}
+    var l=w*0.035+parseFloat($('wT').value);
+    show('wRes','<div class="ln-big"><span>محتاج تشرب حوالي</span><b>'+l.toFixed(1)+'</b><span>لتر في اليوم (حوالي '+Math.round(l*1000/250)+' كوباية)</span></div><div class="ln-note">زوّد شوية لو الجو حر أو بتعرق كتير.</div>');
+  });
+  $('rGo').addEventListener('click',function(){
+    var w=num('rW'),r=num('rR');if(!(w>0&&r>=1&&r<=20)){bad('rRes','اكتب الوزن وعدد تكرارات من 1 لـ 20');return;}
+    var rm=r===1?w:w*(1+r/30);
+    show('rRes','<div class="ln-big"><span>أقصى وزن تقديري لمرة واحدة</span><b>'+Math.round(rm)+'</b><span>كجم</span></div><div class="ln-m"><div><b>'+Math.round(rm*0.9)+'</b><span>90% (3-4 تكرار)</span></div><div><b>'+Math.round(rm*0.8)+'</b><span>80% (6-8 تكرار)</span></div><div><b>'+Math.round(rm*0.7)+'</b><span>70% (10-12 تكرار)</span></div></div>');
+  });
 })();
 
 // ===== SMART 1-TAP PWA INSTALLER (Android 1-Tap + iOS Auto-Guide) =====
