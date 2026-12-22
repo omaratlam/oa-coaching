@@ -317,6 +317,16 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px var(--gold-bg)}
 .nu-card.over{color:#ef4444}.nu-card.over .nu-bar{background:rgba(239,68,68,.28)}
 .nu-card .nu-top b{color:#e5e7eb}.nu-card .nu-val{color:#94a3b8}.nu-card .nu-val b{color:currentColor}
 .nu-rich{margin-top:6px;padding:8px;border-radius:10px;background:var(--card-2);color:#e5e7eb;display:flex;flex-direction:column;gap:4px;font-size:12px}
+
+/* mobile header: simple */
+@media(max-width:959px){
+  #addClientBtn,#syncSubLine,#syncModeBadge{display:none !important}
+  .topbar{padding:8px 12px}
+  .topbar .brand img{display:block !important;height:26px !important}
+  .brand-name{font-size:15px}
+  .topbar .actions{gap:6px}
+  #logoutBtn{padding:0 10px;font-size:12px}
+}
 </style>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
@@ -362,7 +372,6 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px var(--gold-bg)}
       <div class="actions">
         <button id="addClientBtn" class="btn btn-gold">+ عميل</button>
         <button id="refreshBtn" class="btn btn-icon" title="تحديث البيانات من الشيت">🔄</button>
-        <button id="apiConfigBtn" class="btn btn-icon" title="إعدادات ربط الشيت">⚙️</button>
         <button id="themeBtn" class="btn btn-icon" title="تبديل الوضع الفاتح/الداكن">☀️</button>
         <button id="logoutBtn" class="btn btn-icon" title="تسجيل الخروج">خروج</button>
       </div>
@@ -2874,7 +2883,6 @@ function openApiModal() {
   document.getElementById("apiUrlInput").value = getApiUrl();
   document.getElementById("apiModal").classList.remove("hidden");
 }
-document.getElementById("apiConfigBtn").addEventListener("click", openApiModal);
 document.getElementById("bannerConnectBtn").addEventListener("click", openApiModal);
 document.getElementById("closeApiBtn").addEventListener("click", () => document.getElementById("apiModal").classList.add("hidden"));
 document.getElementById("saveApiBtn").addEventListener("click", () => {
