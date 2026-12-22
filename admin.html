@@ -217,6 +217,7 @@ main.view-in{animation:viewIn .34s var(--ease)}
 /* Home */
 .hero{position:relative;overflow:hidden;background:radial-gradient(120% 160% at 100% 0,rgba(250,204,21,.20),transparent 55%),radial-gradient(90% 140% at 0 100%,rgba(220,38,38,.16),transparent 60%),var(--card);padding:24px 20px}
 .hero h1{margin:4px 0 16px;font-size:27px;font-weight:700;line-height:1.3;text-wrap:balance}
+body.txtEdit main *:hover{outline:1px dashed var(--gold);cursor:text}
 .sec-h{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px}
 .home-cols{display:grid;gap:14px}@media(min-width:860px){.home-cols{grid-template-columns:1fr 1fr;align-items:start}}
 .row-item{display:flex;align-items:center;gap:11px;width:100%;padding:10px;border:0;background:none;color:var(--fg);border-radius:16px;cursor:pointer;text-align:start;transition:background .18s}
@@ -418,6 +419,7 @@ html.acc .btn-gold{background:var(--gold);border-color:var(--gold);color:var(--g
     </main>
 
     <main id="settingsView" class="hidden pad stack"></main>
+    <main id="pageView" class="hidden pad stack"></main>
 
     <main id="tplView" class="hidden pad stack">
       <div><h2 style="margin:0;font-size:21px">القوالب</h2><div class="sub-muted">احفظ اليوم أو الوجبة مرة، واستخدمها مع أي عميل</div></div>
@@ -1164,6 +1166,7 @@ function renderOverview() {
     if (state.filter === "nodiet" && (hasDiet(c) || !isCurrent(c))) return false;
     if (state.filter === "inactive" && st.key !== "expired" && st.key !== "nodate") return false;
     if (state.filter === "soonN") { const dl = daysLeft(c); if (dl === null || dl < 0 || dl > (Number(PREFS.soonDays) || 7)) return false; }
+    if (String(state.filter).startsWith("cu_")) { const m = KPI_CAT[state.filter]; if (m && !m.fn(c)) return false; }
     if (state.filter === "noacc" && c.hasAccount) return false;
     if (state.filter === "draft" && !changedFields(c).length) return false;
     if (q && !(c.name.toLowerCase().includes(q) || c.code.toLowerCase().includes(q) || uname(c).includes(q) || String(c.phone||"").includes(q))) return false;
@@ -2071,7 +2074,7 @@ const IC = {
   play: svgI('<path d="M8 5.500v13l11-6.500z" fill="currentColor"/>')
 };
 const $ = id => document.getElementById(id);
-const VIEWS = { home:"homeView", overview:"overviewView", library:"libView", templates:"tplView", settings:"settingsView", profile:"profileView" };
+const VIEWS = { home:"homeView", overview:"overviewView", library:"libView", templates:"tplView", settings:"settingsView", page:"pageView", profile:"profileView" };
 let TEMPLATES = [], tplOn = false, accOn = false;
 // ---------- حسابات العملاء ----------
 const CREDS = {}; // الباسورد بيفضل في الصفحة دي بس لحد ما تقفلها، عشان رسالة الواتساب
@@ -2147,9 +2150,10 @@ function showView(v, fromPop) {
     el.classList.toggle("hidden", !on); el.classList.remove("view-in");
     if (on) { void el.offsetWidth; el.classList.add("view-in"); }
   });
-  document.querySelectorAll("[data-nav]").forEach(b => { const on = b.dataset.nav === (v === "profile" ? "overview" : v); b.classList.toggle("active", on); if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
+  document.querySelectorAll("[data-nav]").forEach(b => { const on = b.dataset.nav === (v === "profile" ? "overview" : v === "page" ? state.pageId : v); b.classList.toggle("active", on); if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
   if (!fromPop) { try { history.pushState({ v, code: state.selectedCode }, ""); } catch(e){} }
   if (v === "settings") renderSettingsView();
+  if (v === "page") renderPageView();
   if (v !== "profile") { renderOverview(); window.scrollTo({ top:0 }); }
 }
 window.addEventListener("popstate", e => {
@@ -2942,7 +2946,7 @@ const PREF_DEFAULTS = {
   theme:"", ts:0, accent:"", fs:100, radius:16, name:"كوتش عمر عتلم", hello:"أهلاً يا كوتش عمر", title:"OA Coaching", logo:"",
   homeOrder:["drafts","noacc","need","soon","cks"], homeHide:[], kpiHide:[], soonDays:7,
   kpiOrder:["all","active","expired","injury","inactive","soonN","nowork","nodiet","noacc","draft","nodate"], kpiOn:["all","active","expired","injury"], rows:7, heroHide:false, heroBtnsHide:false,
-  navOrder:["home","overview","library","templates","settings"], navHide:[], tabHide:[],
+  navOrder:["home","overview","library","templates","settings"], navHide:[], tabHide:[], texts:{}, customKpis:[], pages:[],
   defPkg:"3 Months", defCur:"EGP", defMsg:"أهلاً بك في OA Coaching 💪 جاهزين لأقوى نتيجة!", defForm:"APPLICATION"
 };
 const HOME_SECS = { drafts:"مسودات ماتبعتتش", noacc:"عملاء من غير يوزر وباسورد", need:"محتاجين برنامج", soon:"تجديد الاشتراك", cks:"آخر المتابعات" };
@@ -2951,16 +2955,46 @@ const NAV_NAMES = { home:"الرئيسية", overview:"العملاء", library:
 const TAB_NAMES = { overview:"الملف والتقييم", calories:"السعرات", diet:"الدايت", workout:"التمرين", progress:"المتابعة" };
 const ACCENTS = ["#facc15","#22c55e","#38bdf8","#f43f5e","#a855f7","#fb923c","#14b8a6","#e5e7eb"];
 let PREFS = loadPrefs();
-function loadPrefs() {
+function loadPrefs(src) {
   let p = {};
-  try { p = JSON.parse(localStorage.getItem(LS_PREFS) || "{}") || {}; } catch(e) {}
+  if (src) p = src; else try { p = JSON.parse(localStorage.getItem(LS_PREFS) || "{}") || {}; } catch(e) {}
   const o = Object.assign({}, PREF_DEFAULTS, p);
-  ["homeOrder","navOrder"].forEach(k => { const d = PREF_DEFAULTS[k]; o[k] = (Array.isArray(o[k]) ? o[k] : d).filter(x => d.includes(x)); d.forEach(x => { if (!o[k].includes(x)) o[k].push(x); }); });
-  { const d = PREF_DEFAULTS.kpiOrder; o.kpiOrder = (Array.isArray(o.kpiOrder) ? o.kpiOrder : d).filter(x => d.includes(x)); d.forEach(x => { if (!o.kpiOrder.includes(x)) o.kpiOrder.push(x); }); if (!Array.isArray(o.kpiOn)) o.kpiOn = PREF_DEFAULTS.kpiOn.slice(); o.kpiOn = o.kpiOn.filter(x => d.includes(x)); o.soonDays = Math.max(1, Math.min(60, Number(o.soonDays) || 7)); }
+  if (!o.texts || typeof o.texts !== "object" || Array.isArray(o.texts)) o.texts = {};
+  o.customKpis = (Array.isArray(o.customKpis) ? o.customKpis : []).filter(k => k && k.id && /^cu_/.test(k.id));
+  o.pages = (Array.isArray(o.pages) ? o.pages : []).filter(k => k && k.id && /^pg_/.test(k.id));
+  syncCustomKpis(o);
+  const navAll = PREF_DEFAULTS.navOrder.concat(o.pages.map(x => x.id)), kpiAll = PREF_DEFAULTS.kpiOrder.concat(o.customKpis.map(x => x.id));
+  const fix = (arr, d) => { arr = (Array.isArray(arr) ? arr : d).filter(x => d.includes(x)); d.forEach(x => { if (!arr.includes(x)) arr.push(x); }); return arr; };
+  o.homeOrder = fix(o.homeOrder, PREF_DEFAULTS.homeOrder);
+  o.navOrder = fix(o.navOrder, navAll);
+  o.kpiOrder = fix(o.kpiOrder, kpiAll);
+  if (!Array.isArray(o.kpiOn)) o.kpiOn = PREF_DEFAULTS.kpiOn.slice();
+  o.kpiOn = o.kpiOn.filter(x => kpiAll.includes(x));
+  o.soonDays = Math.max(1, Math.min(60, Number(o.soonDays) || 7));
   ["homeHide","kpiHide","navHide","tabHide"].forEach(k => { if (!Array.isArray(o[k])) o[k] = []; });
   o.ts = Number(o.ts) || 0;
   o.navHide = o.navHide.filter(x => x !== "settings" && x !== "home");
   return o;
+}
+function syncCustomKpis(o) {
+  Object.keys(KPI_CAT).filter(k => k.startsWith("cu_")).forEach(k => delete KPI_CAT[k]);
+  (o.customKpis || []).forEach(k => {
+    KPI_CAT[k.id] = { n: k.name || "كارت", col: k.color || "var(--gold)", f: k.id, fn: c => {
+      const st = getStatus(c).key, d = k.cond || {};
+      if (d.st === "active" && st !== "active" && st !== "soon") return false;
+      if (d.st === "inactive" && st !== "expired" && st !== "nodate") return false;
+      if (d.st === "expired" && st !== "expired") return false;
+      if (d.st === "nodate" && st !== "nodate") return false;
+      if (d.st === "within") { const dl = daysLeft(c); if (dl === null || dl < 0 || dl > (Number(d.n) || 7)) return false; }
+      if (d.pkg && c.pkg !== d.pkg) return false;
+      if (d.nowork && (hasWorkout(c) || !isCurrent(c))) return false;
+      if (d.nodiet && (hasDiet(c) || !isCurrent(c))) return false;
+      if (d.noacc && c.hasAccount) return false;
+      if (d.injury && !c.injury) return false;
+      if (d.draft && !changedFields(c).length) return false;
+      return true;
+    } };
+  });
 }
 function savePrefs(fromServer) {
   if (!fromServer) PREFS.ts = Date.now();
@@ -3019,23 +3053,25 @@ function applyPrefs() {
   const h1 = document.querySelector("#homeView .hero h1"); if (h1) h1.textContent = p.hello || PREF_DEFAULTS.hello;
   document.title = p.title || "OA Coaching";
   document.querySelectorAll('img[src="oa-logo.png"],img[data-userlogo]').forEach(i => { i.dataset.userlogo = "1"; i.src = p.logo || "oa-logo.png"; });
-  buildNav(); renderKpis();
+  buildNav(); renderKpis(); scheduleTexts();
   if (state && state.view === "home" && typeof renderHome === "function" && CLIENTS.length) renderHome();
 }
 function buildNav() {
   const all = { home:["home","الرئيسية",IC.home], overview:["overview","العملاء",IC.users], library:["library","المكتبة",IC.dumb], templates:["templates","القوالب",IC.layers], settings:["settings","الإعدادات",IC.gear] };
-  const nav = PREFS.navOrder.filter(k => !PREFS.navHide.includes(k)).map(k => all[k]);
+  PREFS.pages.forEach(pg => { all[pg.id] = [pg.id, pg.title || "صفحة", pg.icon || "📄"]; });
+  const nav = PREFS.navOrder.filter(k => !PREFS.navHide.includes(k) && all[k]).map(k => all[k]);
   $("sideNav").innerHTML = nav.map(n => `<button class="nav-a" data-nav="${n[0]}">${n[2]}<span>${n[1]}</span><span class="cnt num"></span></button>`).join("");
   const btn = n => `<button data-nav="${n[0]}">${n[2]}${n[1]}</button>`, half = Math.ceil(nav.length / 2);
   $("botNav").innerHTML = nav.slice(0, half).map(btn).join("") + `<button data-pal>${IC.search}بحث</button>` + nav.slice(half).map(btn).join("");
-  document.querySelectorAll("[data-nav]").forEach(b => b.addEventListener("click", () => showView(b.dataset.nav)));
+  document.querySelectorAll("[data-nav]").forEach(b => b.addEventListener("click", () => { const k = b.dataset.nav; if (k.startsWith("pg_")) { state.pageId = k; showView("page"); } else showView(k); }));
   document.querySelectorAll("[data-pal]").forEach(b => b.addEventListener("click", openPalette));
-  const cur = state.view === "profile" ? "overview" : state.view;
+  const cur = state.view === "profile" ? "overview" : state.view === "page" ? state.pageId : state.view;
   document.querySelectorAll("[data-nav]").forEach(b => b.classList.toggle("active", b.dataset.nav === cur));
   if (typeof renderNavCounts === "function") renderNavCounts();
 }
 function moveIn(arr, key, d) { const i = arr.indexOf(key), j = i + d; if (i < 0 || j < 0 || j >= arr.length) return; [arr[i], arr[j]] = [arr[j], arr[i]]; }
 function toggleIn(arr, key, on) { const i = arr.indexOf(key); if (on && i >= 0) arr.splice(i, 1); else if (!on && i < 0) arr.push(key); }
+function NAV_NAMES2() { const o = Object.assign({}, NAV_NAMES); PREFS.pages.forEach(p => o[p.id] = (p.icon || "📄") + " " + p.title); return o; }
 function KPI_NAMES2() { const o = {}; Object.keys(KPI_CAT).forEach(k => o[k] = kpiName(k)); return o; }
 function renderSettingsView() {
   const p = PREFS, box = $("settingsView");
@@ -3076,8 +3112,35 @@ function renderSettingsView() {
     <label style="display:flex;align-items:center;gap:8px;margin:0"><input type="checkbox" data-flag="heroBtnsHide" ${p.heroBtnsHide ? "checked" : ""} style="width:18px;height:18px">اخفي زراري «عميل جديد» و«دوّر» من الكارت</label>
   </section>
 
+
+  <section class="card stack"><div class="sec-h">✏️ تعديل أي كلمة في البرنامج</div>
+    <div class="sub-muted">دوس الزرار، وبعدها دوس على أي كلمة أو عنوان أو زرار في أي صفحة واكتب الاسم الجديد.</div>
+    <div class="actions"><button class="btn btn-gold" data-act="txtEdit">✏️ ابدأ وضع التعديل</button></div>
+    ${Object.keys(p.texts).length ? `<div><label class="lbl">اللي اتعدّل (${Object.keys(p.texts).length})</label>${Object.entries(p.texts).map(([k, v]) => `<div class="row-item" style="cursor:default;gap:8px"><span class="m"><span class="sub-muted trunc" style="display:block">${esc(k)}</span><b class="trunc" style="display:block">${esc(v)}</b></span><button class="btn" data-txtdel="${esc(k)}">رجّع</button></div>`).join("")}</div>` : ""}
+  </section>
+
+  <section class="card stack"><div class="sec-h">🔢 كروت أرقام مخصصة</div>
+    <div class="sub-muted">اعمل كارت بالشروط اللي تعوزها، ويظهر في الرئيسية وتقدر ترتبه وتخفيه من «كروت الأرقام» فوق.</div>
+    ${p.customKpis.map(k => `<div class="row-item" style="cursor:default;gap:8px"><b style="flex:1">${esc(k.name)}</b><button class="btn" data-cued="${k.id}">تعديل</button><button class="btn" data-cudel="${k.id}" style="color:var(--red)">حذف</button></div>`).join("")}
+    <div id="cuForm" class="stack" style="background:var(--card-2);padding:12px;border-radius:12px">
+      <div class="grid-2"><div><label class="lbl">اسم الكارت</label><input id="cuName" placeholder="مثلاً: باقة 3 شهور هتخلص"></div>
+      <div><label class="lbl">اللون</label><select id="cuCol">${[["var(--gold)","أصفر/لون التمييز"],["var(--green)","أخضر"],["var(--red)","أحمر"],["var(--sky)","أزرق"],["var(--fg)","عادي"]].map(([v,n]) => `<option value="${v}">${n}</option>`).join("")}</select></div></div>
+      <div class="grid-2"><div><label class="lbl">حالة الاشتراك</label><select id="cuSt">${[["","أي حالة"],["active","نشط"],["within","هيخلص خلال..."],["expired","منتهي"],["inactive","مش نشط"],["nodate","بدون تاريخ"]].map(([v,n]) => `<option value="${v}">${n}</option>`).join("")}</select></div>
+      <div><label class="lbl">عدد الأيام (لو «هيخلص خلال»)</label><input id="cuN" type="number" min="1" max="365" value="7"></div></div>
+      <div><label class="lbl">الباقة</label><select id="cuPkg"><option value="">أي باقة</option>${["1 Month","2 Months","3 Months","6 Months"].map(x => `<option>${x}</option>`).join("")}</select></div>
+      <div style="display:flex;flex-wrap:wrap;gap:6px 16px">${[["nowork","محتاج تمرين"],["nodiet","محتاج دايت"],["noacc","من غير حساب"],["injury","فيه إصابة"],["draft","فيه مسودة"]].map(([v,n]) => `<label style="display:flex;align-items:center;gap:6px;margin:0"><input type="checkbox" data-cuc="${v}" style="width:18px;height:18px">${n}</label>`).join("")}</div>
+      <div class="actions"><button class="btn btn-gold" id="cuSave">➕ حفظ الكارت</button><span class="sub-muted" id="cuCount"></span></div>
+    </div>
+  </section>
+
+  <section class="card stack"><div class="sec-h">📄 صفحات جديدة</div>
+    <div class="sub-muted">اعمل أي صفحة (ملاحظات، لينكات، تشيك ليست...) وبتظهر في القايمة، وتقدر ترتبها أو تخفيها من «القايمة».</div>
+    ${p.pages.map(g => `<div class="row-item" style="cursor:default;gap:8px"><b style="flex:1">${esc(g.icon || "📄")} ${esc(g.title)}</b><button class="btn" data-pgopen="${g.id}">فتح</button><button class="btn" data-pgdel="${g.id}" style="color:var(--red)">حذف</button></div>`).join("")}
+    <div class="actions"><button class="btn btn-gold" data-act="pgNew">➕ صفحة جديدة</button></div>
+  </section>
+
   <section class="card stack"><div class="sec-h">🧭 القايمة (تحت/جنب)</div>
-    <div class="sub-muted">الرئيسية والإعدادات ثابتين</div>${orderList("nav", p.navOrder, p.navHide, NAV_NAMES, ["home","settings"])}
+    <div class="sub-muted">الرئيسية والإعدادات ثابتين</div>${orderList("nav", p.navOrder, p.navHide, NAV_NAMES2(), ["home","settings"])}
   </section>
 
   <section class="card stack"><div class="sec-h">👤 صفحة العميل</div>
@@ -3135,8 +3198,30 @@ function bindSettings(box) {
     }; img.src = fr.result; };
     fr.readAsDataURL(f);
   });
+
+  box.querySelectorAll("[data-txtdel]").forEach(b => b.addEventListener("click", () => { delete PREFS.texts[b.dataset.txtdel]; rerender(); applyTexts(true); }));
+  box.querySelectorAll("[data-cudel]").forEach(b => b.addEventListener("click", () => { if (!confirm("تحذف الكارت ده؟")) return; PREFS.customKpis = PREFS.customKpis.filter(k => k.id !== b.dataset.cudel); PREFS.kpiOn = PREFS.kpiOn.filter(x => x !== b.dataset.cudel); PREFS.kpiOrder = PREFS.kpiOrder.filter(x => x !== b.dataset.cudel); PREFS = loadPrefs(PREFS); rerender(); }));
+  let cuEdit = null;
+  const cuRead = () => { const g = id => $(id).value, cond = { st: g("cuSt"), n: Number(g("cuN")) || 7, pkg: g("cuPkg") }; box.querySelectorAll("[data-cuc]").forEach(x => { if (x.checked) cond[x.dataset.cuc] = true; }); return { name: g("cuName").trim(), color: g("cuCol"), cond }; };
+  const cuPreview = () => { const d = cuRead(); syncCustomKpis({ customKpis: [{ id: "cu_prev", name: d.name, color: d.color, cond: d.cond }] }); $("cuCount").textContent = "هيطلع: " + CLIENTS.filter(KPI_CAT.cu_prev.fn).length + " عميل"; syncCustomKpis(PREFS); };
+  box.querySelectorAll("#cuForm input,#cuForm select").forEach(x => x.addEventListener("input", cuPreview)); cuPreview();
+  box.querySelectorAll("[data-cued]").forEach(b => b.addEventListener("click", () => {
+    const k = PREFS.customKpis.find(x => x.id === b.dataset.cued); if (!k) return; cuEdit = k.id; const d = k.cond || {};
+    $("cuName").value = k.name; $("cuCol").value = k.color; $("cuSt").value = d.st || ""; $("cuN").value = d.n || 7; $("cuPkg").value = d.pkg || "";
+    box.querySelectorAll("[data-cuc]").forEach(x => x.checked = !!d[x.dataset.cuc]); cuPreview(); $("cuForm").scrollIntoView({ behavior: "smooth", block: "center" });
+  }));
+  $("cuSave").addEventListener("click", () => {
+    const d = cuRead(); if (!d.name) { toast("اكتب اسم الكارت"); return; }
+    if (cuEdit) { const k = PREFS.customKpis.find(x => x.id === cuEdit); Object.assign(k, d); }
+    else { const id = "cu_" + Date.now().toString(36); PREFS.customKpis.push(Object.assign({ id }, d)); PREFS.kpiOrder.push(id); PREFS.kpiOn.push(id); }
+    PREFS = loadPrefs(PREFS); rerender(); toast("✅ الكارت اتحفظ وظهر في الرئيسية");
+  });
+  box.querySelectorAll("[data-pgopen]").forEach(b => b.addEventListener("click", () => { state.pageId = b.dataset.pgopen; showView("page"); }));
+  box.querySelectorAll("[data-pgdel]").forEach(b => b.addEventListener("click", () => { if (!confirm("تحذف الصفحة دي بمحتواها؟")) return; PREFS.pages = PREFS.pages.filter(x => x.id !== b.dataset.pgdel); PREFS.navOrder = PREFS.navOrder.filter(x => x !== b.dataset.pgdel); PREFS = loadPrefs(PREFS); rerender(); }));
   box.querySelectorAll("[data-act]").forEach(b => b.addEventListener("click", () => {
     const a = b.dataset.act;
+    if (a === "txtEdit") { startTextEdit(); return; }
+    if (a === "pgNew") { const id = "pg_" + Date.now().toString(36); PREFS.pages.push({ id, title: "صفحة جديدة", icon: "📄", body: "" }); PREFS.navOrder.push(id); PREFS = loadPrefs(PREFS); savePrefs(); applyPrefs(); state.pageId = id; state.pageEdit = true; showView("page"); return; }
     if (a === "logoReset") { PREFS.logo = ""; rerender(); }
     else if (a === "api") openApiModal();
     else if (a === "export") { const t = JSON.stringify(PREFS); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast("✅ اتنسخت"), () => prompt("انسخ الإعدادات:", t)); }
@@ -3144,6 +3229,78 @@ function bindSettings(box) {
     else if (a === "reset") { if (!confirm("ترجّع كل الإعدادات للأصل؟")) return; PREFS = Object.assign({}, PREF_DEFAULTS); rerender(); toast("اتـرجّعت"); }
   }));
 }
+
+
+// ---------- صفحات مخصصة ----------
+function linkify(t) { return esc(t).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener" style="color:var(--gold);text-decoration:underline">$1</a>'); }
+function renderPageView() {
+  const box = $("pageView"), pg = PREFS.pages.find(x => x.id === state.pageId);
+  if (!pg) { box.innerHTML = '<div class="card">الصفحة مش موجودة</div>'; return; }
+  if (state.pageEdit) {
+    box.innerHTML = `<div class="card stack"><div class="sec-h">✏️ تعديل الصفحة</div>
+      <div class="grid-2"><div><label class="lbl">العنوان</label><input id="pgT" value="${esc(pg.title)}"></div><div><label class="lbl">أيقونة (إيموجي)</label><input id="pgI" value="${esc(pg.icon || "📄")}" maxlength="4"></div></div>
+      <div><label class="lbl">المحتوى (سطر # للعنوان، - للنقط، [ ] للمربعات، لينكات بتتفتح)</label><textarea id="pgB" rows="14" style="width:100%;font-family:inherit">${esc(pg.body || "")}</textarea></div>
+      <div class="actions"><button class="btn btn-gold" id="pgS">حفظ</button><button class="btn" id="pgC">إلغاء</button></div></div>`;
+    $("pgS").onclick = () => { pg.title = $("pgT").value.trim() || "صفحة"; pg.icon = $("pgI").value.trim() || "📄"; pg.body = $("pgB").value; state.pageEdit = false; savePrefs(); applyPrefs(); renderPageView(); };
+    $("pgC").onclick = () => { state.pageEdit = false; renderPageView(); };
+    return;
+  }
+  const lines = String(pg.body || "").split("\n").map((l, i) => {
+    if (/^#\s/.test(l)) return `<h3 style="margin:10px 0 2px">${linkify(l.slice(2))}</h3>`;
+    if (/^\[( |x)\]\s/i.test(l)) { const on = /^\[x\]/i.test(l); return `<label style="display:flex;gap:8px;align-items:center;margin:4px 0"><input type="checkbox" data-pgchk="${i}" ${on ? "checked" : ""} style="width:18px;height:18px"><span style="${on ? "text-decoration:line-through;opacity:.6" : ""}">${linkify(l.slice(4))}</span></label>`; }
+    if (/^-\s/.test(l)) return `<div style="margin:3px 0">• ${linkify(l.slice(2))}</div>`;
+    return l.trim() ? `<div style="margin:3px 0">${linkify(l)}</div>` : '<div style="height:8px"></div>';
+  }).join("");
+  box.innerHTML = `<div style="display:flex;align-items:center;gap:8px"><h2 style="margin:0;font-size:21px;flex:1">${esc(pg.icon || "📄")} ${esc(pg.title)}</h2><button class="btn" id="pgE">✏️ تعديل</button></div><div class="card" style="line-height:1.8">${lines || '<span class="sub-muted">الصفحة فاضية، دوس تعديل واكتب.</span>'}</div>`;
+  $("pgE").onclick = () => { state.pageEdit = true; renderPageView(); };
+  box.querySelectorAll("[data-pgchk]").forEach(c => c.addEventListener("change", () => {
+    const ls = String(pg.body).split("\n"), i = Number(c.dataset.pgchk); ls[i] = (c.checked ? "[x] " : "[ ] ") + ls[i].slice(4); pg.body = ls.join("\n"); savePrefs(); renderPageView();
+  }));
+}
+
+// ---------- تعديل أي نص ----------
+const TXT_ORIG = new WeakMap();
+let TXT_EDIT = false, _txtT = null;
+function applyTexts(restore) {
+  const map = PREFS.texts || {}, w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, { acceptNode: n => { const t = n.parentElement; return !t || /^(SCRIPT|STYLE|TEXTAREA|INPUT)$/.test(t.tagName) || t.closest("[data-notxt]") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT; } });
+  let n;
+  while ((n = w.nextNode())) {
+    const cur = n.nodeValue, orig = TXT_ORIG.has(n) && TXT_ORIG.get(n).shown === cur ? TXT_ORIG.get(n).orig : cur, key = orig.trim();
+    if (!key) continue;
+    if (map[key] !== undefined && map[key] !== "") { const nv = orig.replace(key, map[key]); if (nv !== cur) { n.nodeValue = nv; } TXT_ORIG.set(n, { orig, shown: nv }); }
+    else if (TXT_ORIG.has(n) && TXT_ORIG.get(n).orig !== cur) { n.nodeValue = TXT_ORIG.get(n).orig; TXT_ORIG.delete(n); }
+  }
+}
+function scheduleTexts() { if (!Object.keys(PREFS.texts || {}).length) return; clearTimeout(_txtT); _txtT = setTimeout(() => { mo.disconnect(); applyTexts(); mo.observe(document.body, { childList: true, subtree: true, characterData: true }); }, 60); }
+const mo = new MutationObserver(scheduleTexts);
+mo.observe(document.body, { childList: true, subtree: true, characterData: true });
+function startTextEdit() {
+  TXT_EDIT = true; document.body.classList.add("txtEdit");
+  let bar = $("txtBar"); if (!bar) { bar = document.createElement("div"); bar.id = "txtBar"; bar.dataset.notxt = "1"; bar.style.cssText = "position:fixed;left:8px;right:8px;bottom:70px;z-index:99999;background:var(--gold);color:var(--gold-fg,#000);padding:12px;border-radius:14px;display:flex;gap:10px;align-items:center;font-weight:700;box-shadow:0 6px 24px #0008"; bar.innerHTML = '<span style="flex:1">✏️ دوس على أي كلمة عشان تغيّرها</span><button id="txtDone" style="background:#000;color:#fff;border:0;border-radius:10px;padding:8px 16px;font-weight:700">تم</button>'; document.body.appendChild(bar); }
+  bar.style.display = "flex"; $("txtDone").onclick = stopTextEdit;
+  showView("home");
+}
+function stopTextEdit() { TXT_EDIT = false; document.body.classList.remove("txtEdit"); const b = $("txtBar"); if (b) b.style.display = "none"; if (state.view === "settings") renderSettingsView(); }
+function textNodeAt(e) {
+  let r = null;
+  if (document.caretRangeFromPoint) r = document.caretRangeFromPoint(e.clientX, e.clientY);
+  else if (document.caretPositionFromPoint) { const c = document.caretPositionFromPoint(e.clientX, e.clientY); if (c) { r = document.createRange(); r.setStart(c.offsetNode, c.offset); } }
+  let n = r && r.startContainer;
+  if (n && n.nodeType === 3 && n.nodeValue.trim()) return n;
+  const t = e.target; if (!t || !t.childNodes) return null;
+  for (const c of t.childNodes) if (c.nodeType === 3 && c.nodeValue.trim()) return c;
+  return null;
+}
+document.addEventListener("click", e => {
+  if (!TXT_EDIT) return;
+  if (e.target.closest("#txtBar")) return;
+  e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+  const n = textNodeAt(e); if (!n) { toast("دوس على كلمة مكتوبة"); return; }
+  const rec = TXT_ORIG.get(n), orig = rec && rec.shown === n.nodeValue ? rec.orig : n.nodeValue, key = orig.trim();
+  const v = prompt("اكتب الاسم الجديد (سيبه فاضي عشان ترجّع الأصلي):", n.nodeValue.trim()); if (v === null) return;
+  if (v.trim() === "" || v.trim() === key) delete PREFS.texts[key]; else PREFS.texts[key] = v.trim();
+  savePrefs(); mo.disconnect(); applyTexts(); mo.observe(document.body, { childList: true, subtree: true, characterData: true });
+}, true);
 
 // ==================== BOOT ====================
 (async function boot() {
