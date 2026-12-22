@@ -218,6 +218,21 @@ main.view-in{animation:viewIn .34s var(--ease)}
 .hero{position:relative;overflow:hidden;background:radial-gradient(120% 160% at 100% 0,rgba(250,204,21,.20),transparent 55%),radial-gradient(90% 140% at 0 100%,rgba(220,38,38,.16),transparent 60%),var(--card);padding:24px 20px}
 .hero h1{margin:4px 0 16px;font-size:27px;font-weight:700;line-height:1.3;text-wrap:balance}
 #themeBtn{display:none !important}
+body:not(.vEdit) .v-hide{display:none !important}
+body.vEdit .v-hide{opacity:.3}
+body.vEdit{padding-bottom:44vh}
+body.vEdit [data-vb]{position:relative;outline:1px dashed #888}
+body.vEdit [data-vsel]{outline:3px solid #22c55e !important}
+.vchip{position:absolute;z-index:60;width:26px;height:26px;border-radius:50%;background:#111;color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;line-height:1;border:1px solid #666;cursor:pointer;direction:ltr}
+.vc-a{top:3px;left:3px}.vc-b{bottom:3px;left:3px}
+#vBar{position:fixed;left:0;right:0;bottom:0;z-index:99998;background:#0b0b0f;border-top:2px solid #dc2626;padding:8px;display:none;max-height:42vh;overflow:auto}
+#vBar .vb-top{display:flex;align-items:center;gap:8px;color:#fff;margin-bottom:6px}
+#vBar .vb-row{display:flex;gap:6px;overflow-x:auto;padding:4px 0}
+#vBar button,#vBar .vb-l{flex:0 0 auto;background:#1c1c24;color:#fff;border:1px solid #444;border-radius:10px;padding:8px 12px;font-weight:700;font-size:13px;white-space:nowrap}
+#vBar .vb-done{background:#22c55e;color:#000}
+#vBar .vb-l{display:flex;align-items:center;gap:6px}#vBar input[type=color]{width:28px;height:24px;padding:0;border:0;background:none}
+#vBar .vb-hint{color:#aaa;font-size:12px;margin-top:2px}
+.big-edit{display:block;width:100%;border:0;border-radius:22px;padding:34px 16px;font-size:22px;font-weight:800;cursor:pointer}
 body.txtEdit main *:hover{outline:1px dashed var(--gold);cursor:text}
 .sec-h{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px}
 .home-cols{display:grid;gap:14px}@media(min-width:860px){.home-cols{grid-template-columns:1fr 1fr;align-items:start}}
@@ -2948,7 +2963,7 @@ const PREF_DEFAULTS = {
   theme:"", ts:0, accent:"", fs:100, radius:16, name:"كوتش عمر عتلم", hello:"أهلاً يا كوتش عمر", title:"OA Coaching", logo:"",
   homeOrder:["drafts","noacc","need","soon","cks"], homeHide:[], kpiHide:[], soonDays:7,
   kpiOrder:["all","active","expired","injury","inactive","soonN","nowork","nodiet","noacc","draft","nodate"], kpiOn:["all","active","expired","injury"], rows:7, heroHide:false, heroBtnsHide:false,
-  navOrder:["home","overview","library","templates","settings"], navHide:[], tabHide:[], texts:{}, customKpis:[], pages:[], lang:"ar",
+  navOrder:["home","overview","library","templates","settings"], navHide:[], tabHide:[], texts:{}, customKpis:[], pages:[], lang:"ar", ui:{items:{},add:[]},
   defPkg:"3 Months", defCur:"EGP", defMsg:"أهلاً بك في OA Coaching 💪 جاهزين لأقوى نتيجة!", defForm:"APPLICATION"
 };
 const HOME_SECS = { drafts:"مسودات ماتبعتتش", noacc:"عملاء من غير يوزر وباسورد", need:"محتاجين برنامج", soon:"تجديد الاشتراك", cks:"آخر المتابعات" };
@@ -2973,6 +2988,7 @@ function loadPrefs(src) {
   if (!Array.isArray(o.kpiOn)) o.kpiOn = PREF_DEFAULTS.kpiOn.slice();
   o.kpiOn = o.kpiOn.filter(x => kpiAll.includes(x));
   o.lang = o.lang === "en" ? "en" : "ar";
+  if (!o.ui || typeof o.ui !== "object") o.ui = {}; if (!o.ui.items || typeof o.ui.items !== "object") o.ui.items = {}; if (!Array.isArray(o.ui.add)) o.ui.add = [];
   o.soonDays = Math.max(1, Math.min(60, Number(o.soonDays) || 7));
   ["homeHide","kpiHide","navHide","tabHide"].forEach(k => { if (!Array.isArray(o[k])) o[k] = []; });
   o.ts = Number(o.ts) || 0;
@@ -3088,6 +3104,10 @@ function renderSettingsView() {
   const chk = (kind, keys, hidden, names) => keys.map(k => `<label style="display:flex;align-items:center;gap:8px;margin:0;padding:6px 0"><input type="checkbox" data-show="${kind}" data-k="${k}" ${hidden.includes(k) ? "" : "checked"} style="width:18px;height:18px"><span>${names[k]}</span></label>`).join("");
   const isLight = document.documentElement.classList.contains("light");
   box.innerHTML = `
+  <div class="stack" style="gap:12px">
+    <button class="big-edit" data-act="vCoach" style="background:#dc2626;color:#fff">🖌 تعديل واجهة الكوتش</button>
+    <button class="big-edit" data-act="vClient" style="background:#facc15;color:#000">🖌 تعديل واجهة العميل</button>
+  </div>
   <div><h2 style="margin:0;font-size:21px">الإعدادات</h2><div class="sub-muted">كل التعديلات بتتحفظ على الجهاز ده وبتتطبق فوراً</div></div>
 
   <section class="card stack"><div class="sec-h">🎨 الشكل</div>
@@ -3227,7 +3247,8 @@ function bindSettings(box) {
   box.querySelectorAll("[data-pgdel]").forEach(b => b.addEventListener("click", () => { if (!confirm("تحذف الصفحة دي بمحتواها؟")) return; PREFS.pages = PREFS.pages.filter(x => x.id !== b.dataset.pgdel); PREFS.navOrder = PREFS.navOrder.filter(x => x !== b.dataset.pgdel); PREFS = loadPrefs(PREFS); rerender(); }));
   box.querySelectorAll("[data-act]").forEach(b => b.addEventListener("click", () => {
     const a = b.dataset.act;
-    if (a === "txtEdit") { startTextEdit(); return; }
+    if (a === "txtEdit" || a === "vCoach") { startVisualEdit(); return; }
+    if (a === "vClient") { toast("واجهة العميل بتتفعل لما تفتح اللاب (تعديل تطبيق العميل نفسه)"); return; }
     if (a === "pgNew") { const id = "pg_" + Date.now().toString(36); PREFS.pages.push({ id, title: "صفحة جديدة", icon: "📄", body: "" }); PREFS.navOrder.push(id); PREFS = loadPrefs(PREFS); savePrefs(); applyPrefs(); state.pageId = id; state.pageEdit = true; showView("page"); return; }
     if (a === "logoReset") { PREFS.logo = ""; rerender(); }
     else if (a === "api") openApiModal();
@@ -3277,7 +3298,7 @@ const EN_DICT = {
 "+ إضافة تمرين":"+ Add exercise","+ إضافة عميل جديد":"+ Add new client","+ تسجيل وزن":"+ Log weight","+ عميل":"+ Client","➕ اطلب اختبار جديد":"➕ Request new assessment","✅ اعتمدها كهدف للعميل":"✅ Set as client's target","📤 ابعت للعميل":"📤 Send to client","⚖️ سجّل وزنه":"⚖️ Logged weight",
 "الإعدادات (كل التعديلات بتتحفظ على الجهاز ده وبتتطبق فوراً)":"Settings",
 "كل التعديلات بتتحفظ على الجهاز ده وبتتطبق فوراً":"All changes are saved on this device and apply instantly",
-"🎨 الشكل":"🎨 Appearance","🌙 داكن":"🌙 Dark","☀️ فاتح":"☀️ Light","🪪 الهوية":"🪪 Identity","🏠 الصفحة الرئيسية":"🏠 Home page","🧭 القايمة (تحت/جنب)":"🧭 Menu (bottom/side)","👤 صفحة العميل":"👤 Client page","➕ عميل جديد: القيم الافتراضية":"➕ New client: defaults","⚙️ متقدم":"⚙️ Advanced","✏️ تعديل أي كلمة في البرنامج":"✏️ Edit any word in the app","✏️ ابدأ وضع التعديل":"✏️ Start edit mode","🔢 كروت أرقام مخصصة":"🔢 Custom number cards","📄 صفحات جديدة":"📄 New pages","➕ صفحة جديدة":"➕ New page","➕ حفظ الكارت":"➕ Save card","🌐 اللغة":"🌐 Language",
+"🎨 الشكل":"🎨 Appearance","🌙 داكن":"🌙 Dark","☀️ فاتح":"☀️ Light","🪪 الهوية":"🪪 Identity","🏠 الصفحة الرئيسية":"🏠 Home page","🧭 القايمة (تحت/جنب)":"🧭 Menu (bottom/side)","👤 صفحة العميل":"👤 Client page","➕ عميل جديد: القيم الافتراضية":"➕ New client: defaults","⚙️ متقدم":"⚙️ Advanced","✏️ تعديل أي كلمة في البرنامج":"✏️ Edit any word in the app","✏️ ابدأ وضع التعديل":"✏️ Start edit mode","🔢 كروت أرقام مخصصة":"🔢 Custom number cards","📄 صفحات جديدة":"📄 New pages","➕ صفحة جديدة":"➕ New page","➕ حفظ الكارت":"➕ Save card","🌐 اللغة":"🌐 Language","🖌 تعديل واجهة الكوتش":"🖌 Edit coach interface","🖌 تعديل واجهة العميل":"🖌 Edit client interface",
 "لون التمييز ":"Accent color","الوضع ":"Mode","كروت الأرقام (علّم اللي عايزه يظهر ورتّبهم)":"Number cards (tick to show, then reorder)","«ينتهي قريباً» يعني خلال كام يوم؟":"“Ending soon” means within how many days?","عدد العملاء في كل قسم":"Clients per section","يملا إيه أول ما يدخل":"What to fill on first login","يملا إيه أول ما يدخل؟":"What to fill on first login?","عدد الأيام (لو «هيخلص خلال»)":"Days (for “ends within”)","هيخلص خلال...":"Ends within...","ربط الشيت (Apps Script)":"Connect sheet (Apps Script)","لصق إعدادات":"Paste settings","رسالة تشجيعية للعميل...":"Encouraging message to the client...","ملاحظات خاصة بك...":"Your private notes...","ملاحظتك الداخلية":"Your internal notes","ملاحظاتك الداخلية":"Your internal notes","ملاحظة...":"Note...",
 "دوس الزرار، وبعدها دوس على أي كلمة أو عنوان أو زرار في أي صفحة واكتب الاسم الجديد.":"Press the button, then tap any word, title or button on any page and type the new name.",
 "اعمل أي صفحة (ملاحظات، لينكات، تشيك ليست...) وبتظهر في القايمة، وتقدر ترتبها أو تخفيها من «القايمة».":"Create any page (notes, links, checklist...). It appears in the menu and you can reorder or hide it from “Menu”.",
@@ -3333,7 +3354,11 @@ function applyTexts() {
     if (nv !== o) { e.dataset[k] = o; e.dataset[k + "s"] = nv; if (nv !== v) e.setAttribute(a, nv); } else if (e.dataset[k] !== undefined && e.dataset[k + "s"] === v) { e.setAttribute(a, e.dataset[k]); delete e.dataset[k]; delete e.dataset[k + "s"]; }
   }));
 }
-function scheduleTexts() { if (!Object.keys(PREFS.texts || {}).length && PREFS.lang !== "en" && !_txtWas) return; _txtWas = PREFS.lang === "en" || Object.keys(PREFS.texts || {}).length > 0; clearTimeout(_txtT); _txtT = setTimeout(() => { mo.disconnect(); applyTexts(); mo.observe(document.body, { childList: true, subtree: true, characterData: true }); }, 60); }
+function scheduleTexts() {
+  const ui = PREFS.ui || {}, has = Object.keys(PREFS.texts || {}).length || PREFS.lang === "en" || (ui.items && Object.keys(ui.items).length) || (ui.add && ui.add.length) || VEDIT;
+  if (!has && !_txtWas) return; _txtWas = !!has; clearTimeout(_txtT);
+  _txtT = setTimeout(() => { mo.disconnect(); applyTexts(); vApply(); vChips(); mo.observe(document.body, { childList: true, subtree: true, characterData: true }); }, 60);
+}
 const mo = new MutationObserver(scheduleTexts);
 mo.observe(document.body, { childList: true, subtree: true, characterData: true });
 function startTextEdit() {
@@ -3363,6 +3388,145 @@ document.addEventListener("click", e => {
   if (v.trim() === "" || v.trim() === key) delete PREFS.texts[key]; else PREFS.texts[key] = v.trim();
   savePrefs(); mo.disconnect(); applyTexts(); mo.observe(document.body, { childList: true, subtree: true, characterData: true });
 }, true);
+
+// ---------- المحرر المرئي (إظهار/إخفاء، ترتيب، ألوان، أيقونات، إضافة) ----------
+const VSEL = 'main:not(.hidden) > *, main:not(.hidden) .card, main:not(.hidden) .grid-kpi > *, main:not(.hidden) .btn, main:not(.hidden) .sec-h, main:not(.hidden) h2, main:not(.hidden) .hero .actions > *, #profileTabs > *, [data-nav], header button, [data-vadd]';
+const VSKIP = '.row-item, [data-go], #clientsGrid *, #vBar, #vBar *, .vchip, .modal-bg, .modal-bg *';
+let VEDIT = false, VSELECTED = null, VLASTNODE = null;
+const vUI = () => { if (!PREFS.ui || typeof PREFS.ui !== "object") PREFS.ui = {}; if (!PREFS.ui.items) PREFS.ui.items = {}; if (!Array.isArray(PREFS.ui.add)) PREFS.ui.add = []; return PREFS.ui; };
+const vKids = p => Array.from(p.children).filter(c => !c.dataset.vadd && !c.classList.contains("vchip") && !/^(SCRIPT|STYLE)$/.test(c.tagName));
+function vKey(el) {
+  if (el.dataset.vadd) return '[data-vadd="' + el.dataset.vadd + '"]';
+  const idx = []; let n = el;
+  while (n && n !== document.body && !n.id) { const p = n.parentElement; if (!p) return null; idx.unshift(vKids(p).indexOf(n)); n = p; }
+  return (n && n.id ? "#" + n.id : "body") + "/" + idx.join("/");
+}
+function vFind(key) {
+  if (key[0] === "[") return document.querySelector(key);
+  const [root, path] = key.split("/"), parts = key.slice(root.length + 1).split("/").filter(x => x !== "");
+  let el = document.querySelector(root === "body" ? "body" : root); if (!el) return null;
+  for (const i of parts) { el = vKids(el)[Number(i)]; if (!el) return null; }
+  return el;
+}
+function vApply() {
+  const ui = vUI(), css = [];
+  // custom blocks
+  document.querySelectorAll("[data-vadd]").forEach(e => { if (!ui.add.find(a => a.id === e.dataset.vadd)) e.remove(); });
+  ui.add.forEach(a => {
+    let e = document.querySelector('[data-vadd="' + a.id + '"]');
+    const anchor = vFind(a.after); if (!anchor) return;
+    if (!e) { e = document.createElement(a.url ? "a" : "div"); e.dataset.vadd = a.id; anchor.insertAdjacentElement("afterend", e); }
+    else if (e.previousElementSibling !== anchor && !(e.previousElementSibling && e.previousElementSibling.dataset.vadd)) anchor.insertAdjacentElement("afterend", e);
+    e.className = a.url ? "btn btn-gold" : "card";
+    if (a.url) { e.href = a.url; e.target = "_blank"; e.rel = "noopener"; e.style.display = "block"; e.style.textAlign = "center"; e.textContent = a.title || a.url; }
+    else e.innerHTML = '<div class="sec-h">' + esc(a.title || "") + '</div><div style="margin-top:6px;white-space:pre-wrap">' + linkify(a.body || "") + '</div>';
+  });
+  document.querySelectorAll("[data-vk]").forEach(e => { e.removeAttribute("data-vk"); e.classList.remove("v-hide"); e.style.order = ""; });
+  let k = 0;
+  Object.entries(ui.items).forEach(([key, it]) => {
+    const el = vFind(key); if (!el) return; k++; el.dataset.vk = k;
+    el.classList.toggle("v-hide", !!it.hide);
+    if (it.ord !== undefined) { el.style.order = it.ord; const par = el.parentElement, d = getComputedStyle(par).display; if (!/flex|grid/.test(d)) { par.style.display = "flex"; par.style.flexDirection = "column"; } }
+    if (it.c) css.push(`[data-vk="${k}"],[data-vk="${k}"] *{color:${it.c} !important}`);
+    if (it.bg) css.push(`[data-vk="${k}"]{background:${it.bg} !important}`);
+    const sv = el.querySelector("svg, .vicon");
+    if (it.icon && sv) { const s = document.createElement("span"); s.className = "vicon"; s.style.fontSize = "20px"; s.textContent = it.icon; sv.replaceWith(s); }
+  });
+  let st = document.getElementById("vCss"); if (!st) { st = document.createElement("style"); st.id = "vCss"; document.head.appendChild(st); }
+  st.textContent = css.join("\n");
+}
+function vChips() {
+  document.querySelectorAll(".vchip").forEach(c => c.remove());
+  document.querySelectorAll("[data-vb]").forEach(e => e.removeAttribute("data-vb"));
+  if (!VEDIT) return;
+  document.querySelectorAll(VSEL).forEach(el => {
+    if (el.matches(VSKIP) || el.closest(VSKIP) && !el.matches("[data-vadd]")) return;
+    const key = vKey(el); if (!key) return;
+    el.dataset.vb = key;
+    const hid = el.classList.contains("v-hide");
+    const a = document.createElement("span"); a.className = "vchip vc-a"; a.dataset.notxt = "1"; a.dataset.vact = "hide"; a.textContent = hid ? "⬜" : "✅";
+    const b = document.createElement("span"); b.className = "vchip vc-b"; b.dataset.notxt = "1"; b.dataset.vact = "add"; b.textContent = "＋";
+    el.appendChild(a); el.appendChild(b);
+  });
+}
+function vSave(redo) { savePrefs(); mo.disconnect(); vApply(); vChips(); vSelect(VSELECTED && document.contains(VSELECTED) ? VSELECTED : null); mo.observe(document.body, { childList: true, subtree: true, characterData: true }); }
+function vItem(el) { const key = vKey(el), ui = vUI(); return ui.items[key] || (ui.items[key] = {}); }
+function vSelect(el) {
+  document.querySelectorAll("[data-vsel]").forEach(e => e.removeAttribute("data-vsel"));
+  VSELECTED = el; const bar = document.getElementById("vSel");
+  if (el) el.dataset.vsel = "1";
+  if (bar) bar.style.display = el ? "flex" : "none";
+}
+function vMove(el, d) {
+  const par = el.parentElement, sibs = vKids(par).filter(x => x.matches("[data-vb]") || x === el);
+  const ui = vUI(); const cur = sibs.map(x => { const it = ui.items[vKey(x)]; return it && it.ord !== undefined ? Number(it.ord) : sibs.indexOf(x); });
+  const order = sibs.map((x, i) => [x, cur[i], i]).sort((a, b) => a[1] - b[1] || a[2] - b[2]).map(a => a[0]);
+  const i = order.indexOf(el), j = i + d; if (j < 0 || j >= order.length) { toast("مفيش أكتر من كده"); return; }
+  [order[i], order[j]] = [order[j], order[i]];
+  order.forEach((x, n) => { vItem(x).ord = n; });
+  vSave();
+}
+function vAdd(el) {
+  const t = prompt("عنوان العنصر الجديد (لو هتعمل زرار لينك اكتب اسم الزرار):"); if (t === null || !t.trim()) return;
+  const b = prompt("المحتوى، أو لينك يبدأ بـ https:// لو عايزه زرار:", ""); if (b === null) return;
+  const a = { id: "va" + Date.now().toString(36), after: vKey(el), title: t.trim() };
+  if (/^https?:\/\//i.test(b.trim())) a.url = b.trim(); else a.body = b;
+  vUI().add.push(a); vSave(); toast("✅ اتضاف");
+}
+function vBarBuild() {
+  let bar = $("vBar"); if (bar) return bar;
+  bar = document.createElement("div"); bar.id = "vBar"; bar.dataset.notxt = "1";
+  const pages = [["home","الرئيسية"],["overview","العملاء"],["library","المكتبة"],["templates","القوالب"],["settings","الإعدادات"],["profile","ملف عميل"]];
+  bar.innerHTML = `<div class="vb-top"><b style="flex:1">🖌 تعديل واجهة الكوتش</b><button data-vgo="done" class="vb-done">تم ✔</button></div>
+   <div class="vb-row">${pages.map(([k, n]) => `<button data-vgo="${k}">${n}</button>`).join("")}</div>
+   <div id="vSel" class="vb-row" style="display:none">
+     <button data-vtool="hide">✅/⬜ إظهار</button><button data-vtool="up">▲ قبل</button><button data-vtool="down">▼ بعد</button>
+     <button data-vtool="text">✏️ النص</button>
+     <label class="vb-l">🎨 لون الكلام<input type="color" data-vcol="c"></label><label class="vb-l">🖌 الخلفية<input type="color" data-vcol="bg"></label>
+     <button data-vtool="icon">🙂 أيقونة</button><button data-vtool="add">＋ إضافة بعده</button><button data-vtool="reset">↩ رجّعه</button><button data-vtool="del" id="vDel">🗑 احذف</button>
+   </div><div class="vb-hint" id="vHint">دوس على أي عنصر عشان تعدّله. ✅ تخفيه، ＋ تضيف بعده.</div>`;
+  document.body.appendChild(bar); return bar;
+}
+function startVisualEdit() {
+  VEDIT = true; document.body.classList.add("vEdit"); vBarBuild().style.display = "block"; vSelect(null);
+  showView("home"); setTimeout(() => { mo.disconnect(); vChips(); mo.observe(document.body, { childList: true, subtree: true, characterData: true }); }, 120);
+}
+function stopVisualEdit() { VEDIT = false; document.body.classList.remove("vEdit"); const b = $("vBar"); if (b) b.style.display = "none"; vSelect(null); mo.disconnect(); vChips(); vApply(); mo.observe(document.body, { childList: true, subtree: true, characterData: true }); showView("settings"); }
+document.addEventListener("click", e => {
+  if (!VEDIT) return;
+  const bar = e.target.closest("#vBar");
+  if (bar) {
+    const g = e.target.closest("[data-vgo]"), t = e.target.closest("[data-vtool]");
+    if (g) { e.preventDefault(); const k = g.dataset.vgo; if (k === "done") stopVisualEdit(); else { vSelect(null); if (k === "profile") { if (CLIENTS.length) openProfile(CLIENTS[0].code, "overview"); } else showView(k); } }
+    else if (t && VSELECTED) {
+      e.preventDefault(); const a = t.dataset.vtool, el = VSELECTED;
+      if (a === "hide") { const it = vItem(el); it.hide = !it.hide; vSave(); }
+      else if (a === "up") vMove(el, -1); else if (a === "down") vMove(el, 1);
+      else if (a === "add") vAdd(el);
+      else if (a === "text") { const n = VLASTNODE && el.contains(VLASTNODE) ? VLASTNODE : (() => { const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); let x; while ((x = w.nextNode())) if (x.nodeValue.trim() && !x.parentElement.closest(".vchip")) return x; return null; })(); if (n) vEditText(n); else toast("مفيش كلام هنا، جرّب أيقونة"); }
+      else if (a === "icon") { if (!el.querySelector("svg, .vicon")) { toast("مفيش أيقونة هنا. لو إيموجي، دوس ✏️ النص"); return; } const v = prompt("اكتب إيموجي بدل الأيقونة (سيبه فاضي للأصلية):", ""); if (v === null) return; const it = vItem(el); if (v.trim()) it.icon = v.trim(); else delete it.icon; vSave(); if (!v.trim()) toast("الأيقونة الأصلية ترجع بعد التحديث"); }
+      else if (a === "reset") { delete vUI().items[vKey(el)]; vSave(); toast("اترجّع العنصر"); }
+      else if (a === "del") { vUI().add = vUI().add.filter(x => x.id !== el.dataset.vadd); const ui = vUI(); delete ui.items[vKey(el)]; vSelect(null); vSave(); }
+    }
+    return;
+  }
+  e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+  const chip = e.target.closest(".vchip");
+  if (chip) { const el = chip.parentElement; if (chip.dataset.vact === "hide") { const it = vItem(el); it.hide = !it.hide; vSave(); } else vAdd(el); return; }
+  let el = e.target.closest("[data-vb]");
+  VLASTNODE = textNodeAt(e);
+  vSelect(el); const d = $("vDel"); if (d) d.style.display = el && el.dataset.vadd ? "" : "none";
+}, true);
+document.addEventListener("input", e => {
+  if (!VEDIT || !VSELECTED) return; const c = e.target.closest("[data-vcol]"); if (!c) return;
+  const it = vItem(VSELECTED); it[c.dataset.vcol] = c.value; savePrefs(); vApply();
+}, true);
+function vEditText(n) {
+  const rec = TXT_ORIG.get(n), orig = rec && rec.shown === n.nodeValue ? rec.orig : n.nodeValue, key = orig.trim();
+  const v = prompt("اكتب النص الجديد (سيبه فاضي عشان يرجع الأصلي):", n.nodeValue.trim()); if (v === null) return;
+  if (v.trim() === "" || v.trim() === key) delete PREFS.texts[key]; else PREFS.texts[key] = v.trim();
+  savePrefs(); mo.disconnect(); applyTexts(); vChips(); mo.observe(document.body, { childList: true, subtree: true, characterData: true });
+}
 
 // ==================== BOOT ====================
 (async function boot() {
