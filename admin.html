@@ -374,6 +374,7 @@ html.acc .btn-gold{background:var(--gold);border-color:var(--gold);color:var(--g
       <div class="actions">
         <button id="addClientBtn" class="btn btn-gold">+ عميل</button>
         <button id="refreshBtn" class="btn btn-icon" title="تحديث البيانات من الشيت">🔄</button>
+        <button id="topSettingsBtn" class="btn btn-icon" title="الإعدادات" data-nav="settings">⚙️</button>
         <button id="themeBtn" class="btn btn-icon" title="تبديل الوضع الفاتح/الداكن">☀️</button>
         <button id="logoutBtn" class="btn btn-icon" title="تسجيل الخروج">خروج</button>
       </div>
@@ -3061,10 +3062,12 @@ function buildNav() {
   PREFS.pages.forEach(pg => { all[pg.id] = [pg.id, pg.title || "صفحة", pg.icon || "📄"]; });
   const nav = PREFS.navOrder.filter(k => !PREFS.navHide.includes(k) && all[k]).map(k => all[k]);
   $("sideNav").innerHTML = nav.map(n => `<button class="nav-a" data-nav="${n[0]}">${n[2]}<span>${n[1]}</span><span class="cnt num"></span></button>`).join("");
-  const btn = n => `<button data-nav="${n[0]}">${n[2]}${n[1]}</button>`, half = Math.ceil(nav.length / 2);
-  $("botNav").innerHTML = nav.slice(0, half).map(btn).join("") + `<button data-pal>${IC.search}بحث</button>` + nav.slice(half).map(btn).join("");
-  document.querySelectorAll("[data-nav]").forEach(b => b.addEventListener("click", () => { const k = b.dataset.nav; if (k.startsWith("pg_")) { state.pageId = k; showView("page"); } else showView(k); }));
+  const btn = n => `<button data-nav="${n[0]}">${n[2]}${n[1]}</button>`;
+  const bn = nav.filter(n => n[0] !== "settings"), bh = Math.ceil(bn.length / 2);
+  $("botNav").innerHTML = bn.slice(0, bh).map(btn).join("") + `<button data-pal>${IC.search}بحث</button>` + bn.slice(bh).map(btn).join("");
+  document.querySelectorAll("[data-nav]:not(#topSettingsBtn)").forEach(b => b.addEventListener("click", () => { const k = b.dataset.nav; if (k.startsWith("pg_")) { state.pageId = k; showView("page"); } else showView(k); }));
   document.querySelectorAll("[data-pal]").forEach(b => b.addEventListener("click", openPalette));
+  { const t = $("topSettingsBtn"); if (t && !t._b) { t._b = 1; t.addEventListener("click", () => showView("settings")); } }
   const cur = state.view === "profile" ? "overview" : state.view === "page" ? state.pageId : state.view;
   document.querySelectorAll("[data-nav]").forEach(b => b.classList.toggle("active", b.dataset.nav === cur));
   if (typeof renderNavCounts === "function") renderNavCounts();
