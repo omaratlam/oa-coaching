@@ -54,6 +54,16 @@ html.oa-light .oa-input{background:#f8fafc;border-color:#e2e8f0;color:#0f172a}
 .ln-tabs::-webkit-scrollbar{display:none}
 .ln-tab{flex:0 0 auto;background:#111319;color:#cbd5e1;border:1px solid #222634;border-radius:999px;padding:10px 16px;font-family:inherit;font-weight:800;font-size:13px;cursor:pointer;white-space:nowrap}
 .ln-tab.on{background:#facc15;color:#111827;border-color:#facc15}
+.vd-card{background:#111319;border:1px solid #222634;border-radius:20px;padding:16px;margin-top:10px}
+.vd-h{display:flex;align-items:center;gap:10px}
+.vd-h>img{width:42px;height:42px;border-radius:50%;background:#facc15;object-fit:contain;padding:5px}
+.vd-h b{display:block;font-size:15px}.vd-h span{font-size:12px;color:#94a3b8}
+.vd-h em{margin-right:auto;font-style:normal;font-size:12px;font-weight:800;background:rgba(34,197,94,.15);color:#4ade80;border-radius:999px;padding:6px 12px}
+.vd-card h3{font-size:17px;line-height:1.6;margin:12px 2px}
+.vd-p{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000;cursor:pointer}
+.vd-p img,.vd-p iframe{width:100%;height:100%;object-fit:cover;border:0;display:block}
+.vd-play{position:absolute;inset:0;margin:auto;width:64px;height:46px;background:#ff0033;color:#fff;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:20px}
+.vd-t{position:absolute;bottom:8px;left:8px;background:rgba(0,0,0,.75);color:#fff;font-size:12px;padding:2px 7px;border-radius:6px}
 .ln-card{background:#111319;border:1px solid #222634;border-radius:20px;padding:20px 18px;margin-top:6px}
 .ln-card h2{margin:0 0 4px;font-size:18px;font-weight:900;color:#fff}
 .ln-card .d{margin:0 0 16px;color:#94a3b8;font-size:13px}
@@ -141,11 +151,11 @@ html.oa-light .oa-input{background:#f8fafc;border-color:#e2e8f0;color:#0f172a}
     <div class="ln-hero">
       <img src="oa-logo.png" alt="OA Coaching" style="height:58px;width:auto">
       <h1>أدوات مجانية للياقتك</h1>
-      <p>احسب سعراتك وماكروزك ووزنك المثالي في ثواني، من كوتش عمر عتلم</p>
+      <p>احسب سعراتك وماكروزك، واتفرج على فيديوهات مجانية من كوتش عمر عتلم</p>
     </div>
     <div class="ln-tabs" id="lnTabs">
       <button class="ln-tab on" data-t="cal">🔥 السعرات والماكروز</button>
-      <button class="ln-tab" data-t="bmi">⚖️ BMI والوزن المثالي</button>
+      <button class="ln-tab" data-t="vid">🎬 فيديوهات مجانية</button>
       <button class="ln-tab" data-t="water">💧 شرب المية</button>
       <button class="ln-tab" data-t="rm">🏋️ أقصى وزن (1RM)</button>
     </div>
@@ -160,12 +170,7 @@ html.oa-light .oa-input{background:#f8fafc;border-color:#e2e8f0;color:#0f172a}
       <div class="ln-res" id="cRes"></div>
     </div>
 
-    <div class="ln-card" id="t-bmi" style="display:none">
-      <h2>BMI والوزن المثالي</h2><p class="d">اعرف مؤشر كتلة جسمك والمدى الصحي لوزنك</p>
-      <div class="ln-row ln-f"><div><label class="ln-l">الطول (سم)</label><input class="ln-i" id="bH" type="number" inputmode="decimal" placeholder="175"></div><div><label class="ln-l">الوزن (كجم)</label><input class="ln-i" id="bW" type="number" inputmode="decimal" placeholder="80"></div></div>
-      <button class="ln-go" id="bGo" type="button">احسب</button>
-      <div class="ln-res" id="bRes"></div>
-    </div>
+    <div id="t-vid" style="display:none"><div id="vidList"></div></div>
 
     <div class="ln-card" id="t-water" style="display:none">
       <h2>كام لتر مية تشرب في اليوم؟</h2><p class="d">حسب وزنك ومجهودك</p>
@@ -391,7 +396,7 @@ function showLanding(){
   $('lnBack').addEventListener('click',function(){showLanding();});
   document.querySelectorAll('.ln-tab').forEach(function(b){b.addEventListener('click',function(){
     document.querySelectorAll('.ln-tab').forEach(function(x){x.classList.toggle('on',x===b);});
-    ['cal','bmi','water','rm'].forEach(function(t){$('t-'+t).style.display=(t===b.dataset.t)?'block':'none';});
+    ['cal','vid','water','rm'].forEach(function(t){$('t-'+t).style.display=(t===b.dataset.t)?'block':'none';});
   });});
   $('cGo').addEventListener('click',function(){
     var a=num('cA'),h=num('cH'),w=num('cW');
@@ -400,12 +405,9 @@ function showLanding(){
     var kcal=Math.max(1200,Math.round(tdee+d)),pr=Math.round(w*(d<0?2.2:2)),fat=Math.round(w*0.8),carb=Math.max(0,Math.round((kcal-pr*4-fat*9)/4));
     show('cRes','<div class="ln-big"><span>سعراتك اليومية</span><b>'+kcal+'</b><span>سعر حراري</span></div><div class="ln-m"><div><b>'+pr+'</b><span>بروتين (جم)</span></div><div><b>'+carb+'</b><span>كارب (جم)</span></div><div><b>'+fat+'</b><span>دهون (جم)</span></div></div><div class="ln-note">معدل حرقك الأساسي '+Math.round(bmr)+' وإجمالي حرقك '+Math.round(tdee)+' سعر. الأرقام تقديرية وبتتظبط حسب نتيجتك.</div>');
   });
-  $('bGo').addEventListener('click',function(){
-    var h=num('bH'),w=num('bW');
-    if(!(h>100&&h<250&&w>30&&w<300)){bad('bRes','اكتب الطول والوزن صح');return;}
-    var m=h/100,b=w/(m*m),c=b<18.5?'نحافة':b<25?'وزن طبيعي':b<30?'وزن زيادة':'سمنة';
-    show('bRes','<div class="ln-big"><span>مؤشر كتلة الجسم</span><b>'+b.toFixed(1)+'</b><span>'+c+'</span></div><div class="ln-m" style="grid-template-columns:1fr 1fr"><div><b>'+(18.5*m*m).toFixed(1)+'</b><span>أقل وزن صحي (كجم)</span></div><div><b>'+(24.9*m*m).toFixed(1)+'</b><span>أعلى وزن صحي (كجم)</span></div></div><div class="ln-note">الـBMI مقياس عام ومابيفرقش بين العضل والدهون.</div>');
-  });
+  var VIDS=[['y0aaBNMVMK4','4 أسباب بتخلي دهون البطن والجناب ثابتة رغم التمرين','6:23'],['zlz4WwFFWG8','ليه 6 أيام تمرين مش بتجيب نتيجة؟ خطة 3 أيام للرجالة المشغولة (25–45)','8:29']];
+  $('vidList').innerHTML=VIDS.map(function(v,i){return '<div class="vd-card"><div class="vd-h"><img src="oa-logo.png" alt=""><div><b>عمر عتلم</b><span>كوتش لياقة</span></div><em>🎁 مجاني</em></div><h3>'+v[1]+'</h3><div class="vd-p" data-i="'+i+'"><img src="https://i.ytimg.com/vi/'+v[0]+'/hqdefault.jpg" alt=""><span class="vd-play">▶</span><span class="vd-t">'+v[2]+'</span></div></div>';}).join('');
+  $('vidList').addEventListener('click',function(e){var p=e.target.closest('.vd-p');if(!p||p.querySelector('iframe'))return;var v=VIDS[+p.dataset.i];p.innerHTML='<iframe src="https://www.youtube.com/embed/'+v[0]+'?autoplay=1&rel=0&playsinline=1" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>';});
   $('wGo').addEventListener('click',function(){
     var w=num('wW');if(!(w>20&&w<300)){bad('wRes','اكتب وزنك صح');return;}
     var l=w*0.035+parseFloat($('wT').value);
