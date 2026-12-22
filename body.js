@@ -1,72 +1,45 @@
-/* OA body map: front/back figure, tap a muscle to shade it. window.OABody */
+/* OA body: one rotatable anatomical figure (front/side/back), tap a muscle. window.OABody */
 (function(){
 var AR={'Chest':'صدر','Abs':'بطن','Quadriceps':'رجل أمامي','Biceps':'باي','Triceps':'تراي','Trapezius':'ترابيس','Anterior Delt':'كتف أمامي','Middle Delt':'كتف جانبي','Posterior Delt':'كتف خلفي','Latiss':'ضهر','Gluteus':'مؤخرة','Forearm':'ساعد','Erector Spinae':'أسفل الضهر','Hamstring':'رجل خلفي','Calf':'سمانة','Tibialis':'قصبة','Adductors':'فخذ داخلي','Cardio':'كارديو'};
-var SIL='M96,40 L90,46 Q70,54 56,62 Q40,66 36,86 Q32,120 30,150 Q26,176 22,200 Q20,212 28,214 Q38,214 40,202 Q46,172 50,150 Q54,128 56,112 Q58,140 62,170 Q60,196 60,214 Q56,250 58,282 Q58,306 62,322 Q62,350 64,372 Q66,396 64,412 Q62,420 70,420 L86,420 Q90,410 86,396 Q88,360 88,332 Q92,310 90,282 Q92,256 98,226 L100,226 L100,40 Z';
-var F=[
-['Trapezius','path','M99,46 L88,50 L66,61 L78,66 L99,60 Z'],
-['Middle Delt','path','M48,66 Q35,72 35,92 Q37,105 46,105 Q45,84 52,70 Z'],
-['Anterior Delt','path','M52,69 Q63,63 69,74 Q69,93 60,105 Q52,107 46,105 Q45,84 52,69 Z'],
-['Chest','path','M99,71 L99,88 Q84,86 71,92 Q66,82 72,75 Q86,69 99,71 Z'],
-['Chest','path','M99,90 L99,114 Q84,123 70,112 Q65,101 71,94 Q85,88 99,90 Z'],
-['Abs','path','M64,114 L69,112 Q71,122 68,128 L63,124 Z'],
-['Abs','path','M62,128 L68,130 Q70,140 67,146 L62,141 Z'],
-['Abs','path','M61,144 L67,147 Q68,156 65,161 L61,156 Z'],
-['Abs','rects','x="87" width="11" height="12" rx="4" y="116|130|144|158"'],
-['Abs','path','M83,116 Q72,126 72,152 Q73,172 80,186 L85,184 Q82,150 85,120 Z'],
-['Abs','path','M88,172 L98,172 L98,190 Q92,196 88,190 Z'],
-['Biceps','ellipse','cx="44" cy="122" rx="6" ry="20" transform="rotate(5 44 122)"'],
-['Biceps','ellipse','cx="52" cy="124" rx="4" ry="17" transform="rotate(5 52 124)"'],
-['Forearm','ellipse','cx="33" cy="178" rx="6" ry="22" transform="rotate(10 33 178)"'],
-['Forearm','ellipse','cx="42" cy="174" rx="4.5" ry="20" transform="rotate(10 42 174)"'],
-['Quadriceps','path','M60,238 Q55,278 65,309 L75,311 Q70,272 70,238 Z'],
-['Quadriceps','path','M72,232 L84,234 Q86,274 80,309 Q73,274 72,232 Z'],
-['Quadriceps','path','M86,268 Q96,278 91,306 L81,311 Q89,292 86,268 Z'],
-['Adductors','path','M86,238 L98,228 Q100,262 94,292 Q90,264 86,238 Z'],
-['Tibialis','path','M66,322 Q62,360 70,398 L78,398 Q83,360 80,322 Z'],
-['Calf','path','M82,326 Q89,352 84,384 L81,380 Q83,352 80,328 Z']];
-var B=[
-['Trapezius','path','M99,45 L88,49 L66,61 L80,69 L99,72 Z'],
-['Trapezius','path','M99,75 L83,75 Q74,82 70,88 Q86,102 99,150 Z'],
-['Posterior Delt','path','M52,67 Q38,74 38,94 Q40,105 50,105 Q60,98 66,84 Q62,72 52,67 Z'],
-['Posterior Delt','path','M67,86 L83,92 Q81,102 70,104 Q64,98 67,86 Z'],
-['Triceps','ellipse','cx="44" cy="124" rx="6.5" ry="21" transform="rotate(5 44 124)"'],
-['Triceps','ellipse','cx="52" cy="120" rx="5" ry="18" transform="rotate(5 52 120)"'],
-['Forearm','ellipse','cx="33" cy="178" rx="6" ry="22" transform="rotate(10 33 178)"'],
-['Forearm','ellipse','cx="42" cy="174" rx="4.5" ry="20" transform="rotate(10 42 174)"'],
-['Latiss','path','M68,102 Q58,132 66,166 Q80,186 98,190 L98,152 Q78,138 76,108 Q72,101 68,102 Z'],
-['Erector Spinae','path','M92,152 L99,152 L99,206 L90,208 Q88,178 92,152 Z'],
-['Gluteus','path','M99,212 Q76,206 64,220 Q60,242 78,256 Q94,256 99,242 Z'],
-['Gluteus','path','M61,201 Q76,192 92,200 Q76,206 64,216 Z'],
-['Hamstring','path','M62,262 Q56,292 65,321 L76,321 Q76,292 74,264 Z'],
-['Hamstring','path','M78,264 Q80,294 78,321 L90,321 Q97,292 95,262 Q86,268 78,264 Z'],
-['Calf','path','M64,332 Q60,362 69,386 L78,386 Q81,358 78,332 Z'],
-['Calf','path','M82,332 Q78,360 83,388 L92,388 Q97,358 91,332 Z']];
-function shape(m,mir){
- var n=m[0],t=m[1],a=m[2],o='';
- var at='class="om" data-m="'+n+'"';
- if(t==='path')o='<path '+at+' d="'+a+'"/>';
- else if(t==='ellipse')o='<ellipse '+at+' '+a+'/>';
- else{var y=a.match(/y="([^"]+)"/)[1].split('|'),b=a.replace(/ y="[^"]+"/,'');o=y.map(function(v){return '<rect '+at+' '+b+' y="'+v+'"/>';}).join('');}
- return mir?'<g transform="translate(200,0) scale(-1,1)">'+o+'</g>':o;
-}
-function fig(list,id){
- var s='<g id="'+id+'"><path d="'+SIL+'" fill="#171b25" stroke="#2e3446" stroke-width="1.2"/><g transform="translate(200,0) scale(-1,1)"><path d="'+SIL+'" fill="#171b25" stroke="#2e3446" stroke-width="1.2"/></g><circle cx="100" cy="26" r="17" fill="#171b25" stroke="#2e3446" stroke-width="1.2"/>';
- list.forEach(function(m){s+=shape(m,0)+shape(m,1);});
- return s+'</g>';
-}
-var CSS='<style>.om{fill:#5a6072;stroke:#12151d;stroke-width:1.1;cursor:pointer;transition:fill .15s}.om:hover{fill:#7a8196}.om.hv{fill:#8a4a58}.om.hv2{fill:#b03a4c}.om.hv3{fill:#d42a3e}.om.cl.on{stroke:#fff;stroke-width:2.2}.om.on:not(.cl){fill:#e11d1d;stroke:#ff6b6b;filter:drop-shadow(0 0 5px #e11d1d)}</style>';
+var BASE='https://omaratlam.github.io/oa-coaching/body/',IV='?v=1';
+var P={"front":[["Trapezius","128,92 100,106 72,116 96,120 126,106"],["Trapezius","152,92 180,106 208,116 184,120 154,106"],["Middle Delt","54,124 68,114 66,138 62,168 52,160 50,140"],["Middle Delt","226,124 212,114 214,138 218,168 228,160 230,140"],["Anterior Delt","70,114 88,118 90,146 80,168 66,166 68,138"],["Anterior Delt","210,114 192,118 190,146 200,168 214,166 212,138"],["Chest","140,126 140,176 118,184 94,176 84,158 88,134 108,122"],["Chest","140,126 140,176 162,184 186,176 196,158 192,134 172,122"],["Abs","140,184 140,274 124,270 110,244 108,208 116,188"],["Abs","140,184 140,274 156,270 170,244 172,208 164,188"],["Abs","86,184 106,192 106,236 112,270 98,278 88,246"],["Abs","194,184 174,192 174,236 168,270 182,278 192,246"],["Biceps","70,158 84,176 74,214 54,224 46,200 54,170"],["Biceps","210,158 196,176 206,214 226,224 234,200 226,170"],["Forearm","56,222 76,230 58,266 40,296 24,292 34,256"],["Forearm","224,222 204,230 222,266 240,296 256,292 246,256"],["Abs","140,274 140,326 126,318 114,292 120,276"],["Abs","140,274 140,326 154,318 166,292 160,276"],["Quadriceps","80,316 98,302 104,424 92,446 82,400 78,352"],["Quadriceps","200,316 182,302 176,424 188,446 198,400 202,352"],["Quadriceps","100,300 122,304 126,420 106,436 102,380"],["Quadriceps","180,300 158,304 154,420 174,436 178,380"],["Quadriceps","122,330 136,320 134,404 122,436 114,420"],["Quadriceps","158,330 144,320 146,404 158,436 166,420"],["Adductors","138,306 140,300 140,350 132,356"],["Adductors","142,306 140,300 140,350 148,356"],["Calf","84,492 98,490 98,562 90,570 84,536"],["Calf","196,492 182,490 182,562 190,570 196,536"],["Tibialis","100,490 116,492 116,566 108,594 102,580"],["Tibialis","180,490 164,492 164,566 172,594 178,580"]],"side":[["Chest","104,130 126,128 140,150 130,176 106,176 100,156"],["Abs","100,184 130,186 134,240 126,276 104,276 100,230"],["Anterior Delt","136,116 160,112 162,150 146,180 136,160"],["Middle Delt","160,112 180,116 186,150 176,184 162,176"],["Posterior Delt","176,118 190,124 188,170 176,184 180,150"],["Biceps","140,180 158,180 164,230 150,244 140,226"],["Triceps","160,176 178,186 176,230 166,244 162,230"],["Forearm","138,246 166,246 150,310 132,330 128,300"],["Trapezius","150,86 176,100 182,116 160,112 146,96"],["Latiss","172,190 184,186 184,236 170,262 162,240"],["Gluteus","160,268 182,282 186,316 172,340 150,342 148,300"],["Quadriceps","108,356 140,350 150,420 138,450 118,446 108,400"],["Hamstring","150,352 172,352 174,420 166,452 150,448"],["Calf","150,488 176,486 180,540 168,572 150,560 146,520"],["Tibialis","138,490 150,490 148,560 140,566 136,530"]],"back":[["Trapezius","138,90 108,104 80,116 110,130 138,150"],["Trapezius","142,90 172,104 200,116 170,130 142,150"],["Trapezius","138,152 112,132 100,158 116,200 138,236"],["Trapezius","142,152 168,132 180,158 164,200 142,236"],["Posterior Delt","56,124 76,114 86,134 84,160 66,168 54,150"],["Posterior Delt","224,124 204,114 194,134 196,160 214,168 226,150"],["Posterior Delt","98,138 122,142 120,170 100,172 92,156"],["Posterior Delt","182,138 158,142 160,170 180,172 188,156"],["Triceps","56,166 76,160 78,196 64,232 50,222 48,190"],["Triceps","224,166 204,160 202,196 216,232 230,222 232,190"],["Forearm","46,232 66,236 52,268 36,300 24,296 32,262"],["Forearm","234,232 214,236 228,268 244,300 256,296 248,262"],["Latiss","100,176 124,172 136,206 138,236 120,256 104,244 92,216"],["Latiss","180,176 156,172 144,206 142,236 160,256 176,244 188,216"],["Erector Spinae","138,230 138,282 124,274 116,250"],["Erector Spinae","142,230 142,282 156,274 164,250"],["Gluteus","138,284 138,346 120,350 96,338 88,310 96,290 118,280"],["Gluteus","142,284 142,346 160,350 184,338 192,310 184,290 162,280"],["Hamstring","84,360 112,352 136,360 136,446 120,456 98,452 86,410"],["Hamstring","196,360 168,352 144,360 144,446 160,456 182,452 194,410"],["Calf","88,494 104,488 122,492 122,540 112,556 96,556 86,530"],["Calf","192,494 176,488 158,492 158,540 168,556 184,556 194,530"]]};
+var VIEWS=[{i:'front',p:P.front,m:0},{i:'side',p:P.side,m:0},{i:'back',p:P.back,m:0},{i:'side',p:P.side,m:1}];
+var CSS='<style>.obw .om{fill:rgba(255,255,255,.001);stroke:none;cursor:pointer;transition:fill .15s}.obw .om:hover{fill:rgba(255,255,255,.16)}.obw .om.hv{fill:rgba(225,29,29,.30)}.obw .om.hv2{fill:rgba(225,29,29,.48)}.obw .om.hv3{fill:rgba(225,29,29,.66)}.obw .om.cl{fill-opacity:.55}.obw .om.on{fill:rgba(225,29,29,.62);fill-opacity:1;stroke:#fff;stroke-width:1.6;stroke-linejoin:round;filter:drop-shadow(0 0 6px #e11d1d)}.obw img{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;will-change:opacity,transform}.obd i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#3a4055;margin:0 3px;transition:background .2s}.obd i.on{background:#e11d1d}</style>';
 function mount(el,cb,opt){
- opt=opt||{};var cur='';
- el.innerHTML='<div class="obw" style="display:flex;justify-content:center;gap:4px;direction:ltr"><svg viewBox="0 0 400 436" style="width:100%;max-width:420px;height:auto;touch-action:manipulation">'+CSS+
- '<g>'+fig(F,'fF')+'</g><g transform="translate(200,0)">'+fig(B,'fB')+'</g>'+
- '<text x="100" y="434" text-anchor="middle" fill="#94a3b8" font-size="12" font-family="inherit">أمام</text><text x="300" y="434" text-anchor="middle" fill="#94a3b8" font-size="12" font-family="inherit">خلف</text></svg></div>'+
- '<div class="obl" style="text-align:center;min-height:22px;margin:4px 0 6px;font-weight:800;font-size:14px;color:#fff"></div>';
- var lb=el.querySelector('.obl'),vol=opt.vol||{};
- el.querySelectorAll('.om').forEach(function(p){var n=vol[p.getAttribute('data-m')]||0;if(n>0){if(opt.colors&&opt.colors[p.getAttribute('data-m')]){p.classList.add('cl');p.style.fill=opt.colors[p.getAttribute('data-m')];p.style.stroke='rgba(255,255,255,.35)';}else p.classList.add(n>=14?'hv3':n>=8?'hv2':'hv');}});
- function paint(){el.querySelectorAll('.om').forEach(function(p){p.classList.toggle('on',p.getAttribute('data-m')===cur);});lb.textContent=cur?(AR[cur]||cur)+' · '+cur:'';}
- function pick(n,silent){cur=(n===cur&&!silent)?'':n;paint();if(cb)cb(cur);}
- el.querySelector('svg').addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('.om');if(t)pick(t.getAttribute('data-m'));});
- return{set:function(n){cur=n||'';paint();},get:function(){return cur;}};
+ opt=opt||{};var cur='',a=0,anim=0,vol=opt.vol||{},col=opt.colors||null;
+ var imgs='',grps='';
+ VIEWS.forEach(function(v,i){
+  imgs+='<img src="'+BASE+v.i+'.webp'+IV+'" alt="" draggable="false" data-v="'+i+'">';
+  var pl=v.p.map(function(q){return '<polygon class="om" data-m="'+q[0]+'" points="'+q[1]+'"/>';}).join('');
+  grps+='<g data-g="'+i+'" style="display:none"'+(v.m?' transform="translate(280,0) scale(-1,1)"':'')+'>'+pl+'</g>';
+ });
+ el.innerHTML=CSS+'<div class="obw" style="position:relative;width:min(100%,230px);margin:0 auto;aspect-ratio:280/637;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab;direction:ltr">'+imgs+'<svg viewBox="0 0 280 637" style="position:absolute;left:0;top:0;width:100%;height:100%">'+grps+'</svg></div><div class="obl" style="text-align:center;min-height:22px;margin:6px 0 2px;font-weight:800;font-size:14px;color:#fff"></div><div class="obd" style="text-align:center;margin:2px 0"><i></i><i></i><i></i><i></i></div><div style="text-align:center;font-size:11px;color:#8b93a7;margin-bottom:4px">⟷ اسحب يمين وشمال عشان تلف الجسم · دوس على أي عضلة</div>';
+ var box=el.querySelector('.obw'),lb=el.querySelector('.obl'),im=el.querySelectorAll('img'),gs=el.querySelectorAll('g[data-g]'),dots=el.querySelectorAll('.obd i');
+ var pol=el.querySelectorAll('.om');
+ Array.prototype.forEach.call(pol,function(p){var n=p.getAttribute('data-m'),v=vol[n]||0;
+  if(col&&col[n]){p.classList.add('cl');p.style.fill=col[n];}
+  else if(v>0)p.classList.add(v>=14?'hv3':v>=8?'hv2':'hv');});
+ function dom(){return ((Math.round(a)%4)+4)%4;}
+ function draw(){
+  var d0=dom();
+  im.forEach(function(g,i){var d=Math.abs(((a-i)%4+4)%4);d=Math.min(d,4-d);var o=Math.max(0,1-d);var sx=(VIEWS[i].m?-1:1)*(0.82+0.18*o);g.style.opacity=o;g.style.transform='scaleX('+sx+')';});
+  gs.forEach(function(g,i){g.style.display=(i===d0)?'':'none';});
+  dots.forEach(function(d,i){d.className=(i===d0)?'on':'';});
+ }
+ function paint(){Array.prototype.forEach.call(pol,function(p){p.classList.toggle('on',p.getAttribute('data-m')===cur);});lb.textContent=cur?(AR[cur]||cur)+' · '+cur:'';}
+ function go(t,done){cancelAnimationFrame(anim);var from=a;var diff=((t-from)%4+4)%4;if(diff>2)diff-=4;var to=from+diff,t0=Date.now(),dur=Math.min(500,120+Math.abs(diff)*160);
+  (function step(){var k=Math.min(1,(Date.now()-t0)/dur);k=1-Math.pow(1-k,3);a=from+(to-from)*k;draw();if(k<1)anim=requestAnimationFrame(step);else{a=((to%4)+4)%4;draw();if(done)done();}})();}
+ function viewFor(n){var d=dom();var has=function(i){return VIEWS[i].p.some(function(q){return q[0]===n;});};if(has(d))return d;var o=[0,2,1,3];for(var k=0;k<4;k++)if(has(o[k]))return o[k];return d;}
+ function pick(n){cur=(n===cur)?'':n;paint();if(cur){var t=viewFor(cur);if(t!==dom())go(t);}if(cb)cb(cur);}
+ var down=null;
+ box.addEventListener('pointerdown',function(e){cancelAnimationFrame(anim);down={x:e.clientX,y:e.clientY,a:a,moved:false,id:e.pointerId};box.style.cursor='grabbing';try{box.setPointerCapture(e.pointerId);}catch(x){}});
+ box.addEventListener('pointermove',function(e){if(!down)return;var dx=e.clientX-down.x;if(Math.abs(dx)>6||Math.abs(e.clientY-down.y)>6)down.moved=true;if(down.moved){a=down.a-dx/(box.clientWidth*0.55);a=((a%4)+4)%4;draw();}});
+ function up(e){if(!down)return;var d=down;down=null;box.style.cursor='grab';
+  if(!d.moved){var t=document.elementFromPoint(e.clientX,e.clientY);var q=t&&t.closest?t.closest('.om'):null;if(q)pick(q.getAttribute('data-m'));}
+  else go(Math.round(a));}
+ box.addEventListener('pointerup',up);box.addEventListener('pointercancel',function(e){if(down){down=null;go(Math.round(a));}});
+ draw();paint();
+ return{set:function(n){cur=n||'';paint();if(cur){var t=viewFor(cur);if(t!==dom())go(t);}},get:function(){return cur;}};
 }
 window.OABody={mount:mount,AR:AR};
 })();
