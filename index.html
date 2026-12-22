@@ -419,13 +419,13 @@ function showLanding(){
   var FILES=[['1LPXfpIpF4NKXAku0DJoo_ePj8ty4SUkX','الأسئلة الشائعة (FAQ)','PDF'],['1hWh2hsV_jMGW_DaacDWgYhNm0UGbLJPJ','تمارين الاستطالة (Stretches)','PDF'],['1NTirGSFg0eobt6-FIRiXalH3qgWh-ZSf','جسم أقوى .. وقت أقل','PDF'],['1xo7gvJclG1ThRR14_b9WbhmYvSa85ANm','خطة أسبوعية Upper / Lower / Full Body','PDF']];
   $('fileList').innerHTML=FILES.map(function(f,i){return '<div class="fl-card" data-i="'+i+'"><div class="fl-ban"><img loading="lazy" src="https://drive.google.com/thumbnail?id='+f[0]+'&sz=w800" alt=""><em>🎁 مجاني</em></div><div class="fl-tx"><b>'+f[1]+'</b><span>'+f[2]+' · اضغط للفتح</span></div></div>';}).join('')+'<div class="fl-card fl-lock" id="flLock"><div class="fl-ban fl-lb"><div class="fl-lk">🔒</div><em class="fl-c">للعملاء</em></div><div class="fl-tx"><b>وصفات أكل صحي</b><span>PDF · خاص بعملاء OA Coaching — سجّل دخولك لفتحه</span></div></div>';
   var flM=document.createElement('div');flM.id='flModal';flM.style.cssText='display:none;position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.92);flex-direction:column';
-  flM.innerHTML='<div style="display:flex;gap:10px;align-items:center;padding:12px"><button id="flX" style="background:#facc15;color:#111;border:0;border-radius:999px;padding:8px 16px;font:inherit;font-weight:800">✕ إغلاق</button><a id="flDl" target="_blank" rel="noopener" style="color:#facc15;font-weight:800;margin-right:auto;text-decoration:none">فتح / تحميل ↗</a></div><iframe id="flFr" style="flex:1;border:0;width:100%;background:#fff"></iframe>';
+  flM.innerHTML='<div style="display:flex;gap:10px;align-items:center;padding:12px"><button id="flX" style="background:#facc15;color:#111;border:0;border-radius:999px;padding:8px 16px;font:inherit;font-weight:800">✕ إغلاق</button><a id="flDl" download style="color:#facc15;font-weight:800;margin-right:auto;text-decoration:none">⬇ تحميل</a></div><iframe id="flFr" style="flex:1;border:0;width:100%;background:#fff"></iframe>';
   document.body.appendChild(flM);
   $('flX').addEventListener('click',function(){flM.style.display='none';$('flFr').src='about:blank';});
   $('fileList').addEventListener('click',function(e){
     if(e.target.closest('#flLock')){$('oaLanding').style.display='none';showLogin();$('lnBack').style.display='inline-block';return;}
     var r=e.target.closest('.fl-card');if(!r)return;var f=FILES[+r.dataset.i];
-    $('flFr').src='https://drive.google.com/file/d/'+f[0]+'/preview';$('flDl').href='https://drive.google.com/file/d/'+f[0]+'/view';flM.style.display='flex';
+    $('flFr').src='https://drive.google.com/file/d/'+f[0]+'/preview';$('flDl').href='https://drive.google.com/uc?export=download&id='+f[0];flM.style.display='flex';
   });
   $('rGo').addEventListener('click',function(){
     var w=num('rW'),r=num('rR');if(!(w>0&&r>=1&&r<=20)){bad('rRes','اكتب الوزن وعدد تكرارات من 1 لـ 20');return;}
