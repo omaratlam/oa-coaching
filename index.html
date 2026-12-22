@@ -610,6 +610,15 @@ window.addEventListener('beforeinstallprompt', function(e) {
       document.body.appendChild(b);
     }
     b.style.display=show?'block':'none';
+    if(logged&&perm==='default'&&!window.__oaArm&&('Notification' in window)){
+      window.__oaArm=1;
+      var fire=function(){
+        document.removeEventListener('pointerup',fire,true);document.removeEventListener('touchend',fire,true);
+        window.__oaArm=0;
+        OneSignalDeferred.push(function(OS){try{OS.Notifications.requestPermission().then(function(){setTimeout(oaBellUpdate,800);});}catch(e){}});
+      };
+      document.addEventListener('pointerup',fire,true);document.addEventListener('touchend',fire,true);
+    }
   };
   setInterval(function(){if(window.oaBellUpdate)oaBellUpdate();},4000);
 })();
