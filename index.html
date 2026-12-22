@@ -315,6 +315,7 @@ function openClientApp(code,sid){
   if(theme==='light'||theme==='dark')params.push('theme='+theme);
   if(lang==='ar'||lang==='en')params.push('lang='+lang);
   frame.src=APP+(params.length?'?'+params.join('&'):'');
+  try{if(window.oaPushLogin&&sid)oaPushLogin(sid);}catch(e){}
   frame.style.display='block';document.getElementById('oaBlur').style.display='block';
 }
 var LOGIN_ERR={BAD:'اليوزر أو الباسورد غلط',LOCKED:'محاولات كتير. استنى ربع ساعة وجرّب تاني',EXPIRED:'اشتراكك خلص. كلّم الكوتش عشان تجدد'};
@@ -570,6 +571,47 @@ window.addEventListener('beforeinstallprompt', function(e) {
     sub.textContent = 'اضغط زر المشاركة (⬆️) بالأسفل ثم اختر «إضافة إلى الشاشة الرئيسية»';
   }
   setTimeout(function(){ if (!isStandaloneApp()) bar.style.display = 'flex'; }, 1800);
+})();
+</script>
+
+<script>
+/* OA push (OneSignal) — only on the real site, never in embed mode */
+(function(){
+  var APPID='52b9940c-476f-46f2-b71b-c449366e0b07';
+  if(location.hostname!=='omaratlam.com'||/[?&]embed=/.test(location.search))return;
+  window.OneSignalDeferred=window.OneSignalDeferred||[];
+  var sc=document.createElement('script');sc.src='https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js';sc.defer=true;document.head.appendChild(sc);
+  OneSignalDeferred.push(function(OS){
+    OS.init({appId:APPID,serviceWorkerPath:'coaching/OneSignalSDKWorker.js',serviceWorkerParam:{scope:'/coaching/'},notifyButton:{enable:false},welcomeNotification:{disable:true}}).then(function(){
+      window.__OS=OS;
+      try{var sid=localStorage.getItem('oa_sid');if(sid)OS.login(sid);}catch(e){}
+      oaBellUpdate();
+    });
+  });
+  window.oaPushLogin=function(sid){
+    if(!sid)return;
+    OneSignalDeferred.push(function(OS){try{OS.login(String(sid));}catch(e){}});
+    setTimeout(oaBellUpdate,1500);
+  };
+  window.oaBellUpdate=function(){
+    var b=document.getElementById('oaBell');
+    var logged=document.getElementById('app')&&document.getElementById('app').style.display==='block';
+    var perm=('Notification' in window)?Notification.permission:'unsupported';
+    var show=logged&&perm!=='granted'&&perm!=='denied';
+    var ios=/iPad|iPhone|iPod/.test(navigator.userAgent),standalone=window.navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+    if(logged&&ios&&!standalone&&!('Notification' in window))show=true;
+    if(!b){
+      b=document.createElement('button');b.id='oaBell';b.textContent='🔔 فعّل الإشعارات';
+      b.style.cssText='position:fixed;top:calc(8px + env(safe-area-inset-top));left:8px;z-index:9997;background:#e11d1d;color:#fff;border:0;border-radius:20px;padding:7px 12px;font:800 12px system-ui;box-shadow:0 0 14px rgba(225,29,29,.6);display:none';
+      b.onclick=function(){
+        if(!('Notification' in window)){alert('عشان الإشعارات تشتغل على الآيفون: اضغط زرار المشاركة ثم "إضافة إلى الشاشة الرئيسية"، وافتح التطبيق منها.');return;}
+        OneSignalDeferred.push(function(OS){OS.Notifications.requestPermission().then(function(){setTimeout(oaBellUpdate,800);});});
+      };
+      document.body.appendChild(b);
+    }
+    b.style.display=show?'block':'none';
+  };
+  setInterval(function(){if(window.oaBellUpdate)oaBellUpdate();},4000);
 })();
 </script>
 </body>

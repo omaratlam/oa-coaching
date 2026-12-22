@@ -437,6 +437,7 @@ html.acc .btn-gold{background:var(--gold);border-color:var(--gold);color:var(--g
     </main>
 
     <main id="settingsView" class="hidden pad stack"></main>
+    <main id="pushView" class="hidden pad stack"></main>
     <main id="pageView" class="hidden pad stack"></main>
 
     <main id="tplView" class="hidden pad stack">
@@ -2092,7 +2093,7 @@ const IC = {
   play: svgI('<path d="M8 5.500v13l11-6.500z" fill="currentColor"/>')
 };
 const $ = id => document.getElementById(id);
-const VIEWS = { home:"homeView", overview:"overviewView", library:"libView", templates:"tplView", settings:"settingsView", page:"pageView", profile:"profileView" };
+const VIEWS = { home:"homeView", overview:"overviewView", library:"libView", templates:"tplView", settings:"settingsView", push:"pushView", page:"pageView", profile:"profileView" };
 let TEMPLATES = [], tplOn = false, accOn = false;
 // ---------- حسابات العملاء ----------
 const CREDS = {}; // الباسورد بيفضل في الصفحة دي بس لحد ما تقفلها، عشان رسالة الواتساب
@@ -2158,6 +2159,45 @@ const countRows = o => Object.values(o || {}).reduce((a, r) => a + r.length, 0);
 const hasWorkout = c => countRows(c.days) > 0, hasDiet = c => countRows(c.meals) > 0;
 const isCurrent = c => getStatus(c).key !== "expired";
 
+
+// ---------- إشعارات Push (OneSignal) ----------
+async function renderPushView() {
+  const box = $("pushView");
+  const opts = CLIENTS.map(c => `<option value="${esc(c.code)}">${esc(c.name || c.code)}</option>`).join("");
+  box.innerHTML = `<div class="card" style="padding:16px;border:1.5px solid #e11d1d;box-shadow:0 0 18px rgba(225,29,29,.25)">
+    <h2 style="margin:0 0 4px">🔔 إشعارات للعملاء</h2>
+    <div class="sub-muted" id="pushStat">بيتحقق من عدد المشتركين...</div>
+    <label class="sub-muted" style="margin-top:12px;display:block">يوصل لمين؟</label>
+    <select id="pushTo" class="input"><option value="all">كل العملاء المشتركين في الإشعارات</option>${opts}</select>
+    <label class="sub-muted" style="margin-top:10px;display:block">العنوان</label>
+    <input id="pushTitle" class="input" maxlength="60" placeholder="مثال: عرض التدريب الأونلاين">
+    <label class="sub-muted" style="margin-top:10px;display:block">الرسالة</label>
+    <textarea id="pushBody" class="input" rows="4" maxlength="240" placeholder="اكتب الرسالة..."></textarea>
+    <div class="card" style="margin-top:12px;padding:10px;background:rgba(225,29,29,.08)"><div class="sub-muted">معاينة</div><div id="pushPrevT" style="font-weight:900">—</div><div id="pushPrevB" class="sub-muted">—</div></div>
+    <button id="pushSend" class="btn btn-gold" style="margin-top:12px;width:100%;background:#e11d1d;color:#fff">🚀 إرسال الإشعار</button>
+    <div id="pushRes" class="sub-muted" style="margin-top:8px"></div>
+  </div>`;
+  const upd = () => { $("pushPrevT").textContent = $("pushTitle").value || "—"; $("pushPrevB").textContent = $("pushBody").value || "—"; };
+  $("pushTitle").addEventListener("input", upd); $("pushBody").addEventListener("input", upd);
+  $("pushSend").addEventListener("click", async () => {
+    const title = $("pushTitle").value.trim(), body = $("pushBody").value.trim(), to = $("pushTo").value;
+    if (!title || !body) { toast("اكتب العنوان والرسالة"); return; }
+    const who = to === "all" ? "كل العملاء المشتركين" : ($("pushTo").selectedOptions[0].textContent);
+    if (!confirm("هتبعت الإشعار ده لـ " + who + "؟ ملهوش تراجع.\n\n" + title + "\n" + body)) return;
+    const b = $("pushSend"); b.disabled = true; b.textContent = "بيتبعت...";
+    try {
+      const r = await apiPost("pushSend", { title, body, to });
+      $("pushRes").textContent = r && r.ok ? ("✅ اتبعت. وصل لـ " + (r.recipients != null ? r.recipients : "؟") + " جهاز") : ("❌ " + ((r && r.error) || "حصلت مشكلة"));
+      if (r && r.ok) { $("pushTitle").value = ""; $("pushBody").value = ""; upd(); }
+    } catch (e) { $("pushRes").textContent = "❌ مفيش اتصال"; }
+    b.disabled = false; b.textContent = "🚀 إرسال الإشعار";
+  });
+  try {
+    const st = await apiGet("pushStats");
+    $("pushStat").textContent = st && st.ok ? ("المشتركين في الإشعارات: " + st.subscribed + " جهاز") : ((st && st.error === "NO_KEY") ? "⚠️ لسه مفتاح OneSignal مش متضاف" : "تعذر جلب العدد");
+  } catch (e) { $("pushStat").textContent = "تعذر جلب العدد"; }
+}
+
 function showView(v, fromPop) {
   if (v !== "profile") {
     flushInput();
@@ -2171,6 +2211,7 @@ function showView(v, fromPop) {
   document.querySelectorAll("[data-nav]").forEach(b => { const on = b.dataset.nav === (v === "profile" ? "overview" : v === "page" ? state.pageId : v); b.classList.toggle("active", on); if (on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
   if (!fromPop) { try { history.pushState({ v, code: state.selectedCode }, ""); } catch(e){} }
   if (v === "settings") renderSettingsView();
+  if (v === "push") renderPushView();
   if (v === "page") renderPageView();
   if (v !== "profile") { renderOverview(); window.scrollTo({ top:0 }); }
 }
@@ -3042,12 +3083,12 @@ const PREF_DEFAULTS = {
   theme:"", ts:0, accent:"", fs:100, radius:16, name:"كوتش عمر عتلم", hello:"أهلاً يا كوتش عمر", title:"OA Coaching", logo:"",
   homeOrder:["drafts","noacc","need","soon","cks"], homeHide:[], kpiHide:[], soonDays:7,
   kpiOrder:["all","active","expired","injury","inactive","soonN","nowork","nodiet","noacc","draft","nodate"], kpiOn:["all","active","expired","injury"], rows:7, heroHide:false, heroBtnsHide:false,
-  navOrder:["home","overview","library","templates","settings"], navHide:[], tabHide:[], texts:{}, customKpis:[], pages:[], lang:"ar", ui:{items:{},add:[]},
+  navOrder:["home","overview","library","templates","push","settings"], navHide:[], tabHide:[], texts:{}, customKpis:[], pages:[], lang:"ar", ui:{items:{},add:[]},
   defPkg:"3 Months", defCur:"EGP", defMsg:"أهلاً بك في OA Coaching 💪 جاهزين لأقوى نتيجة!", defForm:"APPLICATION"
 };
 const HOME_SECS = { drafts:"مسودات ماتبعتتش", noacc:"عملاء من غير يوزر وباسورد", need:"محتاجين برنامج", soon:"تجديد الاشتراك", cks:"آخر المتابعات" };
 const KPI_NAMES = { all:"إجمالي العملاء", active:"نشط الآن", expired:"منتهي / تجديد", injury:"تنبيهات إصابات" };
-const NAV_NAMES = { home:"الرئيسية", overview:"العملاء", library:"المكتبة", templates:"القوالب", settings:"الإعدادات" };
+const NAV_NAMES = { home:"الرئيسية", overview:"العملاء", library:"المكتبة", templates:"القوالب", push:"🔔 إشعارات", settings:"الإعدادات" };
 const TAB_NAMES = { overview:"الملف والتقييم", calories:"السعرات", diet:"الدايت", workout:"التمرين", progress:"المتابعة" };
 const ACCENTS = ["#facc15","#22c55e","#38bdf8","#f43f5e","#a855f7","#fb923c","#14b8a6","#e5e7eb"];
 let PREFS = loadPrefs();
@@ -3156,7 +3197,7 @@ function applyPrefs() {
   if (state && state.view === "home" && typeof renderHome === "function" && CLIENTS.length) renderHome();
 }
 function buildNav() {
-  const all = { home:["home","الرئيسية",IC.home], overview:["overview","العملاء",IC.users], library:["library","المكتبة",IC.dumb], templates:["templates","القوالب",IC.layers], settings:["settings","الإعدادات",IC.gear] };
+  const all = { home:["home","الرئيسية",IC.home], overview:["overview","العملاء",IC.users], library:["library","المكتبة",IC.dumb], templates:["templates","القوالب",IC.layers], push:["push","إشعارات","🔔"], settings:["settings","الإعدادات",IC.gear] };
   PREFS.pages.forEach(pg => { all[pg.id] = [pg.id, pg.title || "صفحة", pg.icon || "📄"]; });
   const nav = PREFS.navOrder.filter(k => !PREFS.navHide.includes(k) && all[k]).map(k => all[k]);
   $("sideNav").innerHTML = nav.map(n => `<button class="nav-a" data-nav="${n[0]}">${n[2]}<span>${n[1]}</span><span class="cnt num"></span></button>`).join("");
