@@ -315,7 +315,7 @@ function openClientApp(code,sid){
   if(theme==='light'||theme==='dark')params.push('theme='+theme);
   if(lang==='ar'||lang==='en')params.push('lang='+lang);
   frame.src=APP+(params.length?'?'+params.join('&'):'');
-  try{if(window.oaPushLogin&&code)oaPushLogin(code);}catch(e){}
+  try{if(window.oaPushLogin&&sid)oaPushLogin(sid);}catch(e){}
   frame.style.display='block';document.getElementById('oaBlur').style.display='block';
 }
 var LOGIN_ERR={BAD:'اليوزر أو الباسورد غلط',LOCKED:'محاولات كتير. استنى ربع ساعة وجرّب تاني',EXPIRED:'اشتراكك خلص. كلّم الكوتش عشان تجدد'};
@@ -584,7 +584,7 @@ window.addEventListener('beforeinstallprompt', function(e) {
   OneSignalDeferred.push(function(OS){
     OS.init({appId:APPID,serviceWorkerPath:'coaching/OneSignalSDKWorker.js',serviceWorkerParam:{scope:'/coaching/'},notifyButton:{enable:false},welcomeNotification:{disable:true}}).then(function(){
       window.__OS=OS;
-      try{var sid=localStorage.getItem('oa_code');if(sid)OS.login(sid);}catch(e){}
+      try{var sid=localStorage.getItem('oa_sid');if(sid)OS.login(sid);}catch(e){}
       oaBellUpdate();
     });
   });
