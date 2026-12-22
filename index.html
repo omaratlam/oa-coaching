@@ -36,7 +36,7 @@ html.oa-light .oa-card{background:#fff;border-color:#e2e8f0;box-shadow:0 20px 50
 html.oa-light .oa-title{color:#0f172a}
 html.oa-light .oa-sub{color:#64748b}
 html.oa-light .oa-input{background:#f8fafc;border-color:#e2e8f0;color:#0f172a}
-#oaInstallBar{position:fixed;left:12px;right:12px;bottom:14px;max-width:440px;margin:0 auto;z-index:9999;background:rgba(17,24,39,.96);color:#f8fafc;border:1.5px solid #facc15;border-radius:18px;padding:12px 14px;box-shadow:0 16px 40px rgba(0,0,0,.55);display:none;align-items:center;gap:10px;backdrop-filter:blur(10px);direction:rtl}
+#oaInstallBar{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));max-width:440px;margin:0 auto;z-index:9999;background:rgba(17,24,39,.96);color:#f8fafc;border:1.5px solid #facc15;border-radius:18px;padding:12px 14px;box-shadow:0 16px 40px rgba(0,0,0,.55);display:none;align-items:center;gap:10px;backdrop-filter:blur(10px);direction:rtl}
 #oaInstallBar img{width:42px;height:42px;border-radius:11px;flex-shrink:0}
 #oaInstallBar .txt{flex:1;min-width:0}
 #oaInstallBar .ttl{font-weight:900;font-size:13px;color:#facc15;line-height:1.25}
@@ -482,6 +482,8 @@ var deferredPrompt = null;
 function isStandaloneApp() {
   return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
 }
+function oaPlaceBar(){var b=document.getElementById('oaInstallBar'),n=document.querySelector('.ln-nav');if(!b)return;if(n&&n.offsetHeight&&n.getBoundingClientRect().bottom>0){b.style.bottom=(window.innerHeight-n.getBoundingClientRect().top+8)+'px';}}
+setInterval(oaPlaceBar,700);window.addEventListener('resize',oaPlaceBar);
 function dismissOaInstall() {
   var b = document.getElementById('oaInstallBar');
   if (b) b.style.display = 'none';
