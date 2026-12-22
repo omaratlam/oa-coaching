@@ -358,6 +358,7 @@ window.addEventListener('message',function(e){
   if(!/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(e.origin))return;
   var d=e.data;if(!d)return;
   if(d.oa==='ready'){sendInset();window.oaPushStatus&&oaPushStatus();setTimeout(function(){window.oaPushStatus&&oaPushStatus();},1500);setTimeout(function(){window.oaPushStatus&&oaPushStatus();},5000);return;}
+  if(d.oa==='pushStatus'){window.oaPushStatus&&oaPushStatus();return;}
   if(d.oa==='pushAsk'){
     if(!('Notification' in window)){alert('عشان الإشعارات تشتغل على الآيفون: اضغط زرار المشاركة ثم "إضافة إلى الشاشة الرئيسية"، وافتح التطبيق منها.');return;}
     if(window.OneSignalDeferred)OneSignalDeferred.push(function(OS){try{OS.Notifications.requestPermission().then(function(){try{var f=document.getElementById('app');f.contentWindow.postMessage({oaPush:{perm:Notification.permission}},'*');}catch(x){}if(window.oaBellUpdate)setTimeout(oaBellUpdate,800);});}catch(e){}});
