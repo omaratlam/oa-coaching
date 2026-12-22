@@ -86,6 +86,14 @@ html.oa-light .oa-input{background:#f8fafc;border-color:#e2e8f0;color:#0f172a}
 .ln-dots{display:flex;justify-content:center;gap:6px;margin-top:8px}.ln-dots i{width:7px;height:7px;border-radius:99px;background:#3a3f4d;transition:all .25s}.ln-dots i.on{width:26px;background:#dc1010}
 .ln-gal.cert .gs img{aspect-ratio:4/3;object-fit:contain;background:#fff}
 .ln-gh{text-align:center;color:#94a3b8;font-size:12px;margin:10px 0 0}
+.vd-p iframe{position:absolute;inset:0}
+html.emb,html.emb body{height:auto;min-height:0;overflow:visible;background:transparent}
+html.emb #oaLanding{position:static;display:block !important;background:transparent}
+html.emb .ln-top,html.emb .ln-hero,html.emb #lnTabs,html.emb .ln-nav,html.emb #oaInstallBar,html.emb #oaBlur,html.emb #oaLoginShell{display:none !important}
+html.emb .ln-body{overflow:visible;padding-bottom:0}
+html.emb .ln-pane:not(#p-home){display:none !important}
+html.emb #p-home .ln-wrap{padding:0}
+html.emb .ln-card{margin-top:0}
 .ln-card{background:#111319;border:1px solid #222634;border-radius:20px;padding:20px 18px;margin-top:6px}
 .ln-card h2{margin:0 0 4px;font-size:18px;font-weight:900;color:#fff}
 .ln-card .d{margin:0 0 16px;color:#94a3b8;font-size:13px}
@@ -369,7 +377,14 @@ document.getElementById('oaForm').addEventListener('submit',function(e){
 });
 
 // Initial Boot Routing
+var EMB=new URLSearchParams(location.search).get('embed')||'';
+var RECIPES_URL='';
 (function boot(){
+  if(EMB){document.documentElement.classList.add('emb');showLanding();['intro','cal','vid','files'].forEach(function(t){var e=document.getElementById('t-'+t);if(e)e.style.display=(t===EMB)?'block':'none';});
+    function rh(){try{parent.postMessage({oaH:Math.ceil(document.documentElement.scrollHeight),p:EMB},'*');}catch(e){}}
+    window.addEventListener('load',rh);setInterval(rh,500);
+    window.addEventListener('message',function(e){var d=e.data||{};if(d.oaSub&&d.oaSub.recipes){RECIPES_URL=d.oaSub.recipes;var c=document.getElementById('flLock');if(c){c.classList.remove('fl-lock');var ov=c.querySelector('.fl-ov');if(ov)ov.style.display='none';var im=c.querySelector('.fl-lb>img');if(im)im.style.cssText='filter:none;transform:none';var sp=c.querySelector('.fl-tx span');if(sp)sp.textContent='PDF · مجاني لك كعميل · اضغط للفتح';var bn=c.querySelector('.fl-ban');if(bn&&!bn.querySelector('em')){var em=document.createElement('em');em.textContent='🎁 ليك';bn.appendChild(em);}}}});
+    return;}
   var q=new URLSearchParams(location.search).get('code')||'';
   var savedAdmin=ls(function(l){return l.getItem(ADM)||'';})||ckGet(ADM);
   var st=ls(function(l){return l.getItem(K)||'';});
@@ -435,9 +450,9 @@ function showLanding(){
   $('vidList').innerHTML=VIDS.map(function(v,i){return '<div class="vd-card"><div class="vd-h"><img src="oa-logo.png" alt=""><div><b>عمر عتلم</b><span>كوتش لياقة</span></div><em>🎁 مجاني</em></div><h3>'+v[1]+'</h3><div class="vd-p" data-i="'+i+'"><img src="https://i.ytimg.com/vi/'+v[0]+'/hqdefault.jpg" alt=""><span class="vd-play">▶</span><span class="vd-t">'+v[2]+'</span></div></div>';}).join('');
   $('vidList').addEventListener('click',function(e){var p=e.target.closest('.vd-p');if(!p||p.querySelector('iframe'))return;var v=VIDS[+p.dataset.i];p.innerHTML='<iframe referrerpolicy="strict-origin-when-cross-origin" src="https://www.youtube-nocookie.com/embed/'+v[0]+'?autoplay=1&rel=0&playsinline=1&origin='+encodeURIComponent(location.origin)+'" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>';});
   var FILES=[['faq','1LPXfpIpF4NKXAku0DJoo_ePj8ty4SUkX','الأسئلة الشائعة (FAQ)','PDF'],['stretches','1hWh2hsV_jMGW_DaacDWgYhNm0UGbLJPJ','تمارين الاستطالة (Stretches)','PDF'],['stronger-body','1NTirGSFg0eobt6-FIRiXalH3qgWh-ZSf','جسم أقوى .. وقت أقل','PDF'],['weekly-plan','1xo7gvJclG1ThRR14_b9WbhmYvSa85ANm','خطة أسبوعية Upper / Lower / Full Body','PDF']];
-  $('fileList').innerHTML=FILES.map(function(f,i){return '<div class="fl-card" data-i="'+i+'"><div class="fl-ban"><img loading="lazy" src="files/'+f[0]+'.jpg" alt=""><em>🎁 مجاني</em></div><div class="fl-tx"><b>'+f[2]+'</b><span>'+f[3]+' · اضغط للفتح</span></div></div>';}).join('')+'<div class="fl-card fl-lock" id="flLock"><div class="fl-ban fl-lb"><img src="files/recipes.jpg" alt=""><div class="fl-ov"><div class="fl-lk">🔒</div><b>للعملاء فقط</b></div></div><div class="fl-tx"><b>وصفات أكل صحي</b><span>PDF · خاص بعملاء OA Coaching — سجّل دخولك لفتحه</span></div></div>';
+  $('fileList').innerHTML=FILES.map(function(f,i){return '<div class="fl-card" data-i="'+i+'"><div class="fl-ban"><img loading="lazy" src="files/'+f[0]+'.jpg" alt=""><em>🎁 مجاني</em></div><div class="fl-tx"><b>'+f[2]+'</b><span>'+f[3]+' · اضغط للفتح</span></div></div>';}).join('')+'<div class="fl-card fl-lock" id="flLock"><div class="fl-ban fl-lb"><img src="files/recipes.jpg" alt=""><div class="fl-ov"><div class="fl-lk">🔒</div><b>للعملاء فقط</b></div></div><div class="fl-tx"><b>وصفات أكل صحيه</b><span>PDF · خاص بعملاء OA Coaching — سجّل دخولك لفتحه</span></div></div>';
   $('fileList').addEventListener('click',function(e){
-    if(e.target.closest('#flLock')){$('oaLanding').style.display='none';showLogin();$('lnBack').style.display='inline-block';return;}
+    if(e.target.closest('#flLock')){if(RECIPES_URL){window.open(RECIPES_URL,'_blank','noopener');return;}$('oaLanding').style.display='none';showLogin();$('lnBack').style.display='inline-block';return;}
     var r=e.target.closest('.fl-card');if(!r)return;window.open('https://drive.google.com/file/d/'+FILES[+r.dataset.i][1]+'/view','_blank','noopener');
   });
   $('rGo').addEventListener('click',function(){
