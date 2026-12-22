@@ -289,6 +289,34 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px var(--gold-bg)}
 .food-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:14px;background:var(--card-2);z-index:1}
 .food-thumb .food-ph{font-size:30px;opacity:.5}
 .pick-thumb{width:44px;height:44px;border-radius:10px;object-fit:contain;background:var(--card-2);flex-shrink:0;margin-inline-end:10px;padding:3px}
+
+/* ---- diet tab: BePrime look ---- */
+.diet-sum.stick{position:sticky;top:0;z-index:5}.diet-sum{border-color:rgba(16,185,129,.35);background:linear-gradient(180deg,#0b1612,var(--card))}
+.chips-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chip{padding:4px 11px;border-radius:99px;font-size:12px;font-weight:800;border:1px solid var(--border);background:var(--card-2);white-space:nowrap}
+.chip.k{color:#fff}.chip.p{color:#f87171;border-color:rgba(248,113,113,.45)}.chip.c{color:#fb923c;border-color:rgba(251,146,60,.45)}.chip.f{color:#818cf8;border-color:rgba(129,140,248,.45)}.chip.b{color:#34d399;border-color:rgba(52,211,153,.45)}
+.chip-btn{margin-inline-start:auto;padding:4px 10px;border-radius:10px;border:1px solid var(--border);background:var(--card-2);color:#cbd5e1;cursor:pointer;font-size:12px}
+.add-item-btn{width:100%;padding:11px;border:0;border-radius:12px;background:#10b981;color:#04130d;font-weight:800;font-size:14px;cursor:pointer}
+.fd-chips{display:flex;flex-wrap:wrap;gap:8px;font-size:12px;font-weight:800;margin-top:3px}
+.fd-chips small{font-size:9px;font-weight:600;opacity:.75;margin-inline-start:2px}
+.fd-chips .mk{color:#fb923c}.fd-chips .mp{color:#34d399}.fd-chips .mc{color:#fbbf24}.fd-chips .mf{color:#818cf8}
+.meal-foot{padding-top:2px}
+.nu-wrap{display:flex;flex-direction:column;gap:8px}
+.nu-grp{font-weight:800;font-size:13px;margin-top:6px}
+.nu-card{border:1px solid var(--border);border-radius:12px;padding:9px 11px;background:#0b0d11;cursor:pointer;display:flex;flex-direction:column;gap:3px}
+.nu-top{display:flex;justify-content:space-between;gap:8px;font-size:12px}
+.nu-top b{font-weight:800}
+.nu-st{font-size:11px;font-weight:700;text-align:end}
+.nu-val{font-size:12px;color:var(--muted,#94a3b8)}.nu-val b{font-size:16px}.nu-val small{font-size:10px;margin-inline-start:4px}
+.nu-bar{position:relative;height:6px;border-radius:99px;margin:5px 0 3px}
+.nu-bar::before,.nu-bar::after{content:"";position:absolute;top:-2px;width:2px;height:10px;border-radius:2px;background:currentColor}
+.nu-bar::before{left:0}.nu-bar::after{right:0}
+.nu-bar i{position:absolute;top:-4px;width:4px;height:14px;border-radius:3px;background:currentColor;transform:translateX(-50%)}
+.nu-card.ok{color:#22c55e}.nu-card.ok .nu-bar{background:rgba(34,197,94,.28)}
+.nu-card.low{color:#f59e0b}.nu-card.low .nu-bar{background:rgba(245,158,11,.28)}
+.nu-card.over{color:#ef4444}.nu-card.over .nu-bar{background:rgba(239,68,68,.28)}
+.nu-card .nu-top b{color:#e5e7eb}.nu-card .nu-val{color:#94a3b8}.nu-card .nu-val b{color:currentColor}
+.nu-rich{margin-top:6px;padding:8px;border-radius:10px;background:var(--card-2);color:#e5e7eb;display:flex;flex-direction:column;gap:4px;font-size:12px}
 </style>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
@@ -1751,61 +1779,65 @@ function bindSortable(cards, alive, move, redraw, moved, gripAt) {
 
 // ---------- Micronutrients panel (BePrime-style) ----------
 let NUTRI = null, NUTRI_LOADING = false;
-const NUTRI_UI = { open: false, focus: null };
-function nutriTotals(mealsObj) {
+const NUTRI_UI = { open: false, focus: null, meal: null };
+function nutriItemsTotals(items) {
   const tot = new Array(39).fill(0);
   if (!NUTRI) return tot;
-  for (let m = 1; m <= 6; m++) (mealsObj[String(m)] || []).forEach(([fn, q]) => {
+  (items || []).forEach(([fn, q]) => {
     const v = NUTRI.foods[fn], f = lookupFood(fn); if (!v || !f || !f[2]) return;
     const r = (Number(q) || 0) / f[2]; for (let i = 0; i < 39; i++) tot[i] += v[i] * r;
   });
   return tot;
 }
+function nutriTotals(mealsObj) {
+  const all = []; for (let m = 1; m <= 6; m++) (mealsObj[String(m)] || []).forEach(x => all.push(x));
+  return nutriItemsTotals(all);
+}
 const nfmt = v => { const a = Math.abs(v); return String(+(a >= 100 ? v.toFixed(0) : a >= 10 ? v.toFixed(1) : v.toFixed(2))); };
-function nutriCardHtml(mealsObj) {
-  if (!state.isLive) return "";
-  if (!NUTRI) return `<div class="card"><div class="sub-muted">🧬 الفيتامينات والمعادن: ${NUTRI_LOADING ? "بحمّل..." : "مش متاحة"}</div></div>`;
-  const tot = nutriTotals(mealsObj), groups = {};
+function nutriPanelHtml(tot, scope) {
+  if (!NUTRI) return "";
+  const groups = {};
   NUTRI.limits.forEach(L => { (groups[L[5]] = groups[L[5]] || []).push(L); });
-  let low = 0, over = 0;
-  const body = Object.keys(groups).map(cat => `<div class="stack" style="gap:6px"><strong style="font-size:12px;color:var(--gold)">${esc(cat)}</strong>${groups[cat].map(L => {
+  return Object.keys(groups).map(cat => `<div class="nu-grp">${esc(cat)}</div>${groups[cat].map(L => {
     const [ar, en, unit, mn, mx, , idx] = L, t = tot[idx], isOver = mx > 0 && t > mx, isLow = mn > 0 && t < mn;
-    if (isOver) over++; else if (isLow) low++;
-    const col = isOver ? "var(--red)" : isLow ? "#facc15" : "var(--green)";
-    const pct = mn > 0 ? Math.min(100, Math.round(t / mn * 100)) : (mx > 0 ? Math.min(100, Math.round(t / mx * 100)) : 0);
-    const note = isOver ? `زيادة ${nfmt(t - mx)} ${esc(unit)}` : isLow ? `فاضلك ${nfmt(mn - t)} ${esc(unit)}` : "✓ تمام";
-    const foc = NUTRI_UI.focus === idx;
+    const cls = isOver ? "over" : isLow ? "low" : "ok";
+    const st = isOver ? `↑ ${Math.round((t - mx) / mx * 100)}% above max (+${nfmt(t - mx)} ${esc(unit)})` : isLow ? `↓ ${Math.round((mn - t) / mn * 100)}% below min (−${nfmt(mn - t)} ${esc(unit)})` : "✓ OK";
+    const span = (mx > mn) ? (mx - mn) : (mx || 1), pos = Math.max(0, Math.min(100, ((t - (mx > mn ? mn : 0)) / span) * 100));
+    const key = scope + ":" + idx, foc = NUTRI_UI.focus === key;
     let rich = "";
     if (foc) {
       const need = isLow ? mn - t : 0;
       const list = FOODS.map(f => { const v = NUTRI.foods[f[0]]; if (!v || !f[2] || !/^(جم|مل)/.test(f[3])) return null; const per100 = v[idx] / f[2] * 100; return per100 > 0 ? [f[0], per100, need ? need / (per100 / 100) : 0] : null; }).filter(Boolean).sort((a, b) => b[1] - a[1]).slice(0, 8);
-      rich = `<div class="subcard stack" style="gap:4px;font-size:12px"><strong>🍽️ أغنى أكل فيه (لكل 100 جم)</strong>${list.length ? list.map(x => `<div class="row-between"><span dir="auto">${esc(x[0])}</span><span class="num sub-muted" dir="ltr">${nfmt(x[1])} ${esc(unit)}${x[2] ? ` • ${Math.round(x[2])} جم تكمّل` : ""}</span></div>`).join("") : "مفيش بيانات"}</div>`;
+      rich = `<div class="nu-rich"><strong>🍽️ أغنى أكل فيه (لكل 100 جم)</strong>${list.length ? list.map(x => `<div class="row-between"><span dir="auto">${esc(x[0])}</span><span class="num sub-muted" dir="ltr">${nfmt(x[1])} ${esc(unit)}${x[2] ? ` • ${Math.round(x[2])} جم تكمّل` : ""}</span></div>`).join("") : "مفيش بيانات"}</div>`;
     }
-    return `<div data-nu="${idx}" style="cursor:pointer"><div class="row-between" style="font-size:12px"><span dir="auto">${esc(ar)} <span class="sub-muted">${esc(en)}</span></span><span class="num" dir="ltr" style="color:${col}">${nfmt(t)} / ${mn ? nfmt(mn) : "—"}${mx ? "–" + nfmt(mx) : ""} ${esc(unit)}</span></div><div class="bar-track" style="height:6px"><div class="bar-fill" style="width:${pct}%;background:${col}"></div></div><div class="sub-muted" style="font-size:11px;color:${col}">${note}</div></div>${rich}`;
-  }).join("")}</div>`).join("");
-  return `<details id="nuBox" class="card stack" style="gap:10px" ${NUTRI_UI.open ? "open" : ""}><summary style="cursor:pointer;font-weight:800">🧬 الفيتامينات والمعادن <span class="sub-muted" style="font-weight:400;font-size:12px">• ناقص ${low} • زيادة ${over}</span></summary><div class="sub-muted" style="font-size:11px">اضغط على أي عنصر تشوف الأكل الغني بيه وكام جرام تكمّل الناقص.</div>${body}</details>`;
+    return `<div class="nu-card ${cls}" data-nu="${esc(key)}"><div class="nu-top" dir="ltr"><b>${esc(en)}</b><span class="nu-st">${st}</span></div><div class="nu-val" dir="ltr"><b class="num">${nfmt(t)}</b> <span>${esc(unit)}</span> <small class="num" dir="ltr">${mn ? nfmt(mn) : "0"} – ${mx ? nfmt(mx) : "∞"} ${esc(unit)}</small></div><div class="nu-bar"><i style="left:${pos}%"></i></div>${rich}</div>`;
+  }).join("")}`).join("");
 }
+function chipsHtml(k, p, c, f, fib) {
+  return `<span class="chip k">${Math.round(k)} cal</span><span class="chip p">P ${Math.round(p)}g</span><span class="chip c">C ${Math.round(c)}g</span><span class="chip f">F ${Math.round(f)}g</span>${fib == null ? "" : `<span class="chip b">Fib ${Math.round(fib)}g</span>`}`;
+}
+function nutriCardHtml(mealsObj) { return ""; }
 function nutriInit(c, box) {
-  const nb = box.querySelector("#nuBox");
-  if (nb) {
-    nb.addEventListener("toggle", () => { NUTRI_UI.open = nb.open; });
-    nb.querySelectorAll("[data-nu]").forEach(d => d.addEventListener("click", () => { const k = +d.dataset.nu; NUTRI_UI.focus = NUTRI_UI.focus === k ? null : k; NUTRI_UI.open = true; renderTabDiet(c, box); }));
-  }
+  box.querySelectorAll("[data-nu]").forEach(d => d.addEventListener("click", () => { const k = d.dataset.nu; NUTRI_UI.focus = NUTRI_UI.focus === k ? null : k; renderTabDiet(c, box); }));
+  box.querySelectorAll("[data-nutog]").forEach(b => b.addEventListener("click", () => {
+    const m = b.dataset.nutog; if (m === "all") NUTRI_UI.open = !NUTRI_UI.open; else NUTRI_UI.meal = NUTRI_UI.meal === m ? null : m;
+    NUTRI_UI.focus = null; renderTabDiet(c, box);
+  }));
   if (!NUTRI && !NUTRI_LOADING && state.isLive) {
     NUTRI_LOADING = true;
     apiGet("nutri").then(r => { NUTRI = r; }).catch(() => {}).finally(() => { NUTRI_LOADING = false; if (NUTRI && box.isConnected && box.querySelector("#dTrain")) renderTabDiet(c, box); });
   }
 }
-
 function renderTabDiet(c, box) {
   if (!c.meals) c.meals = {"1":[],"2":[],"3":[],"4":[],"5":[],"6":[]};
   if (!c.restMeals) c.restMeals = {"1":[],"2":[],"3":[],"4":[],"5":[],"6":[]};
   if (!c.mealSubs) c.mealSubs = ["(قبل التمرين)","(الفطار)","(سناك)","(الغداء)","(سناك)","(العشاء)"];
   const mealsObj = state.dietMode === "training" ? c.meals : c.restMeals;
   const target = calcMacros(c), tot = calcDietTotals(mealsObj);
+  const dayNu = nutriTotals(mealsObj), dayFib = NUTRI ? dayNu[4] : null;
   const pct = target.target ? Math.min(100, Math.round((tot.kcal / target.target) * 100)) : 0;
   box.innerHTML = `
-    <div class="card stack" style="gap:10px">
+    <div class="card stack diet-sum ${NUTRI_UI.open ? "" : "stick"}" style="gap:10px">
       <div class="row-between">
         <div class="actions">
           <button id="dTrain" class="tab-btn ${state.dietMode==='training'?'active':''}">🏋️ أيام التمرين</button>
@@ -1813,14 +1845,11 @@ function renderTabDiet(c, box) {
         </div>
         <strong class="num" style="color:${target.target&&tot.kcal>target.target+100?'var(--red)':'var(--gold)'}">${tot.kcal} / ${target.target||"—"} kcal (${pct}%)</strong>
       </div>
-      <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${target.target&&tot.kcal>target.target+100?'var(--red)':'#facc15'}"></div></div>
-      <div class="grid-3" style="text-align:center;font-size:12px">
-        <div class="subcard num"><strong style="display:block;color:var(--green)">بروتين:</strong><span dir="ltr" style="display:block">${tot.p}/${target.p}g</span></div>
-        <div class="subcard num"><strong style="display:block;color:var(--sky)">كارب:</strong><span dir="ltr" style="display:block">${tot.c}/${target.c}g</span></div>
-        <div class="subcard num"><strong style="display:block;color:var(--gold)">دهون:</strong><span dir="ltr" style="display:block">${tot.f}/${target.f}g</span></div>
-      </div>
+      <div class="bar-track"><div class="bar-fill" style="width:${pct}%;background:${target.target&&tot.kcal>target.target+100?'var(--red)':'#10b981'}"></div></div>
+      <div class="chips-row" dir="ltr">${chipsHtml(tot.kcal, tot.p, tot.c, tot.f, dayFib)}<button class="chip-btn" data-nutog="all" aria-label="الفيتامينات والمعادن" title="الفيتامينات والمعادن">📊 ${NUTRI_UI.open ? "▴" : "▾"}</button></div>
+      <div class="sub-muted num" style="font-size:11px" dir="ltr">Target: ${target.target||"—"} cal • P ${target.p}g • C ${target.c}g • F ${target.f}g</div>
+      ${NUTRI_UI.open ? (NUTRI ? `<div class="nu-wrap">${nutriPanelHtml(dayNu, "all")}</div>` : `<div class="sub-muted">${NUTRI_LOADING ? "بحمّل الفيتامينات والمعادن..." : "الفيتامينات والمعادن مش متاحة"}</div>`) : ""}
     </div>
-    ${nutriCardHtml(mealsObj)}
     <div class="toolbar">
       <button id="dUse" class="btn">${IC.layers}دايت جاهز</button><button id="dSave" class="btn">${IC.save}احفظ الدايت كقالب</button>${state.dietMode === "rest" ? `<button id="dCopy" class="btn">${IC.copy}انسخ دايت التمرين هنا</button>` : ""}
     </div>
@@ -1838,10 +1867,9 @@ function renderTabDiet(c, box) {
               <button data-mdn="${m}" class="btn ico-btn" title="نزّل الوجبة تحت" aria-label="نزّل الوجبة ${m} تحت" ${m < 6 ? "" : "disabled"}>▼</button>
               <button data-muse="${m}" class="btn ico-btn" title="وجبة جاهزة" aria-label="وجبة جاهزة للوجبة ${m}">${IC.open}</button>
               <button data-msave="${m}" class="btn ico-btn" title="احفظ الوجبة كقالب" aria-label="احفظ الوجبة ${m} كقالب">${IC.save}</button>
-              <button data-m="${m}" class="btn btn-gold add-fd">+ صنف</button>
-            </div>
+              </div>
           </div>
-          ${items.length ? `<div class="mac num"><span>${Math.round(t.k)} سعر</span><span class="p">${t.p.toFixed(0)} بروتين</span><span class="c">${t.c.toFixed(0)} كارب</span><span class="f">${t.f.toFixed(0)} دهون</span></div>` : ""}
+          <button data-m="${m}" class="add-fd add-item-btn">+ Add Item</button>
           <div class="stack meal-list" data-m="${m}" style="gap:8px">
           ${items.length ? items.map(([fn,q],idx)=>{
             const r = calcFoodItem(fn, q);
@@ -1850,7 +1878,7 @@ function renderTabDiet(c, box) {
                 <button type="button" class="ex-grip" data-g="${idx}" title="اسحب للترتيب" aria-label="ترتيب ${esc(fn)}: ${idx+1}. اسحب، أو استخدم سهم فوق وتحت"><i>▲</i><span class="ex-num">${idx+1}</span><i>▼</i></button>
                 <div class="fd-main">
                   <div style="font-weight:700">${esc(fn)}</div>
-                  <div class="sub-muted num">${r.kcal} سعر • ب ${r.p} • ك ${r.c} • د ${r.f}</div>
+                  <div class="fd-chips num" dir="ltr"><span class="mk">${r.kcal}<small>cal</small></span><span class="mp">${r.p}<small>g pro</small></span><span class="mc">${r.c}<small>g car</small></span><span class="mf">${r.f}<small>g fat</small></span></div>
                 </div>
                 <div class="actions">
                   <input data-m="${m}" data-i="${idx}" type="number" min="0" step="any" inputmode="decimal" value="${esc(q)}" class="fd-qty" aria-label="كمية ${esc(fn)}" style="width:72px;padding:7px;text-align:center" />
@@ -1864,6 +1892,7 @@ function renderTabDiet(c, box) {
             `;
           }).join("") : `<div class="sub-muted">الوجبة فاضية. ضيف صنف أو اختار وجبة جاهزة</div>`}
           </div>
+          ${items.length ? `<div class="chips-row meal-foot" dir="ltr">${chipsHtml(t.k, t.p, t.c, t.f, NUTRI ? nutriItemsTotals(items)[4] : null)}<button class="chip-btn" data-nutog="${m}" aria-label="تفاصيل الوجبة ${m}">📊 ${NUTRI_UI.meal === String(m) ? "▴" : "▾"}</button></div>${NUTRI_UI.meal === String(m) ? (NUTRI ? `<div class="nu-wrap">${nutriPanelHtml(nutriItemsTotals(items), "m" + m)}</div>` : "") : ""}` : ""}
         </div>
       `;
     }).join("")}
