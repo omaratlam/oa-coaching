@@ -121,7 +121,7 @@ html.emb .ln-card{margin-top:0}
 .ln-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:20px}
 .ln-nav{display:flex;background:rgba(10,11,15,.96);border-top:1px solid #1d2230;padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 .ln-nav button{flex:1;background:none;border:0;color:#7c8497;font-family:inherit;font-size:10.5px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;cursor:pointer}
-.ln-nav button.on{color:#facc15}
+.ln-nav button{position:relative;transition:color .25s}.ln-nav button.on{color:#facc15;text-shadow:0 0 10px rgba(250,204,21,.55)}.ln-nav button.on svg{filter:drop-shadow(0 0 5px rgba(250,204,21,.65))}.ln-nav button.on::before{content:'';position:absolute;left:50%;top:-6px;width:46px;height:30px;transform:translateX(-50%);background:radial-gradient(ellipse at 50% 0,rgba(250,204,21,.28),rgba(250,204,21,0) 70%);pointer-events:none}
 .ln-cover{width:100%;display:flex;align-items:center;gap:16px;text-align:right;margin:16px 0 8px;padding:22px 20px;border:1px solid #6b5410;border-radius:22px;background:linear-gradient(135deg,#2a2105,#14110a 70%);color:#fff;font-family:inherit;cursor:pointer;box-shadow:0 10px 30px rgba(250,204,21,.12)}
 .ln-cover b{display:block;font-size:21px;font-weight:900;color:#facc15}
 .ln-cover span{display:block;font-size:13px;color:#cbd5e1;margin-top:4px}
