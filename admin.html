@@ -2337,8 +2337,8 @@ function openFoodCalc(it) {
 }
 
 const LIB_FORMS = [
-  { name:"Online Coaching Application", sub:"استمارة التقديم للعميل الجديد • 54 سؤال في 6 أقسام (نسخة من Initial Assessment في BePrime)", url:"https://docs.google.com/forms/d/e/1FAIpQLScxIFDPLgsPfrOa_R88-KiGF0aI5nVpCXkxItJpi0ZrZTr8cA/viewform" },
-  { name:"Assessment", sub:"تقييم المتابعة الدورية • 31 سؤال (نسخة من Progress Update في BePrime)", url:"https://docs.google.com/forms/d/e/1FAIpQLSe8xOYkLiNaKZLfAbQtQtk-HygW3p6H3h8wnRZQ3XHzuapsWw/viewform" }
+  { key:"application", name:"Online Coaching Application", sub:"استمارة التقديم للعميل الجديد • 54 سؤال في 6 أقسام (نسخة من Initial Assessment في BePrime)", url:"https://docs.google.com/forms/d/e/1FAIpQLScxIFDPLgsPfrOa_R88-KiGF0aI5nVpCXkxItJpi0ZrZTr8cA/viewform" },
+  { key:"assessment", name:"Assessment", sub:"تقييم المتابعة الدورية • 31 سؤال (نسخة من Progress Update في BePrime)", url:"https://docs.google.com/forms/d/e/1FAIpQLSe8xOYkLiNaKZLfAbQtQtk-HygW3p6H3h8wnRZQ3XHzuapsWw/viewform" }
 ];
 function renderLibForms() {
   document.querySelectorAll("[data-lib]").forEach(b => b.classList.toggle("active", b.dataset.lib === "forms"));
@@ -2346,12 +2346,102 @@ function renderLibForms() {
   $("libCount").textContent = `${LIB_FORMS.length} فورم`;
   const g = $("libGrid"); g.className = "stack";
   g.innerHTML = LIB_FORMS.map((f, i) => `<div class="card stack" style="gap:10px"><div><div dir="auto" style="font-weight:800;font-size:15px">${esc(f.name)}</div><div class="sub-muted" style="font-size:12px">${esc(f.sub)}</div></div>
-    <div style="display:flex;gap:8px"><a class="btn btn-gold" href="${esc(f.url)}" target="_blank" rel="noopener" style="flex:1;text-align:center;text-decoration:none">افتح الفورم</a><button class="btn" data-fcopy="${i}" style="flex:1">📋 انسخ اللينك</button></div></div>`).join("");
+    <div style="display:flex;gap:8px"><a class="btn btn-gold" href="${esc(f.url)}" target="_blank" rel="noopener" style="flex:1;text-align:center;text-decoration:none">افتح الفورم</a><button class="btn" data-fcopy="${i}" style="flex:1">📋 انسخ اللينك</button></div>
+    <button class="btn" data-fedit="${i}" style="width:100%">✏️ عدّل الأسئلة جوه اللوحة</button></div>`).join("");
+  g.querySelectorAll("[data-fedit]").forEach(b => b.addEventListener("click", () => openFormEditor(LIB_FORMS[+b.dataset.fedit])));
   g.querySelectorAll("[data-fcopy]").forEach(b => b.addEventListener("click", async () => {
     const u = LIB_FORMS[+b.dataset.fcopy].url;
     try { await navigator.clipboard.writeText(u); toast("✅ اللينك اتنسخ"); } catch (e) { window.prompt("انسخ اللينك:", u); }
   }));
 }
+
+// ---------- Form editor (Google Forms via Apps Script) ----------
+const FE_TYPES = { TEXT:"إجابة قصيرة", PARAGRAPH_TEXT:"إجابة طويلة", MULTIPLE_CHOICE:"اختيار واحد", CHECKBOX:"اختيارات متعددة", LIST:"قائمة منسدلة", SCALE:"مقياس", SECTION_HEADER:"عنوان قسم", PAGE_BREAK:"صفحة جديدة", DATE:"تاريخ", TIME:"وقت", FILE_UPLOAD:"رفع ملف", IMAGE:"صورة", VIDEO:"فيديو", GRID:"جدول", CHECKBOX_GRID:"جدول اختيارات" };
+async function openFormEditor(f) {
+  if (!state.isLive) { toast("اربط Apps Script الأول"); return; }
+  let el = document.getElementById("feModal"); if (el) el.remove();
+  el = document.createElement("div"); el.id = "feModal"; el.className = "modal-bg";
+  el.innerHTML = `<div class="modal-box" style="max-width:680px;height:90vh"><div class="row-between" style="flex-wrap:nowrap"><strong dir="auto" style="font-size:15px">✏️ ${esc(f.name)}</strong><button class="btn btn-icon" data-x aria-label="إغلاق">✕</button></div>
+    <div id="feBody" style="overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:10px"><div class="sub-muted">بحمّل الأسئلة...</div></div>
+    <div id="feFoot" class="hidden" style="display:none;gap:8px;flex-wrap:wrap"></div></div>`;
+  document.body.appendChild(el);
+  const close = () => el.remove();
+  el.querySelector("[data-x]").addEventListener("click", close);
+  let orig = [], rows = [], nid = 0;
+  const body = el.querySelector("#feBody"), foot = el.querySelector("#feFoot");
+  try {
+    const r = await apiGet("formGet", { form: f.key });
+    orig = r.items; rows = r.items.map(it => ({ ...it, _o: it.id, _del: false, _new: false }));
+  } catch (e) {
+    body.innerHTML = `<div class="sub-muted">❌ مقدرتش أحمّل الفورم: ${esc(e.message)}<br>لو أول مرة، لازم تسمح بصلاحية Google Forms للـ Apps Script وتعمل Deploy لنسخة جديدة.</div>`; return;
+  }
+  const draw = () => {
+    body.innerHTML = `<div class="sub-muted" style="font-size:12px">لو غيّرت نص سؤال بيتغير اسم العمود في شيت الإجابات. متمسحش أسئلة الوزن والصور عشان اللوحة بتقراهم.</div>` + rows.map((q, i) => {
+      const t = FE_TYPES[q.type] || q.type, ro = !q.editable && !q._new;
+      return `<div class="card stack" data-i="${i}" style="gap:8px;${q._del ? "opacity:.45;" : ""}">
+        <div class="row-between"><span class="badge badge-gold">#${i + 1} • ${esc(t)}</span><span style="display:flex;gap:6px"><button class="btn btn-icon" data-up="${i}" aria-label="فوق">↑</button><button class="btn btn-icon" data-dn="${i}" aria-label="تحت">↓</button><button class="btn btn-icon" data-del="${i}" aria-label="حذف">${q._del ? "↩" : "🗑"}</button></span></div>
+        ${ro ? `<div dir="auto" class="sub-muted">${esc(q.title || "(بدون عنوان)")} — النوع ده يتعدل من جوجل فورم</div>` : `
+        <textarea dir="auto" rows="2" data-f="title" placeholder="نص السؤال">${esc(q.title)}</textarea>
+        <input dir="auto" type="text" data-f="help" placeholder="وصف / توضيح (اختياري)" value="${esc(q.help)}" />
+        ${q.choices ? `<textarea dir="auto" rows="${Math.min(8, Math.max(3, q.choices.length))}" data-f="choices" placeholder="كل اختيار في سطر">${esc(q.choices.join("\n"))}</textarea>` : ""}
+        ${q.type === "SCALE" ? `<div style="display:flex;gap:6px"><input type="number" data-f="lo" value="${esc(q.lo)}" aria-label="من" /><input type="number" data-f="hi" value="${esc(q.hi)}" aria-label="إلى" /><input dir="auto" type="text" data-f="left" placeholder="تسمية البداية" value="${esc(q.left)}" /><input dir="auto" type="text" data-f="right" placeholder="تسمية النهاية" value="${esc(q.right)}" /></div>` : ""}
+        ${q.required !== undefined ? `<label style="display:flex;gap:8px;align-items:center;font-size:13px"><input type="checkbox" data-f="required" ${q.required ? "checked" : ""} style="width:auto" /> إجباري</label>` : ""}`}
+      </div>`;
+    }).join("");
+    body.querySelectorAll("[data-i]").forEach(card => {
+      const q = rows[+card.dataset.i];
+      card.querySelectorAll("[data-f]").forEach(inp => inp.addEventListener("input", () => {
+        const k = inp.dataset.f, v = inp.type === "checkbox" ? inp.checked : inp.value;
+        q[k] = k === "choices" ? v.split("\n") : v;
+      }));
+    });
+    const mv = (i, d) => { const j = i + d; if (j < 0 || j >= rows.length) return; [rows[i], rows[j]] = [rows[j], rows[i]]; draw(); };
+    body.querySelectorAll("[data-up]").forEach(b => b.addEventListener("click", () => mv(+b.dataset.up, -1)));
+    body.querySelectorAll("[data-dn]").forEach(b => b.addEventListener("click", () => mv(+b.dataset.dn, 1)));
+    body.querySelectorAll("[data-del]").forEach(b => b.addEventListener("click", () => {
+      const i = +b.dataset.del; if (rows[i]._new) rows.splice(i, 1); else rows[i]._del = !rows[i]._del; draw();
+    }));
+  };
+  foot.style.display = "flex"; foot.classList.remove("hidden");
+  foot.innerHTML = `<select id="feType" style="flex:1;min-width:130px">${["TEXT","PARAGRAPH_TEXT","MULTIPLE_CHOICE","CHECKBOX","LIST","SCALE","SECTION_HEADER"].map(k => `<option value="${k}">${FE_TYPES[k]}</option>`).join("")}</select><button id="feAdd" class="btn" style="flex:1">➕ سؤال جديد</button><button id="feSave" class="btn btn-gold" style="flex:2">💾 احفظ في الفورم</button>`;
+  foot.querySelector("#feAdd").addEventListener("click", () => {
+    const type = foot.querySelector("#feType").value;
+    rows.push({ id: "n" + (++nid), type, title: "سؤال جديد", help: "", required: type === "SECTION_HEADER" ? undefined : false, choices: /CHOICE|CHECKBOX|LIST/.test(type) ? ["خيار 1", "خيار 2"] : undefined, lo: 1, hi: 10, left: "", right: "", editable: true, _new: true, _del: false });
+    draw(); body.scrollTop = body.scrollHeight;
+  });
+  foot.querySelector("#feSave").addEventListener("click", async () => {
+    const btn = foot.querySelector("#feSave"), dels = rows.filter(r => r._del).length;
+    if (dels && !confirm(`هتمسح ${dels} سؤال من الفورم. متأكد؟`)) return;
+    const ops = [];
+    rows.filter(r => r._del).forEach(r => ops.push({ op: "delete", id: r.id }));
+    rows.filter(r => !r._new && !r._del && r.editable).forEach(r => {
+      const o = orig.find(x => x.id === r.id); if (!o) return;
+      const ch = r.choices ? r.choices.map(s => String(s).trim()).filter(Boolean) : undefined;
+      const diff = r.title !== o.title || (r.help || "") !== (o.help || "") || (r.required !== undefined && r.required !== o.required) || (ch && JSON.stringify(ch) !== JSON.stringify(o.choices)) || (r.type === "SCALE" && (String(r.lo) !== String(o.lo) || String(r.hi) !== String(o.hi) || r.left !== o.left || r.right !== o.right));
+      if (!diff) return;
+      const u = { op: "update", id: r.id, title: r.title, help: r.help || "" };
+      if (r.required !== undefined) u.required = !!r.required;
+      if (ch) u.choices = ch;
+      if (r.type === "SCALE") Object.assign(u, { lo: r.lo, hi: r.hi, left: r.left, right: r.right });
+      ops.push(u);
+    });
+    const added = rows.filter(r => r._new && !r._del);
+    added.forEach(r => ops.push({ op: "add", type: r.type, title: r.title, help: r.help || "", required: !!r.required, choices: r.choices ? r.choices.map(s => String(s).trim()).filter(Boolean) : undefined, lo: r.lo, hi: r.hi }));
+    btn.disabled = true; btn.textContent = "بحفظ...";
+    try {
+      let res = ops.length ? await apiPost("formUpdate", { form: f.key, ops }) : { items: orig };
+      const ids = res.items.map(x => x.id), nNew = added.length;
+      const newIds = nNew ? ids.slice(ids.length - nNew) : [];
+      let k = 0; const want = rows.filter(r => !r._del).map(r => r._new ? newIds[k++] : r.id);
+      const cur = ids.slice(), mvOps = [];
+      want.forEach((id, i) => { if (cur[i] !== id) { mvOps.push({ op: "move", id, to: i }); cur.splice(cur.indexOf(id), 1); cur.splice(i, 0, id); } });
+      if (mvOps.length) res = await apiPost("formUpdate", { form: f.key, ops: mvOps });
+      toast("✅ الفورم اتحدّث"); close(); openFormEditor(f);
+    } catch (e) { toast("❌ " + e.message); btn.disabled = false; btn.textContent = "💾 احفظ في الفورم"; }
+  });
+  draw();
+}
+
 function renderLibrary() {
   if (state.libTab === "forms") { renderLibForms(); return; }
   $("libSearch").classList.remove("hidden");
