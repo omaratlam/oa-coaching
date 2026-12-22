@@ -412,7 +412,7 @@ function showLanding(){
     $('oaLanding').style.display='none';showLogin();$('lnBack').style.display='inline-block';
   });
   $('lnBack').addEventListener('click',function(){showLanding();});
-  (function(){var g=$('lnGal'),d=$('lnDots'),N=11,h='',dh='';for(var i=1;i<=N;i++){h+='<div class="gs"><img loading="lazy" alt="نتيجة عميل '+i+'" src="https://omaratlam.com/wp-content/plugins/omar-landing/dist/img/result-'+i+'.webp"></div>';dh+='<i></i>';}g.innerHTML=h;d.innerHTML=dh;
+  (function(){var g=$('lnGal'),d=$('lnDots'),N=13,h='',dh='';for(var i=1;i<=N;i++){h+='<div class="gs"><img loading="lazy" alt="نتيجة عميل '+i+'" src="'+(i<=11?'https://omaratlam.com/wp-content/plugins/omar-landing/dist/img/result-'+i+'.webp':'files/result-'+i+'.jpg')+'"></div>';dh+='<i></i>';}g.innerHTML=h;d.innerHTML=dh;
   var sl=g.querySelectorAll('.gs'),dt=d.querySelectorAll('i');
   function upd(){var c=g.getBoundingClientRect(),m=c.left+c.width/2,best=0,bd=1e9;for(var i=0;i<sl.length;i++){var r=sl[i].getBoundingClientRect(),x=Math.abs(r.left+r.width/2-m);if(x<bd){bd=x;best=i;}}for(var j=0;j<sl.length;j++){sl[j].classList.toggle('on',j===best);dt[j].classList.toggle('on',j===best);}}
   g.addEventListener('scroll',function(){clearTimeout(g._t);g._t=setTimeout(upd,30);},{passive:true});setInterval(upd,500);setTimeout(upd,200);})();
