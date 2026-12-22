@@ -1748,6 +1748,55 @@ function bindSortable(cards, alive, move, redraw, moved, gripAt) {
 }
 
 // ---------- TAB 4: DIET ----------
+
+// ---------- Micronutrients panel (BePrime-style) ----------
+let NUTRI = null, NUTRI_LOADING = false;
+const NUTRI_UI = { open: false, focus: null };
+function nutriTotals(mealsObj) {
+  const tot = new Array(39).fill(0);
+  if (!NUTRI) return tot;
+  for (let m = 1; m <= 6; m++) (mealsObj[String(m)] || []).forEach(([fn, q]) => {
+    const v = NUTRI.foods[fn], f = lookupFood(fn); if (!v || !f || !f[2]) return;
+    const r = (Number(q) || 0) / f[2]; for (let i = 0; i < 39; i++) tot[i] += v[i] * r;
+  });
+  return tot;
+}
+const nfmt = v => { const a = Math.abs(v); return String(+(a >= 100 ? v.toFixed(0) : a >= 10 ? v.toFixed(1) : v.toFixed(2))); };
+function nutriCardHtml(mealsObj) {
+  if (!state.isLive) return "";
+  if (!NUTRI) return `<div class="card"><div class="sub-muted">🧬 الفيتامينات والمعادن: ${NUTRI_LOADING ? "بحمّل..." : "مش متاحة"}</div></div>`;
+  const tot = nutriTotals(mealsObj), groups = {};
+  NUTRI.limits.forEach(L => { (groups[L[5]] = groups[L[5]] || []).push(L); });
+  let low = 0, over = 0;
+  const body = Object.keys(groups).map(cat => `<div class="stack" style="gap:6px"><strong style="font-size:12px;color:var(--gold)">${esc(cat)}</strong>${groups[cat].map(L => {
+    const [ar, en, unit, mn, mx, , idx] = L, t = tot[idx], isOver = mx > 0 && t > mx, isLow = mn > 0 && t < mn;
+    if (isOver) over++; else if (isLow) low++;
+    const col = isOver ? "var(--red)" : isLow ? "#facc15" : "var(--green)";
+    const pct = mn > 0 ? Math.min(100, Math.round(t / mn * 100)) : (mx > 0 ? Math.min(100, Math.round(t / mx * 100)) : 0);
+    const note = isOver ? `زيادة ${nfmt(t - mx)} ${esc(unit)}` : isLow ? `فاضلك ${nfmt(mn - t)} ${esc(unit)}` : "✓ تمام";
+    const foc = NUTRI_UI.focus === idx;
+    let rich = "";
+    if (foc) {
+      const need = isLow ? mn - t : 0;
+      const list = FOODS.map(f => { const v = NUTRI.foods[f[0]]; if (!v || !f[2] || !/^(جم|مل)/.test(f[3])) return null; const per100 = v[idx] / f[2] * 100; return per100 > 0 ? [f[0], per100, need ? need / (per100 / 100) : 0] : null; }).filter(Boolean).sort((a, b) => b[1] - a[1]).slice(0, 8);
+      rich = `<div class="subcard stack" style="gap:4px;font-size:12px"><strong>🍽️ أغنى أكل فيه (لكل 100 جم)</strong>${list.length ? list.map(x => `<div class="row-between"><span dir="auto">${esc(x[0])}</span><span class="num sub-muted" dir="ltr">${nfmt(x[1])} ${esc(unit)}${x[2] ? ` • ${Math.round(x[2])} جم تكمّل` : ""}</span></div>`).join("") : "مفيش بيانات"}</div>`;
+    }
+    return `<div data-nu="${idx}" style="cursor:pointer"><div class="row-between" style="font-size:12px"><span dir="auto">${esc(ar)} <span class="sub-muted">${esc(en)}</span></span><span class="num" dir="ltr" style="color:${col}">${nfmt(t)} / ${mn ? nfmt(mn) : "—"}${mx ? "–" + nfmt(mx) : ""} ${esc(unit)}</span></div><div class="bar-track" style="height:6px"><div class="bar-fill" style="width:${pct}%;background:${col}"></div></div><div class="sub-muted" style="font-size:11px;color:${col}">${note}</div></div>${rich}`;
+  }).join("")}</div>`).join("");
+  return `<details id="nuBox" class="card stack" style="gap:10px" ${NUTRI_UI.open ? "open" : ""}><summary style="cursor:pointer;font-weight:800">🧬 الفيتامينات والمعادن <span class="sub-muted" style="font-weight:400;font-size:12px">• ناقص ${low} • زيادة ${over}</span></summary><div class="sub-muted" style="font-size:11px">اضغط على أي عنصر تشوف الأكل الغني بيه وكام جرام تكمّل الناقص.</div>${body}</details>`;
+}
+function nutriInit(c, box) {
+  const nb = box.querySelector("#nuBox");
+  if (nb) {
+    nb.addEventListener("toggle", () => { NUTRI_UI.open = nb.open; });
+    nb.querySelectorAll("[data-nu]").forEach(d => d.addEventListener("click", () => { const k = +d.dataset.nu; NUTRI_UI.focus = NUTRI_UI.focus === k ? null : k; NUTRI_UI.open = true; renderTabDiet(c, box); }));
+  }
+  if (!NUTRI && !NUTRI_LOADING && state.isLive) {
+    NUTRI_LOADING = true;
+    apiGet("nutri").then(r => { NUTRI = r; }).catch(() => {}).finally(() => { NUTRI_LOADING = false; if (NUTRI && box.isConnected && box.querySelector("#dTrain")) renderTabDiet(c, box); });
+  }
+}
+
 function renderTabDiet(c, box) {
   if (!c.meals) c.meals = {"1":[],"2":[],"3":[],"4":[],"5":[],"6":[]};
   if (!c.restMeals) c.restMeals = {"1":[],"2":[],"3":[],"4":[],"5":[],"6":[]};
@@ -1771,6 +1820,7 @@ function renderTabDiet(c, box) {
         <div class="subcard num"><strong style="display:block;color:var(--gold)">دهون:</strong><span dir="ltr" style="display:block">${tot.f}/${target.f}g</span></div>
       </div>
     </div>
+    ${nutriCardHtml(mealsObj)}
     <div class="toolbar">
       <button id="dUse" class="btn">${IC.layers}دايت جاهز</button><button id="dSave" class="btn">${IC.save}احفظ الدايت كقالب</button>${state.dietMode === "rest" ? `<button id="dCopy" class="btn">${IC.copy}انسخ دايت التمرين هنا</button>` : ""}
     </div>
@@ -1819,6 +1869,7 @@ function renderTabDiet(c, box) {
     }).join("")}
   `;
   dietTools(c, box, mealsObj);
+  nutriInit(c, box);
   document.getElementById("dTrain").addEventListener("click", () => { state.dietMode="training"; renderTabDiet(c, box); });
   document.getElementById("dRest").addEventListener("click", () => { state.dietMode="rest"; renderTabDiet(c, box); });
   box.querySelectorAll(".add-fd").forEach(b => b.addEventListener("click", () => openPicker("food", b.dataset.m)));
