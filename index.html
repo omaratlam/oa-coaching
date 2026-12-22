@@ -416,16 +416,28 @@ function showLanding(){
   var VIDS=[['y0aaBNMVMK4','4 أسباب بتخلي دهون البطن والجناب ثابتة رغم التمرين','6:23'],['zlz4WwFFWG8','ليه 6 أيام تمرين مش بتجيب نتيجة؟ خطة 3 أيام للرجالة المشغولة (25–45)','8:29']];
   $('vidList').innerHTML=VIDS.map(function(v,i){return '<div class="vd-card"><div class="vd-h"><img src="oa-logo.png" alt=""><div><b>عمر عتلم</b><span>كوتش لياقة</span></div><em>🎁 مجاني</em></div><h3>'+v[1]+'</h3><div class="vd-p" data-i="'+i+'"><img src="https://i.ytimg.com/vi/'+v[0]+'/hqdefault.jpg" alt=""><span class="vd-play">▶</span><span class="vd-t">'+v[2]+'</span></div></div>';}).join('');
   $('vidList').addEventListener('click',function(e){var p=e.target.closest('.vd-p');if(!p||p.querySelector('iframe'))return;var v=VIDS[+p.dataset.i];p.innerHTML='<iframe src="https://www.youtube.com/embed/'+v[0]+'?autoplay=1&rel=0&playsinline=1" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>';});
-  var FILES=[['1LPXfpIpF4NKXAku0DJoo_ePj8ty4SUkX','الأسئلة الشائعة (FAQ)','PDF'],['1hWh2hsV_jMGW_DaacDWgYhNm0UGbLJPJ','تمارين الاستطالة (Stretches)','PDF'],['1NTirGSFg0eobt6-FIRiXalH3qgWh-ZSf','جسم أقوى .. وقت أقل','PDF'],['1xo7gvJclG1ThRR14_b9WbhmYvSa85ANm','خطة أسبوعية Upper / Lower / Full Body','PDF']];
-  $('fileList').innerHTML=FILES.map(function(f,i){return '<div class="fl-card" data-i="'+i+'"><div class="fl-ban"><img loading="lazy" src="https://drive.google.com/thumbnail?id='+f[0]+'&sz=w800" alt=""><em>🎁 مجاني</em></div><div class="fl-tx"><b>'+f[1]+'</b><span>'+f[2]+' · اضغط للفتح</span></div></div>';}).join('')+'<div class="fl-card fl-lock" id="flLock"><div class="fl-ban fl-lb"><div class="fl-lk">🔒</div><em class="fl-c">للعملاء</em></div><div class="fl-tx"><b>وصفات أكل صحي</b><span>PDF · خاص بعملاء OA Coaching — سجّل دخولك لفتحه</span></div></div>';
-  var flM=document.createElement('div');flM.id='flModal';flM.style.cssText='display:none;position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.92);flex-direction:column';
-  flM.innerHTML='<div style="display:flex;gap:10px;align-items:center;padding:12px"><button id="flX" style="background:#facc15;color:#111;border:0;border-radius:999px;padding:8px 16px;font:inherit;font-weight:800">✕ إغلاق</button><a id="flDl" download style="color:#facc15;font-weight:800;margin-right:auto;text-decoration:none">⬇ تحميل</a></div><iframe id="flFr" style="flex:1;border:0;width:100%;background:#fff"></iframe>';
+  var FILES=[['faq','الأسئلة الشائعة (FAQ)','PDF'],['stretches','تمارين الاستطالة (Stretches)','PDF'],['stronger-body','جسم أقوى .. وقت أقل','PDF'],['weekly-plan','خطة أسبوعية Upper / Lower / Full Body','PDF']];
+  $('fileList').innerHTML=FILES.map(function(f,i){return '<div class="fl-card" data-i="'+i+'"><div class="fl-ban"><img loading="lazy" src="files/'+f[0]+'.jpg" alt=""><em>🎁 مجاني</em></div><div class="fl-tx"><b>'+f[1]+'</b><span>'+f[2]+' · اضغط للفتح</span></div></div>';}).join('')+'<div class="fl-card fl-lock" id="flLock"><div class="fl-ban fl-lb"><div class="fl-lk">🔒</div><em class="fl-c">للعملاء</em></div><div class="fl-tx"><b>وصفات أكل صحي</b><span>PDF · خاص بعملاء OA Coaching — سجّل دخولك لفتحه</span></div></div>';
+  var flM=document.createElement('div');flM.id='flModal';flM.style.cssText='display:none;position:fixed;inset:0;z-index:100000;background:#0b0c10;flex-direction:column';
+  flM.innerHTML='<div style="display:flex;gap:10px;align-items:center;padding:12px;border-bottom:1px solid #222634"><button id="flX" style="background:#facc15;color:#111;border:0;border-radius:999px;padding:8px 16px;font:inherit;font-weight:800">✕ إغلاق</button><span id="flT" style="font-weight:800;font-size:14px"></span><a id="flDl" download style="color:#facc15;font-weight:800;margin-right:auto;text-decoration:none">⬇ تحميل</a></div><div id="flPg" style="flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:10px;text-align:center"></div>';
   document.body.appendChild(flM);
-  $('flX').addEventListener('click',function(){flM.style.display='none';$('flFr').src='about:blank';});
+  var pdfLib=null,flTok=0;
+  function loadPdf(){return new Promise(function(ok,no){if(window.pdfjsLib){ok(window.pdfjsLib);return;}var sc=document.createElement('script');sc.src='pdfjs/pdf.min.js';sc.onload=function(){window.pdfjsLib.GlobalWorkerOptions.workerSrc='pdfjs/pdf.worker.min.js';ok(window.pdfjsLib);};sc.onerror=no;document.head.appendChild(sc);});}
+  function openPdf(f){
+    var box=$('flPg'),tok=++flTok;box.innerHTML='<div style="color:#94a3b8;padding:40px">جاري التحميل...</div>';
+    $('flT').textContent=f[1];$('flDl').href='files/'+f[0]+'.pdf';flM.style.display='flex';
+    loadPdf().then(function(L){return L.getDocument('files/'+f[0]+'.pdf').promise;}).then(function(doc){
+      if(tok!==flTok)return;box.innerHTML='';var w=Math.min(box.clientWidth-20,900),dpr=Math.min(window.devicePixelRatio||1,2),i=1;
+      (function next(){if(tok!==flTok||i>doc.numPages)return;doc.getPage(i).then(function(pg){
+        var v0=pg.getViewport({scale:1}),sc=w/v0.width,v=pg.getViewport({scale:sc*dpr}),c=document.createElement('canvas');
+        c.width=v.width;c.height=v.height;c.style.cssText='width:'+w+'px;height:'+(v.height/dpr)+'px;display:block;margin:0 auto 10px;background:#fff;border-radius:6px';box.appendChild(c);
+        return pg.render({canvasContext:c.getContext('2d'),viewport:v}).promise.then(function(){i++;next();});});})();
+    }).catch(function(){box.innerHTML='<div style="color:#f43f5e;padding:40px">مقدرتش أفتح الملف. جرب زرار التحميل.</div>';});
+  }
+  $('flX').addEventListener('click',function(){flTok++;flM.style.display='none';$('flPg').innerHTML='';});
   $('fileList').addEventListener('click',function(e){
     if(e.target.closest('#flLock')){$('oaLanding').style.display='none';showLogin();$('lnBack').style.display='inline-block';return;}
-    var r=e.target.closest('.fl-card');if(!r)return;var f=FILES[+r.dataset.i];
-    $('flFr').src='https://drive.google.com/file/d/'+f[0]+'/preview';$('flDl').href='https://drive.google.com/uc?export=download&id='+f[0];flM.style.display='flex';
+    var r=e.target.closest('.fl-card');if(!r)return;openPdf(FILES[+r.dataset.i]);
   });
   $('rGo').addEventListener('click',function(){
     var w=num('rW'),r=num('rR');if(!(w>0&&r>=1&&r<=20)){bad('rRes','اكتب الوزن وعدد تكرارات من 1 لـ 20');return;}
