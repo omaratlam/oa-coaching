@@ -1,7 +1,7 @@
 /* OA body: one rotatable anatomical figure (front/side/back), tap a muscle. window.OABody */
 (function(){
 var AR={'Chest':'صدر','Abs':'بطن','Quadriceps':'رجل أمامي','Biceps':'باي','Triceps':'تراي','Trapezius':'ترابيس','Anterior Delt':'كتف أمامي','Middle Delt':'كتف جانبي','Posterior Delt':'كتف خلفي','Latiss':'ضهر','Gluteus':'مؤخرة','Forearm':'ساعد','Erector Spinae':'أسفل الضهر','Hamstring':'رجل خلفي','Calf':'سمانة','Tibialis':'قصبة','Adductors':'فخذ داخلي','Cardio':'كارديو'};
-var BASE='https://omaratlam.github.io/oa-coaching/body/',IV='?v=2';
+var BASE='https://omaratlam.github.io/oa-coaching/body/',IV='?v=3';
 var NAMES=["Trapezius", "Middle Delt", "Anterior Delt", "Posterior Delt", "Chest", "Abs", "Biceps", "Triceps", "Forearm", "Quadriceps", "Adductors", "Calf", "Tibialis", "Latiss", "Erector Spinae", "Gluteus", "Hamstring"];
 var W=280,H=637;
 var VIEWS=[{i:'front',m:0},{i:'side',m:0},{i:'back',m:0},{i:'side',m:1}];
