@@ -19,7 +19,7 @@ function mount(el,cb,opt){
  var box=el.querySelector('.obw'),lb=el.querySelector('.obl'),im=el.querySelectorAll('img'),cv=el.querySelectorAll('canvas'),dots=el.querySelectorAll('.obd i');
  function paintCanvas(){
   ['front','side','back'].forEach(function(k){var L=LAB[k];if(!L)return;var idx=k==='front'?0:k==='side'?1:2;var c=cv[idx],x=c.getContext('2d'),d=x.createImageData(W,H),p=d.data,ar=L.a;
-   var tint={};NAMES.forEach(function(n,j){var id=j+1;if(n===cur)tint[id]=[205,30,30,200];else if(col&&col[n]){var r=hex(col[n]);tint[id]=[r[0],r[1],r[2],165];}else if(vol[n]>0){tint[id]=[200,40,40,vol[n]>=14?170:vol[n]>=8?130:90];}});
+   var tint={};NAMES.forEach(function(n,j){var id=j+1;if(n===cur)tint[id]=[205,30,30,125];else if(col&&col[n]){var r=hex(col[n]);tint[id]=[r[0],r[1],r[2],120];}else if(vol[n]>0){tint[id]=[200,40,40,vol[n]>=14?170:vol[n]>=8?130:90];}});
    for(var i=0;i<ar.length;i++){var t=tint[ar[i]];if(t){var o=i*4;p[o]=t[0];p[o+1]=t[1];p[o+2]=t[2];p[o+3]=t[3];}}
    x.putImageData(d,0,0);
    if(k==='side'){var c2=cv[3].getContext('2d');c2.clearRect(0,0,W,H);c2.drawImage(c,0,0);}
