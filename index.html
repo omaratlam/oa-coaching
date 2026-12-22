@@ -77,6 +77,7 @@ html.oa-light .oa-input{background:#f8fafc;border-color:#e2e8f0;color:#0f172a}
 .vd-p img,.vd-p iframe{width:100%;height:100%;object-fit:cover;border:0;display:block}
 .vd-play{position:absolute;inset:0;margin:auto;width:64px;height:46px;background:#ff0033;color:#fff;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:20px}
 .vd-t{position:absolute;bottom:8px;left:8px;background:rgba(0,0,0,.75);color:#fff;font-size:12px;padding:2px 7px;border-radius:6px}
+.ln-gal{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 0 4px;margin-top:6px;scrollbar-width:none}.ln-gal::-webkit-scrollbar{display:none}.ln-gal img{flex:0 0 78%;max-width:320px;aspect-ratio:1/1;object-fit:cover;border-radius:16px;scroll-snap-align:center;background:#1a1d27;border:1px solid #222634}
 .ln-card{background:#111319;border:1px solid #222634;border-radius:20px;padding:20px 18px;margin-top:6px}
 .ln-card h2{margin:0 0 4px;font-size:18px;font-weight:900;color:#fff}
 .ln-card .d{margin:0 0 16px;color:#94a3b8;font-size:13px}
@@ -166,13 +167,20 @@ html.oa-light .oa-input{background:#f8fafc;border-color:#e2e8f0;color:#0f172a}
       <h1><span style="color:#e11d1d">كل شيء يخص صحتك</span><br><span style="color:#ffb400">في مكان واحد</span></h1>
           </div>
     <div class="ln-tabs" id="lnTabs">
-      <button class="ln-tab on" data-t="cal">🔥 السعرات والماكروز</button>
+      <button class="ln-tab on" data-t="intro">👋 نبذة مختصرة</button>
+      <button class="ln-tab" data-t="cal">🔥 السعرات والماكروز</button>
       <button class="ln-tab" data-t="vid">🎬 فيديوهات مجانية</button>
       <button class="ln-tab" data-t="files">📂 ملفات ليك</button>
-      <button class="ln-tab" data-t="rm">🏋️ أقصى وزن (1RM)</button>
     </div>
 
-    <div class="ln-card" id="t-cal">
+    <div class="ln-card" id="t-intro">
+      <h2>أهلاً بيك، أنا عمر عتلم 👋</h2>
+      <p class="d" style="color:#cbd5e1">مدرب لياقة بدنية معتمد بخبرة أكتر من 5 سنين في التدريب داخل الجيم والأونلاين. حاصل على شهادات تدريب شخصي عالمية زي NASM وشهادات تغذية معتمدة، وشغلي كله على أسس علمية وخطط متصممة على قد احتياجك أنت.</p>
+      <p class="d" style="color:#cbd5e1">اشتغلت مع ناس كتير غيّرت شكل جسمها وصحتها بخطط تدريب وأكل عملية وقابلة للتنفيذ. دي بعض نتايج عملائي 👇</p>
+      <div class="ln-gal" id="lnGal"></div>
+    </div>
+
+    <div class="ln-card" id="t-cal" style="display:none">
       <h2>حاسبة السعرات والماكروز</h2><p class="d">عدد السعرات اللي جسمك محتاجها، موزعة على بروتين وكارب ودهون</p>
       <div class="ln-row ln-f"><div><label class="ln-l">النوع</label><select class="ln-s" id="cG"><option value="m">ذكر</option><option value="f">أنثى</option></select></div><div><label class="ln-l">السن</label><input class="ln-i" id="cA" type="number" inputmode="numeric" placeholder="25"></div></div>
       <div class="ln-row ln-f"><div><label class="ln-l">الطول (سم)</label><input class="ln-i" id="cH" type="number" inputmode="decimal" placeholder="175"></div><div><label class="ln-l">الوزن (كجم)</label><input class="ln-i" id="cW" type="number" inputmode="decimal" placeholder="80"></div></div>
@@ -396,9 +404,10 @@ function showLanding(){
     $('oaLanding').style.display='none';showLogin();$('lnBack').style.display='inline-block';
   });
   $('lnBack').addEventListener('click',function(){showLanding();});
+  (function(){var g=$('lnGal'),h='';for(var i=1;i<=11;i++)h+='<img loading="lazy" alt="نتيجة عميل '+i+'" src="https://omaratlam.com/wp-content/plugins/omar-landing/dist/img/result-'+i+'.webp">';g.innerHTML=h;})();
   document.querySelectorAll('.ln-tab').forEach(function(b){b.addEventListener('click',function(){
     document.querySelectorAll('.ln-tab').forEach(function(x){x.classList.toggle('on',x===b);});
-    ['cal','vid','files','rm'].forEach(function(t){$('t-'+t).style.display=(t===b.dataset.t)?'block':'none';});
+    ['intro','cal','vid','files'].forEach(function(t){$('t-'+t).style.display=(t===b.dataset.t)?'block':'none';});
   });});
   $('cGo').addEventListener('click',function(){
     var a=num('cA'),h=num('cH'),w=num('cW');
