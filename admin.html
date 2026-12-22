@@ -217,6 +217,7 @@ main.view-in{animation:viewIn .34s var(--ease)}
 /* Home */
 .hero{position:relative;overflow:hidden;background:radial-gradient(120% 160% at 100% 0,rgba(250,204,21,.20),transparent 55%),radial-gradient(90% 140% at 0 100%,rgba(220,38,38,.16),transparent 60%),var(--card);padding:24px 20px}
 .hero h1{margin:4px 0 16px;font-size:27px;font-weight:700;line-height:1.3;text-wrap:balance}
+#themeBtn{display:none !important}
 body.txtEdit main *:hover{outline:1px dashed var(--gold);cursor:text}
 .sec-h{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px}
 .home-cols{display:grid;gap:14px}@media(min-width:860px){.home-cols{grid-template-columns:1fr 1fr;align-items:start}}
@@ -2947,7 +2948,7 @@ const PREF_DEFAULTS = {
   theme:"", ts:0, accent:"", fs:100, radius:16, name:"كوتش عمر عتلم", hello:"أهلاً يا كوتش عمر", title:"OA Coaching", logo:"",
   homeOrder:["drafts","noacc","need","soon","cks"], homeHide:[], kpiHide:[], soonDays:7,
   kpiOrder:["all","active","expired","injury","inactive","soonN","nowork","nodiet","noacc","draft","nodate"], kpiOn:["all","active","expired","injury"], rows:7, heroHide:false, heroBtnsHide:false,
-  navOrder:["home","overview","library","templates","settings"], navHide:[], tabHide:[], texts:{}, customKpis:[], pages:[],
+  navOrder:["home","overview","library","templates","settings"], navHide:[], tabHide:[], texts:{}, customKpis:[], pages:[], lang:"ar",
   defPkg:"3 Months", defCur:"EGP", defMsg:"أهلاً بك في OA Coaching 💪 جاهزين لأقوى نتيجة!", defForm:"APPLICATION"
 };
 const HOME_SECS = { drafts:"مسودات ماتبعتتش", noacc:"عملاء من غير يوزر وباسورد", need:"محتاجين برنامج", soon:"تجديد الاشتراك", cks:"آخر المتابعات" };
@@ -2971,6 +2972,7 @@ function loadPrefs(src) {
   o.kpiOrder = fix(o.kpiOrder, kpiAll);
   if (!Array.isArray(o.kpiOn)) o.kpiOn = PREF_DEFAULTS.kpiOn.slice();
   o.kpiOn = o.kpiOn.filter(x => kpiAll.includes(x));
+  o.lang = o.lang === "en" ? "en" : "ar";
   o.soonDays = Math.max(1, Math.min(60, Number(o.soonDays) || 7));
   ["homeHide","kpiHide","navHide","tabHide"].forEach(k => { if (!Array.isArray(o[k])) o[k] = []; });
   o.ts = Number(o.ts) || 0;
@@ -3054,6 +3056,7 @@ function applyPrefs() {
   const h1 = document.querySelector("#homeView .hero h1"); if (h1) h1.textContent = p.hello || PREF_DEFAULTS.hello;
   document.title = p.title || "OA Coaching";
   document.querySelectorAll('img[src="oa-logo.png"],img[data-userlogo]').forEach(i => { i.dataset.userlogo = "1"; i.src = p.logo || "oa-logo.png"; });
+  document.documentElement.dir = p.lang === "en" ? "ltr" : "rtl"; document.documentElement.lang = p.lang === "en" ? "en" : "ar";
   buildNav(); renderKpis(); scheduleTexts();
   if (state && state.view === "home" && typeof renderHome === "function" && CLIENTS.length) renderHome();
 }
@@ -3089,6 +3092,7 @@ function renderSettingsView() {
 
   <section class="card stack"><div class="sec-h">🎨 الشكل</div>
     <div><label class="lbl">الوضع</label>${seg("theme", [["dark","🌙 داكن"],["light","☀️ فاتح"]], isLight ? "light" : "dark")}</div>
+    <div><label class="lbl">🌐 اللغة</label>${seg("lang", [["ar","عربي"],["en","English"]], p.lang)}</div>
     <div><label class="lbl">لون التمييز</label><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
       ${ACCENTS.map(c => `<button data-set="accent" data-v="${c}" aria-label="${c}" style="width:34px;height:34px;border-radius:50%;background:${c};border:3px solid ${p.accent.toLowerCase() === c ? "var(--fg)" : "transparent"};padding:0"></button>`).join("")}
       <input type="color" id="setAccent" value="${/^#[0-9a-f]{6}$/i.test(p.accent) ? p.accent : "#facc15"}" style="width:44px;height:34px;padding:0;border:none;background:none">
@@ -3175,7 +3179,7 @@ function bindSettings(box) {
   box.querySelectorAll("[data-set]").forEach(b => b.addEventListener("click", () => {
     const k = b.dataset.set, v = b.dataset.v;
     if (k === "theme") { applyTheme(v); renderSettingsView(); return; }
-    PREFS[k] = (k === "accent") ? v : Number(v); rerender();
+    PREFS[k] = (k === "accent" || k === "lang") ? v : Number(v); rerender();
   }));
   box.querySelectorAll("[data-mv]").forEach(b => b.addEventListener("click", () => { moveIn({ home:PREFS.homeOrder, nav:PREFS.navOrder, kpi:PREFS.kpiOrder }[b.dataset.mv], b.dataset.k, Number(b.dataset.d)); rerender(); }));
   box.querySelectorAll("[data-show]").forEach(b => b.addEventListener("change", () => {
@@ -3261,20 +3265,75 @@ function renderPageView() {
   }));
 }
 
+const EN_DICT = {
+"إجمالي العملاء":"Total clients","آخر المتابعات":"Latest check-ins","آخر نشاط":"Last activity","أحمر":"Red","أخضر":"Green","أزرق":"Blue","أصفر/لون التمييز":"Yellow / accent","أنثى":"Female","ذكر":"Male","أي باقة":"Any package","أي حالة":"Any status",
+"أيام تمرين":"Training days","أيام تمرين (آخر 14 يوم)":"Training days (last 14 days)","أيام ووقت التمرين":"Training days & time","إجابات الاستبيان (Questionnaire)":"Questionnaire answers","إدارة الاشتراك وإعدادات التطبيق":"Subscription & app settings","إلغاء":"Cancel",
+"ابحث بالاسم أو العضلة أو النوع...":"Search by name, muscle or type...","ابحث بالاسم أو اليوزر أو التليفون...":"Search by name, username or phone...","ابحث بالاسم...":"Search by name...","ابحث...":"Search...","ابعت واتساب":"Send WhatsApp","احفظ البرنامج كقالب":"Save program as template","احفظ الدايت كقالب":"Save diet as template","احفظ الوجبة كقالب":"Save meal as template","احفظ اليوم كقالب":"Save day as template","اختر":"Choose",
+"اخفي زراري «عميل جديد» و«دوّر» من الكارت":"Hide the “New client” and “Search” buttons from the card","اخفي كارت الترحيب":"Hide the welcome card","ارفع صورة":"Upload image","استدارة الكروت":"Card roundness","اسم القالب":"Template name","اسم الكارت":"Card name","اسمك فوق":"Your name (top)","اعمل الحساب":"Create account","افتح على يوتيوب":"Open on YouTube",
+"الأرداف":"Glutes","الأصلي":"Original","الأقسام (رتّب وأخفي)":"Sections (reorder & hide)","الأكل":"Food","الإدارة":"Admin","الإعدادات":"Settings","الاتنين":"Both","الباسورد":"Password","الباقة":"Package","التابات اللي تظهر":"Visible tabs","التمارين":"Exercises","التمرين":"Workout","التواصل والمصدر":"Contact & source","الحساب جاهز ✅":"Account ready ✅","الدايت":"Diet","الرئيسية":"Home","الرئيسية والإعدادات ثابتين":"Home and Settings are fixed","الراحة":"Rest","الرقبة":"Neck","السعرات":"Calories","السن":"Age","الطول":"Height","الطول (سم)":"Height (cm)","العدات":"Reps","العملاء":"Clients","العملة":"Currency","الفورم المطلوب":"Required form","الفيتامينات والمعادن":"Vitamins & minerals","القوالب":"Templates","القوالب المحفوظة":"Saved templates","القياسات والـ Assessment":"Measurements & Assessment","الكل":"All","اللوجو / البادچ":"Logo / badge","اللون":"Color","المتابعة":"Progress","المتبقي":"Remaining","المجاميع":"Sets","المكتبة":"Library","الملف والتقييم":"Profile & assessment","النوع":"Type","النوم":"Sleep","الهدف":"Goal","الوجبات والميزان":"Meals & scale","الوزن":"Weight","الوزن (كجم)":"Weight (kg)","الوسط":"Waist","الوضع":"Mode","اليوزر":"Username","اليوزر نيم *":"Username *","انسخ الرسالة":"Copy message","انسخ اليوم":"Copy day","بحث":"Search","بحث سريع":"Quick search","بداية":"Start","بداية الاشتراك":"Subscription start","بدون":"None","بدون تاريخ":"No date","برامج تمرين":"Workout programs","برنامج جاهز":"Ready program","تجاهل التعديلات":"Discard changes","تجديد الاشتراك":"Subscription renewal","تسجيل الخروج":"Log out","تغيير التمرين":"Change exercise","تمام":"OK","تمرين جاهز":"Ready workout","توزيع الماكروز":"Macro split","توليد":"Generate","جم":"g","جملة الترحيب":"Welcome message","حالة الاشتراك":"Subscription status","حجم الخط والعناصر":"Font & element size","حذف":"Delete","حذف التمرين":"Delete exercise","خروج":"Logout","دايت جاهز":"Ready diet","دايت كامل":"Full diet","دخول الأدمن":"Admin login","دفع كام":"Amount paid","دفع كام؟":"Amount paid?","دوّر على عميل":"Find a client","ذراع شمال":"Left arm","ذراع يمين":"Right arm","رجّع الأصلي":"Restore original","رجّع كل شيء للأصل":"Reset everything","رسالة الكوتش":"Coach message","رسالة الكوتش للعميل":"Coach message to client","شوف زي العميل":"View as client","صغير":"Small","عادي":"Normal","عرض المزيد":"Show more","عميل جديد":"New client","عنوان التبويب في المتصفح":"Browser tab title","فخذ شمال":"Left thigh","فخذ يمين":"Right thigh","فريز (أيام)":"Freeze (days)","فورم البيانات":"Data form","فورم البيانات + Assessment":"Data form + Assessment","فيه إصابة":"Has injury","فيه مسودة":"Has draft","كبير":"Large","كبير جداً":"Extra large","كبيرة":"Large","كوتش عمر عتلم":"Coach Omar Atlam","كود الكوتش":"Coach code","لا يوجد":"None","للكل":"For all","لوحة الكوتش":"Coach panel","لوحة تحكم الكوتش عمر":"Coach Omar's control panel","لون التمييز":"Accent color","متابعة الوزن":"Weight tracking","مستوى النشاط":"Activity level","محتاج تمرين":"Needs workout","محتاج دايت":"Needs diet","محتاجين برنامج":"Need a program","مسودات ماتبعتتش":"Unsent drafts","مش نشط":"Inactive","معاينة":"Preview","من غير حساب":"No account","منتهي":"Expired","نسخ الإعدادات":"Copy settings","نشط":"Active","نوع التمرين":"Workout type","وجبات":"Meals","وجبة جاهزة":"Ready meal","يوم جاهز":"Ready day","وضع المعاينة":"Preview mode","ولا حاجة":"Nothing","واتساب":"WhatsApp","💬 واتساب":"💬 WhatsApp",
+"الوجبة 1":"Meal 1","الوجبة 2":"Meal 2","الوجبة 3":"Meal 3","الوجبة 4":"Meal 4","الوجبة 5":"Meal 5","الوجبة 6":"Meal 6","يوم 5":"Day 5","يوم 6":"Day 6","يوم 3 (Legs)":"Day 3 (Legs)","يوم 4 (Upper)":"Day 4 (Upper)",
+"عملاء من غير يوزر وباسورد":"Clients without username & password","بدون يوزر وباسورد":"No username & password","اعمل حساب":"Create account","ابدأ":"Start","اطلب":"Request","الكل (2)":"All (2)",
+"أدخل كود الأدمن الخاص بك للدخول":"Enter your admin code to log in","بنحمّل بيانات عملائك…":"Loading your clients' data…","مزامنة فورية":"Live sync","وضع المعاينة التجريبية":"Demo preview mode","مفيش اشتراكات قربت تخلص":"No subscriptions ending soon","كل العملاء عندهم تمرين ودايت 👏":"All clients have a workout and a diet 👏","لسه مفيش قوالب هنا.":"No templates here yet.","الوجبة فاضية. ضيف صنف أو اختار وجبة جاهزة":"Empty meal. Add an item or pick a ready meal","بدّل بصنف تاني بنفس السعرات":"Swap for another item with the same calories","اسحب للترتيب":"Drag to reorder","اسحب لفوق أو لتحت لتغيير الترتيب":"Drag up or down to reorder","طبّق على الكل":"Apply to all","⚡ توحيد اليوم كله":"⚡ Unify the whole day","خلي اللي قدامي":"Keep mine","هات النسخة التانية":"Use the other version","رجّع BMR زي الأول":"Restore original BMR","تحديث البيانات من الشيت":"Refresh data from sheet","تحديث من الشيت":"Refresh from sheet","تبديل الوضع الفاتح/الداكن":"Toggle light/dark mode","تراجع عن آخر خطوة (Ctrl+Z)":"Undo last step (Ctrl+Z)","إعادة الخطوة (Ctrl+Y)":"Redo (Ctrl+Y)","↩ تراجع":"↩ Undo","↪ إعادة":"↪ Redo","↻ تحديث":"↻ Refresh","→ رجوع":"→ Back","← الرجوع لصفحة دخول العملاء":"← Back to client login",
+"+ إضافة تمرين":"+ Add exercise","+ إضافة عميل جديد":"+ Add new client","+ تسجيل وزن":"+ Log weight","+ عميل":"+ Client","➕ اطلب اختبار جديد":"➕ Request new assessment","✅ اعتمدها كهدف للعميل":"✅ Set as client's target","📤 ابعت للعميل":"📤 Send to client","⚖️ سجّل وزنه":"⚖️ Logged weight",
+"الإعدادات (كل التعديلات بتتحفظ على الجهاز ده وبتتطبق فوراً)":"Settings",
+"كل التعديلات بتتحفظ على الجهاز ده وبتتطبق فوراً":"All changes are saved on this device and apply instantly",
+"🎨 الشكل":"🎨 Appearance","🌙 داكن":"🌙 Dark","☀️ فاتح":"☀️ Light","🪪 الهوية":"🪪 Identity","🏠 الصفحة الرئيسية":"🏠 Home page","🧭 القايمة (تحت/جنب)":"🧭 Menu (bottom/side)","👤 صفحة العميل":"👤 Client page","➕ عميل جديد: القيم الافتراضية":"➕ New client: defaults","⚙️ متقدم":"⚙️ Advanced","✏️ تعديل أي كلمة في البرنامج":"✏️ Edit any word in the app","✏️ ابدأ وضع التعديل":"✏️ Start edit mode","🔢 كروت أرقام مخصصة":"🔢 Custom number cards","📄 صفحات جديدة":"📄 New pages","➕ صفحة جديدة":"➕ New page","➕ حفظ الكارت":"➕ Save card","🌐 اللغة":"🌐 Language",
+"لون التمييز ":"Accent color","الوضع ":"Mode","كروت الأرقام (علّم اللي عايزه يظهر ورتّبهم)":"Number cards (tick to show, then reorder)","«ينتهي قريباً» يعني خلال كام يوم؟":"“Ending soon” means within how many days?","عدد العملاء في كل قسم":"Clients per section","يملا إيه أول ما يدخل":"What to fill on first login","يملا إيه أول ما يدخل؟":"What to fill on first login?","عدد الأيام (لو «هيخلص خلال»)":"Days (for “ends within”)","هيخلص خلال...":"Ends within...","ربط الشيت (Apps Script)":"Connect sheet (Apps Script)","لصق إعدادات":"Paste settings","رسالة تشجيعية للعميل...":"Encouraging message to the client...","ملاحظات خاصة بك...":"Your private notes...","ملاحظتك الداخلية":"Your internal notes","ملاحظاتك الداخلية":"Your internal notes","ملاحظة...":"Note...",
+"دوس الزرار، وبعدها دوس على أي كلمة أو عنوان أو زرار في أي صفحة واكتب الاسم الجديد.":"Press the button, then tap any word, title or button on any page and type the new name.",
+"اعمل أي صفحة (ملاحظات، لينكات، تشيك ليست...) وبتظهر في القايمة، وتقدر ترتبها أو تخفيها من «القايمة».":"Create any page (notes, links, checklist...). It appears in the menu and you can reorder or hide it from “Menu”.",
+"اعمل كارت بالشروط اللي تعوزها، ويظهر في الرئيسية وتقدر ترتبه وتخفيه من «كروت الأرقام» فوق.":"Create a card with the conditions you want; it appears on Home and you can reorder or hide it from “Number cards” above.",
+"افتح أي عميل، ومن تاب التمرين اضغط «احفظ كقالب».":"Open any client, and from the Workout tab tap “Save as template”.","احفظ اليوم أو الوجبة مرة، واستخدمها مع أي عميل":"Save a day or meal once and reuse it with any client",
+"اختار قيمة تتطبق على كل تمارين اليوم، وبعدها عدّل أي تمرين لوحده":"Pick a value to apply to all of the day's exercises, then adjust any exercise on its own",
+"حط تارجيت لكل عضلة — لما توصله بالظبط تنوّر أخضر، ولو زاد عنه يحمّر":"Set a target per muscle — turns green when you hit it exactly, red if it's exceeded",
+"حجم التمرين الأسبوعي (مجاميع / عضلة)":"Weekly training volume (sets / muscle)","السعرات المستهدفة (= TDEE)":"Target calories (= TDEE)","النسخة اللي العميل شايفها دلوقتي":"The version the client sees now",
+"لسه مفيش هدف معتمد — العميل شايف الحساب التلقائي القديم لحد ما تعتمد.":"No approved target yet — the client sees the old automatic calculation until you approve.",
+"العميل لسه ما سلّمش أي Assessment. اطلبه من «الفورم المطلوب» فوق.":"The client hasn't submitted any Assessment yet. Request it from “Required form” above.",
+"ابعتهم دلوقتي. الباسورد مش هيظهر تاني بعد ما تقفل الصفحة.":"Send them now. The password won't be shown again after you close this page.",
+"🕒 نشاط العميل في التطبيق":"🕒 Client activity in the app","📋 الفورمات":"📋 Forms","📋 سجل الـ Assessment":"📋 Assessment log","📋 الملف والتقييم":"📋 Profile & assessment","📈 المتابعة":"📈 Progress","📝 مسودات":"📝 Drafts","🏋️ أيام التمرين":"🏋️ Training days","🏋️ التمرين":"🏋️ Workout","🛋️ أيام الراحة":"🛋️ Rest days","🥗 الدايت":"🥗 Diet","🔥 السعرات":"🔥 Calories","🧮 حاسبة السعرات والماكروز":"🧮 Calorie & macro calculator",
+"🟢 نشط":"🟢 Active","🟢 نشط الآن":"🟢 Active now","🔴 منتهي":"🔴 Expired","🔴 منتهي / تجديد":"🔴 Expired / renewal","🟡 ينتهي قريباً":"🟡 Ending soon","⚪ بدون تاريخ":"⚪ No date","⚫ مش نشط":"⚫ Inactive","⚠️ تنبيهات إصابات":"⚠️ Injury alerts","⚠️ عنده إصابة":"⚠️ Has an injury","⏳ ينتهي قريباً":"⏳ Ending soon",
+"MAINTAIN ثبات (0)":"MAINTAIN (0)","MILD تنشيف خفيف (−250)":"MILD cut (−250)","LOSS تنشيف (−500)":"LOSS cut (−500)","AGGRESSIVE تنشيف قوي (−750)":"AGGRESSIVE cut (−750)","LEAN زيادة نظيفة (+250)":"LEAN gain (+250)","BULK تضخيم (+500)":"BULK (+500)","Custom (عجز/زيادة بالسعرات)":"Custom (calorie deficit/surplus)","Assessment بس":"Assessment only",
+"خامل (Sedentary) ×1.2":"Sedentary ×1.2","خفيف (Light) ×1.375":"Light ×1.375","متوسط (Moderate) ×1.55":"Moderate ×1.55","نشيط (Active) ×1.725":"Active ×1.725","شديد (Extreme) ×1.9":"Extreme ×1.9","مثلاً 1500":"e.g. 1500","مثلاً: باقة 3 شهور هتخلص":"e.g. 3-month package ending",
+"الباسورد * (6 حروف أو أكتر)":"Password * (6+ characters)","الاسم (اختياري، العميل هيكتبه بنفسه في الفورم)":"Name (optional, the client fills it in the form)","اسم اليوم (مثال: Push / Pull / Legs)":"Day name (e.g. Push / Pull / Legs)","اسمها (فطار، غدا…)":"Name (breakfast, lunch…)","اسم العميل أو اليوزر أو صفحة...":"Client name, username or page...",
+"اطلع الصنف فوق":"Move item up","نزّل الصنف تحت":"Move item down","اطلع الوجبة فوق":"Move meal up","نزّل الوجبة تحت":"Move meal down","انسخ اليوم في":"Copy day to","مختلف":"Different","من عميل تاني":"From another client","ربط الشيت الآن":"Connect sheet now","حفظ والاتصال بالشيت لايف":"Save & connect to live sheet","⚙️ ربط Google Sheets لايف (مجاني 100%)":"⚙️ Connect live Google Sheets (100% free)","🔌 خطوة واحدة أخيرة لربط الشيت لايف (مجاني 100%)":"🔌 One last step to connect the live sheet (100% free)","اربط Apps Script من ⚙️ للتشغيل لايف":"Connect Apps Script from ⚙️ to go live","— • انستجرام":"— • Instagram","• ينتهي":"• Ends","ولا":"or",
+"أنت حالياً في":"You're currently in","أهلاً يا كوتش عمر":"Welcome, Coach Omar","الصق هنا رابط الـ":"Paste the Web App link here:","و":"and"
+};
+const EN_RULES = [
+ [/(\d+)\s*يوم(?![\u0600-\u06FF])/g,"$1 days"],[/(\d+)\s*أيام(?![\u0600-\u06FF])/g,"$1 days"],[/(\d+)\s*كجم/g,"$1 kg"],[/(\d+)\s*سم/g,"$1 cm"],[/(\d+)\s*تمرين/g,"$1 exercises"],[/(\d+)\s*ساعات/g,"$1 hours"],[/(\d+)\s*اختبار/g,"$1 tests"],[/(\d+)\s*وجبات/g,"$1 meals"],
+ [/المتبقي/g,"Remaining"],[/وصلوا للتارجيت/g,"hit the target"],[/ينتهي خلال/g,"Ends within"],[/بداية/g,"Start"],[/التزام ممتاز/g,"Excellent adherence"],[/مساءً/g,"PM"],[/وزن(?![\u0600-\u06FF])/g,"Weight"],[/تقييمات/g,"Assessments"],[/تمارين/g,"Exercises"],[/صور/g,"Photos"],[/وجبات/g,"Meals"],[/يوم كامل/g,"Full day"],[/يوم(?![\u0600-\u06FF])/g,"Day"],[/الوزن المثالي/g,"Ideal weight"],[/ميزان: اه/g,"scale: yes"],[/غير مرفوع/g,"not uploaded"],[/مكتبي/g,"Office"],
+ [/استدارة الكروت/g,"Card roundness"],[/هيطلع:/g,"Result:"],[/\s*عميل$/g," clients"],[/أيام/g,"days"],[/لسه مالهوش تمرين ولا دايت/g,"No workout or diet yet"],[/بيدخل بالكود القديم:/g,"Uses the old code:"],[/مسودة/g,"Draft"],[/ماتبعتتش/g,"not sent"],[/المتبقي/g,"Remaining"],[/السعر/g,"Calories"]
+];
+const EN_WEEK = { "الأحد":"Sunday","الاثنين":"Monday","الإثنين":"Monday","الثلاثاء":"Tuesday","الأربعاء":"Wednesday","الخميس":"Thursday","الجمعة":"Friday","السبت":"Saturday" };
+const EN_MON = { "يناير":"January","فبراير":"February","مارس":"March","أبريل":"April","مايو":"May","يونيو":"June","يوليو":"July","أغسطس":"August","سبتمبر":"September","أكتوبر":"October","نوفمبر":"November","ديسمبر":"December" };
+function enTr(t) {
+  const k = t.trim(); if (EN_DICT[k]) return t.replace(k, EN_DICT[k]);
+  let r = t;
+  if (/صباح الخير|مساء الخير/.test(r)) { r = r.replace("صباح الخير","Good morning").replace("مساء الخير","Good evening"); Object.entries(EN_WEEK).forEach(([a, b]) => r = r.replace(a, b)); Object.entries(EN_MON).forEach(([a, b]) => r = r.replace(a, b)); r = r.replace("،", ","); r = r.replace(/[٠-٩]+/g, m => m.replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d))); }
+  EN_RULES.forEach(([a, b]) => r = r.replace(a, b));
+  return r;
+}
+
 // ---------- تعديل أي نص ----------
 const TXT_ORIG = new WeakMap();
-let TXT_EDIT = false, _txtT = null;
-function applyTexts(restore) {
-  const map = PREFS.texts || {}, w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, { acceptNode: n => { const t = n.parentElement; return !t || /^(SCRIPT|STYLE|TEXTAREA|INPUT)$/.test(t.tagName) || t.closest("[data-notxt]") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT; } });
+let TXT_EDIT = false, _txtT = null, _txtWas = false;
+function applyTexts() {
+  const map = PREFS.texts || {}, en = PREFS.lang === "en";
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, { acceptNode: n => { const t = n.parentElement; return !t || /^(SCRIPT|STYLE|TEXTAREA|INPUT)$/.test(t.tagName) || t.closest("[data-notxt]") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT; } });
   let n;
+  const tr = (orig) => { const key = orig.trim(); if (map[key] !== undefined && map[key] !== "") return orig.replace(key, map[key]); if (en && /[\u0600-\u06FF]/.test(orig)) return enTr(orig); return orig; };
   while ((n = w.nextNode())) {
-    const cur = n.nodeValue, orig = TXT_ORIG.has(n) && TXT_ORIG.get(n).shown === cur ? TXT_ORIG.get(n).orig : cur, key = orig.trim();
-    if (!key) continue;
-    if (map[key] !== undefined && map[key] !== "") { const nv = orig.replace(key, map[key]); if (nv !== cur) { n.nodeValue = nv; } TXT_ORIG.set(n, { orig, shown: nv }); }
-    else if (TXT_ORIG.has(n) && TXT_ORIG.get(n).orig !== cur) { n.nodeValue = TXT_ORIG.get(n).orig; TXT_ORIG.delete(n); }
+    const cur = n.nodeValue, rec = TXT_ORIG.get(n), orig = rec && rec.shown === cur ? rec.orig : cur;
+    if (!orig.trim()) continue;
+    const nv = tr(orig);
+    if (nv !== orig) { if (nv !== cur) n.nodeValue = nv; TXT_ORIG.set(n, { orig, shown: nv }); }
+    else if (rec && rec.orig !== cur) { n.nodeValue = rec.orig; TXT_ORIG.delete(n); }
   }
+  document.querySelectorAll("[placeholder],[title]").forEach(e => ["placeholder", "title"].forEach(a => {
+    const k = "o" + a, v = e.getAttribute(a); if (v === null) return;
+    const o = e.dataset[k] !== undefined && e.dataset[k + "s"] === v ? e.dataset[k] : v, nv = tr(o);
+    if (nv !== o) { e.dataset[k] = o; e.dataset[k + "s"] = nv; if (nv !== v) e.setAttribute(a, nv); } else if (e.dataset[k] !== undefined && e.dataset[k + "s"] === v) { e.setAttribute(a, e.dataset[k]); delete e.dataset[k]; delete e.dataset[k + "s"]; }
+  }));
 }
-function scheduleTexts() { if (!Object.keys(PREFS.texts || {}).length) return; clearTimeout(_txtT); _txtT = setTimeout(() => { mo.disconnect(); applyTexts(); mo.observe(document.body, { childList: true, subtree: true, characterData: true }); }, 60); }
+function scheduleTexts() { if (!Object.keys(PREFS.texts || {}).length && PREFS.lang !== "en" && !_txtWas) return; _txtWas = PREFS.lang === "en" || Object.keys(PREFS.texts || {}).length > 0; clearTimeout(_txtT); _txtT = setTimeout(() => { mo.disconnect(); applyTexts(); mo.observe(document.body, { childList: true, subtree: true, characterData: true }); }, 60); }
 const mo = new MutationObserver(scheduleTexts);
 mo.observe(document.body, { childList: true, subtree: true, characterData: true });
 function startTextEdit() {
