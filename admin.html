@@ -2347,7 +2347,8 @@ function renderLibForms() {
   const g = $("libGrid"); g.className = "stack";
   g.innerHTML = LIB_FORMS.map((f, i) => `<div class="card stack" style="gap:10px"><div><div dir="auto" style="font-weight:800;font-size:15px">${esc(f.name)}</div><div class="sub-muted" style="font-size:12px">${esc(f.sub)}</div></div>
     <div style="display:flex;gap:8px"><a class="btn btn-gold" href="${esc(f.url)}" target="_blank" rel="noopener" style="flex:1;text-align:center;text-decoration:none">افتح الفورم</a><button class="btn" data-fcopy="${i}" style="flex:1">📋 انسخ اللينك</button></div>
-    <button class="btn" data-fedit="${i}" style="width:100%">✏️ عدّل الأسئلة جوه اللوحة</button></div>`).join("");
+    <div style="display:flex;gap:8px"><button class="btn" data-fresp="${i}" style="flex:1">📥 الردود</button><button class="btn" data-fedit="${i}" style="flex:1">✏️ عدّل الأسئلة</button></div></div>`).join("");
+  g.querySelectorAll("[data-fresp]").forEach(b => b.addEventListener("click", () => openFormResponses(LIB_FORMS[+b.dataset.fresp])));
   g.querySelectorAll("[data-fedit]").forEach(b => b.addEventListener("click", () => openFormEditor(LIB_FORMS[+b.dataset.fedit])));
   g.querySelectorAll("[data-fcopy]").forEach(b => b.addEventListener("click", async () => {
     const u = LIB_FORMS[+b.dataset.fcopy].url;
@@ -2440,6 +2441,36 @@ async function openFormEditor(f) {
     } catch (e) { toast("❌ " + e.message); btn.disabled = false; btn.textContent = "💾 احفظ في الفورم"; }
   });
   draw();
+}
+
+
+// ---------- Form responses viewer ----------
+async function openFormResponses(f) {
+  if (!state.isLive) { toast("اربط Apps Script الأول"); return; }
+  let el = document.getElementById("frModal"); if (el) el.remove();
+  el = document.createElement("div"); el.id = "frModal"; el.className = "modal-bg";
+  el.innerHTML = `<div class="modal-box" style="max-width:680px;height:90vh"><div class="row-between" style="flex-wrap:nowrap"><strong dir="auto" style="font-size:15px">📥 ردود: ${esc(f.name)}</strong><button class="btn btn-icon" data-x aria-label="إغلاق">✕</button></div><input id="frQ" type="search" placeholder="ابحث بالاسم / الإيميل / التليفون..." aria-label="بحث" /><div id="frBody" style="overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:8px"><div class="sub-muted">بحمّل الردود...</div></div></div>`;
+  document.body.appendChild(el);
+  el.querySelector("[data-x]").addEventListener("click", () => el.remove());
+  el.addEventListener("click", e => { if (e.target === el) el.remove(); });
+  const body = el.querySelector("#frBody");
+  let r;
+  try { r = await apiGet("formResp", { form: f.key }); } catch (e) { body.innerHTML = `<div class="sub-muted">❌ ${esc(e.message)}</div>`; return; }
+  const H = r.headers, rows = r.rows;
+  const idx = re => H.findIndex(h => re.test(h));
+  const iName = idx(/الاسم|name/i), iMail = idx(/email|إيميل|ايميل/i), iTel = idx(/تليفون|هاتف|phone|واتس/i), iTime = idx(/timestamp/i);
+  const link = v => /^https?:\/\//.test(v) ? v.split(/\s*,\s*/).map((u, j) => `<a href="${esc(u)}" target="_blank" rel="noopener" class="badge badge-gold">🔗 ${j + 1}</a>`).join(" ") : esc(v).replace(/\n/g, "<br>");
+  const draw = q => {
+    const list = rows.filter(x => !q || x.join(" ").toLowerCase().includes(q));
+    body.innerHTML = `<div class="sub-muted" style="font-size:12px">${r.total} رد${r.total > rows.length ? ` (آخر ${rows.length})` : ""}</div>` + (list.map(x => {
+      const title = (iName >= 0 && x[iName]) || (iMail >= 0 && x[iMail]) || "—";
+      const sub = [iTime >= 0 ? x[iTime] : "", iTel >= 0 ? x[iTel] : "", iMail >= 0 && iName >= 0 ? x[iMail] : ""].filter(Boolean).join(" • ");
+      const qa = H.map((h, k) => x[k] ? `<div style="padding:6px 0;border-top:1px solid var(--border)"><div class="sub-muted" dir="auto" style="font-size:11px">${esc(h)}</div><div dir="auto" style="font-size:13px">${link(String(x[k]))}</div></div>` : "").join("");
+      return `<details class="card"><summary style="cursor:pointer"><strong dir="auto">${esc(title)}</strong><div class="sub-muted" dir="auto" style="font-size:12px">${esc(sub)}</div></summary>${qa}</details>`;
+    }).join("") || `<div class="sub-muted">مفيش ردود${q ? " مطابقة" : " لسه"}.</div>`);
+  };
+  draw("");
+  el.querySelector("#frQ").addEventListener("input", e => draw(e.target.value.trim().toLowerCase()));
 }
 
 function renderLibrary() {
