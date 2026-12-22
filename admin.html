@@ -756,12 +756,13 @@ async function verifyAdminCode(raw) {
   }
   return false;
 }
-function applyTheme(t) {
+function applyTheme(t, fromPrefs) {
   const isLight = t === "light";
   document.documentElement.classList.toggle("light", isLight);
   document.getElementById("tcMeta").setAttribute("content", isLight ? "#f4f5f7" : "#000000");
   document.getElementById("themeBtn").textContent = isLight ? "🌙" : "☀️";
   try { localStorage.setItem(LS_THEME, isLight ? "light" : "dark"); } catch(e){}
+  try { if (!fromPrefs && typeof PREFS !== "undefined" && PREFS.theme !== (isLight ? "light" : "dark")) { PREFS.theme = isLight ? "light" : "dark"; savePrefs(); } } catch(e){}
 }
 function todayStr() { return new Date().toISOString().slice(0, 10); }
 function toast(msg) {
@@ -825,6 +826,7 @@ async function loadWorkspace() {
     state.isLive = true;
     TEMPLATES = (data.templates || []).reverse(); tplOn = Array.isArray(data.templates); accOn = !!data.accounts;
     applyDrafts(data.drafts);
+    setTimeout(pullPrefs, 0);
     document.getElementById("syncModeBadge").textContent = "Live 2-Way";
     document.getElementById("syncModeBadge").className = "badge badge-green";
     document.getElementById("syncSubLine").textContent = `متصل بالشيت لايف • ${CLIENTS.length} عميل`;
@@ -2905,7 +2907,7 @@ document.getElementById("refreshBtn").addEventListener("click", async () => {
   const btn = document.getElementById("refreshBtn");
   if (btn.disabled) return;
   btn.disabled = true; btn.style.opacity = ".5";
-  try { await loadWorkspace(); } finally { btn.disabled = false; btn.style.opacity = ""; }
+  try { await loadWorkspace(); await pullPrefs(); } finally { btn.disabled = false; btn.style.opacity = ""; }
 });
 document.getElementById("themeBtn").addEventListener("click", () => {
   applyTheme(document.documentElement.classList.contains("light") ? "dark" : "light");
@@ -2934,7 +2936,7 @@ document.getElementById("gateInput").addEventListener("keydown", e => { if (e.ke
 // ==================== SETTINGS / PREFERENCES (per device) ====================
 const LS_PREFS = "oa_prefs";
 const PREF_DEFAULTS = {
-  accent:"", fs:100, radius:16, name:"كوتش عمر عتلم", hello:"أهلاً يا كوتش عمر", title:"OA Coaching", logo:"",
+  theme:"", ts:0, accent:"", fs:100, radius:16, name:"كوتش عمر عتلم", hello:"أهلاً يا كوتش عمر", title:"OA Coaching", logo:"",
   homeOrder:["drafts","noacc","need","soon","cks"], homeHide:[], kpiHide:[], rows:7, heroHide:false, heroBtnsHide:false,
   navOrder:["home","overview","library","templates","settings"], navHide:[], tabHide:[],
   defPkg:"3 Months", defCur:"EGP", defMsg:"أهلاً بك في OA Coaching 💪 جاهزين لأقوى نتيجة!", defForm:"APPLICATION"
@@ -2951,13 +2953,46 @@ function loadPrefs() {
   const o = Object.assign({}, PREF_DEFAULTS, p);
   ["homeOrder","navOrder"].forEach(k => { const d = PREF_DEFAULTS[k]; o[k] = (Array.isArray(o[k]) ? o[k] : d).filter(x => d.includes(x)); d.forEach(x => { if (!o[k].includes(x)) o[k].push(x); }); });
   ["homeHide","kpiHide","navHide","tabHide"].forEach(k => { if (!Array.isArray(o[k])) o[k] = []; });
+  o.ts = Number(o.ts) || 0;
   o.navHide = o.navHide.filter(x => x !== "settings" && x !== "home");
   return o;
 }
-function savePrefs() { try { localStorage.setItem(LS_PREFS, JSON.stringify(PREFS)); } catch(e) { toast("الذاكرة ممتلية، الشعار كبير؟"); } }
+function savePrefs(fromServer) {
+  if (!fromServer) PREFS.ts = Date.now();
+  try { localStorage.setItem(LS_PREFS, JSON.stringify(PREFS)); } catch(e) { toast("الذاكرة ممتلية، الشعار كبير؟"); }
+  if (!fromServer) schedulePrefsPush();
+}
+let _pp = null, PREFS_PUSH_FAIL = false;
+function schedulePrefsPush() { clearTimeout(_pp); _pp = setTimeout(pushPrefs, 700); }
+async function pushPrefs() {
+  if (!state.isLive) return;
+  try { await apiPost("prefsSet", { prefs: PREFS, updatedAt: PREFS.ts }); PREFS_PUSH_FAIL = false; }
+  catch(e) { PREFS_PUSH_FAIL = true; }
+}
+let _pulling = false;
+async function pullPrefs() {
+  if (!state.isLive || _pulling) return;
+  _pulling = true;
+  try {
+    const r = await apiGet("prefsGet");
+    if (r && r.prefs && Number(r.updatedAt) > (PREFS.ts || 0)) {
+      PREFS = Object.assign({}, PREF_DEFAULTS, r.prefs, { ts: Number(r.updatedAt) });
+      localStorage.setItem(LS_PREFS, JSON.stringify(PREFS));
+      PREFS = loadPrefs();
+      applyPrefs();
+      const a = document.activeElement;
+      if (state.view === "settings" && !(a && /INPUT|SELECT|TEXTAREA/.test(a.tagName))) renderSettingsView();
+    } else if (PREFS_PUSH_FAIL || (PREFS.ts && (!r || !r.prefs || Number(r.updatedAt) < PREFS.ts))) { await pushPrefs(); }
+  } catch(e) {}
+  _pulling = false;
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden) pullPrefs(); });
+window.addEventListener("focus", () => pullPrefs());
+setInterval(() => { if (!document.hidden) pullPrefs(); }, 20000);
 function accentFg(hex) { const n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255; return (0.299*r + 0.587*g + 0.114*b) > 150 ? "#0a0a0a" : "#ffffff"; }
 function applyPrefs() {
   const root = document.documentElement, p = PREFS;
+  if (p.theme && p.theme !== (root.classList.contains("light") ? "light" : "dark")) applyTheme(p.theme, true);
   if (/^#[0-9a-f]{6}$/i.test(p.accent)) {
     root.classList.add("acc");
     root.style.setProperty("--gold", p.accent); root.style.setProperty("--gold-h", p.accent);
