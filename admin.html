@@ -2186,7 +2186,7 @@ async function renderPushView() {
     if (!confirm("هتبعت الإشعار ده لـ " + who + "؟ ملهوش تراجع.\n\n" + title + "\n" + body)) return;
     const b = $("pushSend"); b.disabled = true; b.textContent = "بيتبعت...";
     try {
-      const r = await apiPost("pushSend", { title, body, to });
+      const r = await apiPost("pushSend", { title, body, to, codes: to === "all" ? CLIENTS.map(c => c.code) : undefined });
       const _ns = r && !r.ok && /not subscribed/i.test(String(r.error||"")); if (_ns) { $("pushRes").textContent = "ℹ️ مفيش حد مفعّل الإشعارات لسه، فمحدش استلم. اللي يفعّلها هيوصله تلقائي."; b.disabled = false; b.textContent = "🚀 إرسال الإشعار"; return; }
       $("pushRes").textContent = r && r.ok ? ("✅ اتبعت. وصل لـ " + (r.recipients != null ? r.recipients : "؟") + " جهاز") : ("❌ " + ((r && r.error) || "حصلت مشكلة"));
       if (r && r.ok) { $("pushTitle").value = ""; $("pushBody").value = ""; upd(); }
