@@ -36,14 +36,15 @@ function fig(list,id){
  list.forEach(function(m){s+=shape(m,0)+shape(m,1);});
  return s+'</g>';
 }
-var CSS='<style>.om{fill:#1b2030;stroke:#3b4258;stroke-width:1;cursor:pointer;transition:fill .15s}.om:hover{fill:#2d3550}.om.on{fill:#e11d1d;stroke:#ff6b6b;filter:drop-shadow(0 0 5px #e11d1d)}</style>';
+var CSS='<style>.om{fill:#1b2030;stroke:#3b4258;stroke-width:1;cursor:pointer;transition:fill .15s}.om:hover{fill:#2d3550}.om.hv{fill:#3a1c28}.om.hv2{fill:#5e1f2c}.om.hv3{fill:#85202e}.om.on{fill:#e11d1d;stroke:#ff6b6b;filter:drop-shadow(0 0 5px #e11d1d)}</style>';
 function mount(el,cb,opt){
  opt=opt||{};var cur='';
  el.innerHTML='<div class="obw" style="display:flex;justify-content:center;gap:4px;direction:ltr"><svg viewBox="0 0 400 436" style="width:100%;max-width:420px;height:auto;touch-action:manipulation">'+CSS+
  '<g>'+fig(F,'fF')+'</g><g transform="translate(200,0)">'+fig(B,'fB')+'</g>'+
  '<text x="100" y="434" text-anchor="middle" fill="#94a3b8" font-size="12" font-family="inherit">أمام</text><text x="300" y="434" text-anchor="middle" fill="#94a3b8" font-size="12" font-family="inherit">خلف</text></svg></div>'+
  '<div class="obl" style="text-align:center;min-height:22px;margin:4px 0 6px;font-weight:800;font-size:14px;color:#fff"></div>';
- var lb=el.querySelector('.obl');
+ var lb=el.querySelector('.obl'),vol=opt.vol||{};
+ el.querySelectorAll('.om').forEach(function(p){var n=vol[p.getAttribute('data-m')]||0;if(n>0)p.classList.add(n>=14?'hv3':n>=8?'hv2':'hv');});
  function paint(){el.querySelectorAll('.om').forEach(function(p){p.classList.toggle('on',p.getAttribute('data-m')===cur);});lb.textContent=cur?(AR[cur]||cur)+' · '+cur:'';}
  function pick(n,silent){cur=(n===cur&&!silent)?'':n;paint();if(cb)cb(cur);}
  el.querySelector('svg').addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('.om');if(t)pick(t.getAttribute('data-m'));});
