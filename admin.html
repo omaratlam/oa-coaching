@@ -2190,7 +2190,7 @@ async function renderPushView() {
       const _ns = r && !r.ok && /not subscribed/i.test(String(r.error||"")); if (_ns) { $("pushRes").textContent = "ℹ️ مفيش حد مفعّل الإشعارات لسه، فمحدش استلم. اللي يفعّلها هيوصله تلقائي."; b.disabled = false; b.textContent = "🚀 إرسال الإشعار"; return; }
       $("pushRes").textContent = r && r.ok ? ("✅ اتبعت. وصل لـ " + (r.recipients != null ? r.recipients : "؟") + " جهاز") : ("❌ " + ((r && r.error) || "حصلت مشكلة"));
       if (r && r.ok) { $("pushTitle").value = ""; $("pushBody").value = ""; upd(); }
-    } catch (e) { $("pushRes").textContent = "❌ " + (e && e.message ? e.message : "مفيش اتصال"); }
+    } catch (e) { const _m = String((e && e.message) || ""); $("pushRes").textContent = /not subscribed/i.test(_m) ? "✅ اتسجل في 🔔 العملاء. محدش مفعّل إشعارات الموبايل لسه فمفيش إشعار اتبعت للموبايل." : "❌ " + (_m || "مفيش اتصال"); if (/not subscribed/i.test(_m)) { $("pushTitle").value = ""; $("pushBody").value = ""; upd(); } }
     b.disabled = false; b.textContent = "🚀 إرسال الإشعار";
   });
   try {
