@@ -61,7 +61,7 @@
     var t = setInterval(function () { tries++; if (mount() || tries > 60) clearInterval(t); }, 250);
     if (window.MutationObserver) { var busy = 0; obs = new MutationObserver(function () { if (busy) return; busy = 1; setTimeout(function () { busy = 0; if (document.getElementById("oaRes")) hideOld(); else mount(); }, 150); }); obs.observe(document.body, { childList: true, subtree: true }); }
   }
-  var s = document.createElement("script"); s.src = BASE + "results-data.js?v=" + Date.now(); s.onload = function () { DATA = window.OA_RESULTS;  if (DATA && DATA.length) start(); }; document.head.appendChild(s);
+  var s = document.createElement("script"); s.src = BASE + "results-data.js?v=" + Date.now(); s.onload = function () { DATA = []; (window.OA_RESULTS || []).forEach(function (x) { var p = DATA.filter(function (y) { return y.n === x.n; })[0]; if (p) p.img2 = x.img; else DATA.push(Object.assign({}, x)); }); if (DATA && DATA.length) start(); }; document.head.appendChild(s);
 })();
 /* Text fixes, packages on the home page, no discount wording */
 (function () {
