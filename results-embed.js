@@ -144,3 +144,26 @@
   }
   var tries = 0, t = setInterval(function () { tries++; if (run() || tries > 60) clearInterval(t); }, 250);
 })();
+/* Certificates section (both pages), after the results section */
+(function () {
+  var BASE = ((document.currentScript && document.currentScript.src) || "").replace(/[^\/]*$/, "") || "https://omaratlam.github.io/oa-coaching/";
+  var N = 8, tries = 0;
+  var CSS = "#oaCert{direction:rtl;max-width:560px;margin:28px auto 8px;padding:0 4px;text-align:center}#oaCert h2{font-size:26px;font-weight:900;color:#fff;margin:0 0 14px}#oaCert h2 span{color:#facc15}" +
+    "#oaCert .tr{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;padding:6px 7% 14px;scrollbar-width:none}#oaCert .tr::-webkit-scrollbar{display:none}" +
+    "#oaCert .cc{flex:0 0 86%;scroll-snap-align:center;background:#fff;border:1px solid #262a38;border-top:3px solid #dc1010;border-radius:16px;overflow:hidden;display:flex;align-items:center;justify-content:center;aspect-ratio:4/3;box-shadow:0 0 14px rgba(220,16,16,.18),0 12px 30px rgba(0,0,0,.5)}#oaCert .cc img{display:block;width:100%;height:100%;object-fit:contain;margin:0;max-width:none;border:0;border-radius:0}" +
+    "#oaCert .dots{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}#oaCert .dots i{width:7px;height:7px;border-radius:9px;background:#3a3f50;transition:all .2s}#oaCert .dots i.on{width:22px;background:#dc1010}";
+  function mount() {
+    if (document.getElementById("oaCert")) return true;
+    var r = document.getElementById("oaRes"); if (!r) return false;
+    var h = [].find.call(document.querySelectorAll("h2"), function (e) { return /نتايج عملاء/.test(e.textContent); }); if (!h) return false;
+    var sec = h.parentElement; if (!sec || !sec.parentElement || !sec.contains(r)) return false;
+    var box = document.createElement("div"); box.id = "oaCert";
+    var cards = "", dots = "";
+    for (var i = 1; i <= N; i++) { cards += '<div class="cc"><img loading="lazy" alt="شهادة ' + i + '" src="' + BASE + 'files/cert-' + i + '.jpg"></div>'; dots += "<i" + (i === 1 ? ' class="on"' : "") + "></i>"; }
+    box.innerHTML = "<style>" + CSS + '</style><h2>شهاداتي <span>المعتمدة</span></h2><div class="tr">' + cards + '</div><div class="dots">' + dots + "</div>";
+    var tr = box.querySelector(".tr"), ds = box.querySelectorAll(".dots i");
+    tr.addEventListener("scroll", function () { var mid = tr.getBoundingClientRect().left + tr.clientWidth / 2, best = 0, bd = 1e9; [].forEach.call(tr.children, function (c, i) { var b = c.getBoundingClientRect(), d = Math.abs(b.left + b.width / 2 - mid); if (d < bd) { bd = d; best = i; } }); [].forEach.call(ds, function (d, i) { d.className = i === best ? "on" : ""; }); }, { passive: true });
+    sec.parentElement.insertBefore(box, sec.nextSibling); return true;
+  }
+  var t = setInterval(function () { tries++; if (mount() || tries > 120) clearInterval(t); }, 300);
+})();
