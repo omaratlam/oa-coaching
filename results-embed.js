@@ -1,5 +1,6 @@
 /* Injected into omaratlam.com and /vsl by the omar-landing plugin: replaces the old results carousel with story cards */
 (function () {
+  try{document.documentElement.setAttribute("data-oa","1");document.title="[1] "+document.title;}catch(e){}
   var BASE = ((document.currentScript && document.currentScript.src) || "").replace(/[^\/]*$/, "") || "https://omaratlam.github.io/oa-coaching/";
   var DATA = null, tries = 0, obs = null;
   var CSS = "#oaRes{direction:rtl;max-width:560px;margin:8px auto 4px;font-family:inherit}" +
@@ -44,5 +45,5 @@
     var t = setInterval(function () { tries++; if (mount() || tries > 60) clearInterval(t); }, 250);
     if (window.MutationObserver) { var busy = 0; obs = new MutationObserver(function () { if (busy || document.getElementById("oaRes")) return; busy = 1; setTimeout(function () { busy = 0; mount(); }, 200); }); obs.observe(document.body, { childList: true, subtree: true }); }
   }
-  var s = document.createElement("script"); s.src = BASE + "results-data.js?v=" + Date.now(); s.onload = function () { DATA = window.OA_RESULTS; if (DATA && DATA.length) start(); }; document.head.appendChild(s);
+  var s = document.createElement("script"); s.src = BASE + "results-data.js?v=" + Date.now(); s.onload = function () { DATA = window.OA_RESULTS; try{document.title="[2] "+document.title;}catch(e){} if (DATA && DATA.length) start(); }; document.head.appendChild(s);
 })();
