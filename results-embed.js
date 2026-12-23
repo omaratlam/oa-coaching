@@ -60,29 +60,62 @@
   }
   var s = document.createElement("script"); s.src = BASE + "results-data.js?v=" + Date.now(); s.onload = function () { DATA = window.OA_RESULTS;  if (DATA && DATA.length) start(); }; document.head.appendChild(s);
 })();
-/* Arabic UI strings for omaratlam.com */
+/* Language toggle: Arabic default, English optional (home page only) */
 (function () {
-  var M = {
+  if (/\/vsl/.test(location.pathname)) return;
+  var EN2AR = {
     "About": "عن عمر", "Services": "الخدمات", "Contact": "تواصل معايا", "Get Started": "ابدأ دلوقتي",
     "Personal Training & Coaching": "تدريب شخصي وكوتشينج", "Transform Your": "غيّر جسمك", "Body & Mind": "وعقلك",
     "About Me": "عني", "Omar Atlam,": "عمر عتلم،", "YOUR COACH": "مدربك", "Phone": "الموبايل", "WhatsApp": "واتساب",
     "Omar Atlam": "عمر عتلم", "Instagram": "إنستجرام", "Facebook": "فيسبوك",
-    "© 2026 Omar Atlam. All rights reserved.": "© 2026 عمر عتلم. جميع الحقوق محفوظة."
+    "© 2026 Omar Atlam. All rights reserved.": "© 2026 عمر عتلم. جميع الحقوق محفوظة.",
+    "I help you reach your fitness goals through personal training programs designed for you, with professional guidance and continuous support throughout your journey to results.": "بساعدك على تحقيق أهدافك البدنية من خلال برامج تدريب شخصية مصممة ليك بتوجيه احترافي ودعم مستمر طوال رحلتك نحو النتائج.",
+    "Start your journey now": "ابدأ رحلتك الأن", "View services": "عرض الخدمات", "Years of experience": "سنوات الخبره",
+    "Client Results": "نتايج عملاء", "Training Services": "خدمات التدريب", "Offers": "العروض", "The First Step": "خطوه البدايه",
+    "50% off": "خصم 50%", "Online Training + Nutrition Plan": "التدريب الاونلاين + الخطه الغذائيه", "See the offer ←": "شوف العرض ←",
+    "Book the offer on WhatsApp": "احجز العرض على الواتساب", "Follow me on social media": "تابعني على السوشيال ميديا",
+    "Offer details are coming here soon. Contact me on WhatsApp to get the details.": "تفاصيل العروض هتنزل هنا قريب. تواصل معايا على الواتساب عشان تعرف تفاصيل العرض.",
+    "The step you take now is the start of the result you're waiting for. Contact me and start right from day one.": "الخطوة اللي هتاخدها دلوقتي هي بداية النتيجة اللي مستنيها. تواصل معايا وابدأ صح من أول يوم.",
+    "I'm Omar Atlam, a certified fitness coach with more than 5 years of experience training in the gym and online. I hold internationally recognized personal training certificates such as NASM, plus internationally recognized nutrition certificates, and I rely on clear scientific principles and plans designed for each person.": "أنا عمر عتلم، مدرب لياقة بدنية معتمد بخبرة تمتد لأكثر من 5 سنوات في التدريب داخل الجيم والتدريب الأونلاين. حاصل على شهادات تدريب شخصي عالمية معتمدة مثل NASM، بالإضافة إلى شهادات تغذية عالميه معتمدة، وبعتمد في شغلي على أسس علمية واضحة وخطط مصممة حسب احتياج كل شخص.",
+    "I've worked with many clients and helped lots of people change their body, improve their health and reach their goals through practical, doable training and nutrition programs with real results.": "اشتغلت مع عدد كبير من العملاء، وساعدت ناس كتير يغيّروا شكل جسمهم، يحسّنوا صحتهم، ويوصلوا لأهدافهم من خلال برامج تدريب وتغذية عملية، قابلة للتنفيذ، ونتايجها حقيقية.",
+    "My focus is always that the client commits, understands what they're doing, and follows a clear plan that gets them to their goal in the best possible way.": "تركيزي دايمًا إن العميل يلتزم، يفهم اللي بيعمله، ويمشي بخطة واضحة توصلُه لهدفه بأفضل طريقة ممكنة.",
+    "A complete personal online training program. All exercises come with detailed video explanations, weights and progress are logged through an app made for each client, with continuous follow-up to keep you committed and get the best results.": "برنامج تدريب اونلاين شخصي متكامل. جميع التمارين مصوره بفيديوهات شرح تفصيلية، يتم تسجيل الأوزان ومستوى التقدم من خلال تطبيق مخصص لكل عميل، مع متابعة دورية مستمرة لضمان الالتزام وتحقيق أفضل النتائج.",
+    "A nutrition plan designed for your goal and lifestyle, with a complete healthy recipes file and smart alternatives for every meal, so you stick to it easily and get the best result without deprivation.": "خطة تغذية مصممة خصيصًا حسب هدفك ونمط حياتك، مع ملف وصفات أكل صحية متكامل وبدايل ذكية لكل وجبة، علشان تلتزم بسهولة وتحقق أفضل نتيجة بدون حرمان.",
+    "These are results from some clients who decided to commit and start their journey with me to improve their health and body in under 12 weeks!": "دي مجرب نتايج بعض العملاء اللي قررو يلتزمو و يبدأو معايا رحلتهم في انهم يحسنو من صحتهم و شكل جسمهم في اقل من 12 أسبوع !",
+    "And it all started from a decision they made and I helped them with it": "و الموضوع كله بدأ من قرار هما خدوه وانا ساعدتهم فيه",
+    "So if you want to be the next story and start changing your body and improving your health, contact me ⬇️": "ف لو عايز انت القصه اللي جايه وتبدأ في تغيير شكل جسمك و تحسين صحتك اتواصل معايا ⬇️",
+    "Direct call": "للاتصال المباشر", "Contact via WhatsApp": "للتواصل عبر الواتساب"
   };
+  var AR2EN = {}, ENS = {}; for (var k in EN2AR) { AR2EN[EN2AR[k]] = k; }
+  var lang = "ar"; try { lang = localStorage.getItem("oa_lang") || "ar"; } catch (e) {}
+  function norm(t) { return t.replace(/\s+/g, " ").trim(); }
   function run() {
-    if (!document.body || /\/vsl/.test(location.pathname)) return;
+    if (!document.body) return;
     var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null), n;
     while ((n = w.nextNode())) {
-      var t = n.nodeValue.trim();
-      if (M.hasOwnProperty(t)) {
-        n.nodeValue = n.nodeValue.replace(t, M[t]);
-        var p = n.parentElement; if (p) { p.style.letterSpacing = "0"; p.style.textTransform = "none"; }
+      if (n.parentElement && n.parentElement.closest("#oaLang,script,style")) continue;
+      var t = norm(n.nodeValue); if (!t) continue;
+      var to = null;
+      if (lang === "ar" && EN2AR.hasOwnProperty(t)) to = EN2AR[t];
+      else if (lang === "en" && AR2EN.hasOwnProperty(t)) to = AR2EN[t];
+      if (to !== null) {
+        n.nodeValue = to;
+        var p = n.parentElement; if (p) { p.style.letterSpacing = lang === "ar" ? "0" : ""; p.style.textTransform = lang === "ar" ? "none" : ""; }
       }
     }
-    var imgs = document.querySelectorAll('img[alt="Omar Atlam"],img[alt="Omar Atlam Logo"]');
-    for (var i = 0; i < imgs.length; i++) imgs[i].alt = "عمر عتلم";
+    var imgs = document.querySelectorAll('img[alt="Omar Atlam"],img[alt="Omar Atlam Logo"],img[alt="عمر عتلم"]');
+    for (var i = 0; i < imgs.length; i++) imgs[i].alt = lang === "ar" ? "عمر عتلم" : "Omar Atlam";
+    document.documentElement.setAttribute("lang", lang);
+    var b = document.getElementById("oaLang"); if (b) b.textContent = lang === "ar" ? "EN" : "عربي";
   }
-  var tm; function sched() { clearTimeout(tm); tm = setTimeout(run, 120); }
-  run(); setInterval(run, 1000);
-  if (window.MutationObserver) new MutationObserver(sched).observe(document.documentElement, { childList: true, subtree: true, characterData: true });
+  function addBtn() {
+    if (document.getElementById("oaLang") || !document.body) return;
+    var b = document.createElement("button"); b.id = "oaLang"; b.type = "button";
+    b.style.cssText = "position:fixed;left:14px;bottom:18px;z-index:2147483000;background:#111;color:#fff;border:1px solid #e11;border-radius:999px;padding:8px 16px;font:700 14px Cairo,sans-serif;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.5);letter-spacing:0;text-transform:none";
+    b.onclick = function () { lang = lang === "ar" ? "en" : "ar"; try { localStorage.setItem("oa_lang", lang); } catch (e) {} run(); };
+    document.body.appendChild(b); run();
+  }
+  var tm; function sched() { clearTimeout(tm); tm = setTimeout(function () { addBtn(); run(); }, 120); }
+  addBtn(); run(); setInterval(function () { addBtn(); run(); }, 1000);
+  if (window.MutationObserver) new MutationObserver(sched).observe(document.documentElement, { childList: true, subtree: true });
 })();
