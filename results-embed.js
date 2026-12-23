@@ -60,3 +60,29 @@
   }
   var s = document.createElement("script"); s.src = BASE + "results-data.js?v=" + Date.now(); s.onload = function () { DATA = window.OA_RESULTS;  if (DATA && DATA.length) start(); }; document.head.appendChild(s);
 })();
+/* Arabic UI strings for omaratlam.com */
+(function () {
+  var M = {
+    "About": "عن عمر", "Services": "الخدمات", "Contact": "تواصل معايا", "Get Started": "ابدأ دلوقتي",
+    "Personal Training & Coaching": "تدريب شخصي وكوتشينج", "Transform Your": "غيّر جسمك", "Body & Mind": "وعقلك",
+    "About Me": "عني", "Omar Atlam,": "عمر عتلم،", "YOUR COACH": "مدربك", "Phone": "الموبايل", "WhatsApp": "واتساب",
+    "Omar Atlam": "عمر عتلم", "Instagram": "إنستجرام", "Facebook": "فيسبوك",
+    "© 2026 Omar Atlam. All rights reserved.": "© 2026 عمر عتلم. جميع الحقوق محفوظة."
+  };
+  function run() {
+    if (!document.body || /\/vsl/.test(location.pathname)) return;
+    var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null), n;
+    while ((n = w.nextNode())) {
+      var t = n.nodeValue.trim();
+      if (M.hasOwnProperty(t)) {
+        n.nodeValue = n.nodeValue.replace(t, M[t]);
+        var p = n.parentElement; if (p) { p.style.letterSpacing = "0"; p.style.textTransform = "none"; }
+      }
+    }
+    var imgs = document.querySelectorAll('img[alt="Omar Atlam"],img[alt="Omar Atlam Logo"]');
+    for (var i = 0; i < imgs.length; i++) imgs[i].alt = "عمر عتلم";
+  }
+  var tm; function sched() { clearTimeout(tm); tm = setTimeout(run, 120); }
+  run(); setInterval(run, 1000);
+  if (window.MutationObserver) new MutationObserver(sched).observe(document.documentElement, { childList: true, subtree: true, characterData: true });
+})();
