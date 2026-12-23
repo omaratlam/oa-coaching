@@ -129,7 +129,7 @@
     var btn = h1.parentElement.querySelector('a[href="#contact"]'); if (!btn || !document.getElementById("oaPlans")) return;
     btn.setAttribute("data-oa-plans", "1");
     if (!document.getElementById("oaFrom")) {
-      var p = document.createElement("p"); p.id = "oaFrom"; p.textContent = "تدريب أونلاين + خطة غذائية، الباقات من 79$";
+      var p = document.createElement("p"); p.id = "oaFrom"; p.dir = "auto"; p.textContent = "تدريب أونلاين + خطة غذائية، الباقات من 79$";
       p.style.cssText = "margin:14px 0 0;color:#facc15;font-weight:800;font-size:15px;text-align:center;width:100%";
       var row = btn.parentElement; row.parentNode.insertBefore(p, row.nextSibling);
     }
