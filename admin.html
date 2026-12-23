@@ -209,6 +209,16 @@ main.view-in{animation:viewIn .34s var(--ease)}
 .bot button{border:0;background:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:600;padding:6px 0;border-radius:14px;cursor:pointer;transition:color .18s,transform .18s var(--ease)}
 .bot button:active{transform:scale(.92)}.bot button.active{color:var(--gold)}
 .wrap{padding-bottom:110px}.toast{bottom:calc(84px + env(safe-area-inset-bottom))}
+#menuBtn{display:none}#sideBack{display:none}
+@media(max-width:959px){
+  #menuBtn{display:inline-flex;font-size:20px}
+  .side{display:flex;flex-direction:column;position:fixed;inset-block:0;right:0;left:auto;width:min(84vw,330px);z-index:200;background:var(--card);padding:calc(18px + env(safe-area-inset-top)) 12px 24px;overflow-y:auto;transform:translateX(108%);transition:transform .26s ease;box-shadow:-14px 0 44px rgba(0,0,0,.55);visibility:hidden}
+  body.sideOpen .side{transform:translateX(0);visibility:visible}
+  #sideBack{position:fixed;inset:0;z-index:190;background:rgba(0,0,0,.5);backdrop-filter:blur(2px)}
+  body.sideOpen #sideBack{display:block}
+  body.sideOpen{overflow:hidden}
+  .bot{display:none !important}.wrap{padding-bottom:40px}.toast{bottom:calc(22px + env(safe-area-inset-bottom))}
+}
 @media(min-width:960px){
   .side{display:flex;flex-direction:column;position:fixed;inset-block:0;inset-inline-start:0;width:var(--side);z-index:50;background:var(--card);border-inline-end:1px solid var(--border);padding:18px 12px;overflow-y:auto}
   .bot{display:none}#appShell{padding-inline-start:var(--side)}.wrap{padding-bottom:60px}.toast{bottom:22px}
@@ -376,6 +386,7 @@ html.acc .btn-gold{background:var(--gold);border-color:var(--gold);color:var(--g
     <nav id="sideNav" class="stack" style="gap:3px"></nav>
   </aside>
   <nav id="botNav" class="bot" aria-label="التنقل"></nav>
+  <div id="sideBack"></div>
   <header class="topbar">
     <div class="topbar-in">
       <div class="brand">
@@ -389,6 +400,7 @@ html.acc .btn-gold{background:var(--gold);border-color:var(--gold);color:var(--g
         </div>
       </div>
       <div class="actions">
+        <button id="menuBtn" class="btn btn-icon" aria-label="القايمة">☰</button>
         <button id="addClientBtn" class="btn btn-gold">+ عميل</button>
         <button id="refreshBtn" class="btn btn-icon" title="تحديث البيانات من الشيت">🔄</button>
         <button id="topSettingsBtn" class="btn btn-icon" title="الإعدادات" data-nav="settings">⚙️</button>
@@ -3318,6 +3330,7 @@ function applyPrefs() {
   buildNav(); renderKpis(); scheduleTexts();
   if (state && state.view === "home" && typeof renderHome === "function" && CLIENTS.length) renderHome();
 }
+(function(){const c=()=>document.body.classList.remove("sideOpen");document.addEventListener("click",e=>{if(e.target.closest("#menuBtn")){document.body.classList.toggle("sideOpen");return;}if(e.target.closest("#sideBack")||e.target.closest(".side [data-nav],.side [data-pal]"))c();});window.addEventListener("resize",()=>{if(innerWidth>=960)c();});})();
 function buildNav() {
   const all = { home:["home","الرئيسية",IC.home], overview:["overview","العملاء",IC.users], library:["library","المكتبة",IC.dumb], templates:["templates","القوالب",IC.layers], push:["push","إشعارات","🔔"], finance:["finance","الدخل","💰"], settings:["settings","الإعدادات",IC.gear] };
   PREFS.pages.forEach(pg => { all[pg.id] = [pg.id, pg.title || "صفحة", pg.icon || "📄"]; });
