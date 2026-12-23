@@ -112,7 +112,34 @@
     old.style.setProperty("display", "none", "important");
     old.parentNode.insertBefore(box, old);
   }
-  function run() { if (!document.body) return; fixText(); plans(); }
+  /* WhatsApp messages must not say "I watched the video" while there is no video yet; bare links get a starter message */
+  function waLinks() {
+    var noVideo = vsl && [].some.call(document.querySelectorAll("div,span"), function (e) { return !e.children.length && e.textContent.trim() === "الفيديو هيتحط هنا"; });
+    [].forEach.call(document.querySelectorAll('a[href*="wa.me/201055750900"]'), function (a) {
+      var href = a.getAttribute("href"), nx = href;
+      if (noVideo) nx = nx.replace(encodeURIComponent("اتفرجت على الفيديو و"), "");
+      if (nx.indexOf("?") < 0) nx += "?text=" + encodeURIComponent("أهلاً كوتش عمر، عايز أعرف تفاصيل التدريب الأونلاين");
+      if (nx !== href) a.setAttribute("href", nx);
+    });
+  }
+  /* Home first screen: say what is sold and from how much, and send the main button to the packages */
+  function hero() {
+    if (vsl) return;
+    var h1 = document.querySelector("h1"); if (!h1) return;
+    var btn = h1.parentElement.querySelector('a[href="#contact"]'); if (!btn || !document.getElementById("oaPlans")) return;
+    btn.setAttribute("data-oa-plans", "1");
+    if (!document.getElementById("oaFrom")) {
+      var p = document.createElement("p"); p.id = "oaFrom"; p.textContent = "تدريب أونلاين + خطة غذائية، الباقات من 79$";
+      p.style.cssText = "margin:14px 0 0;color:#facc15;font-weight:800;font-size:15px;text-align:center;width:100%";
+      var row = btn.parentElement; row.parentNode.insertBefore(p, row.nextSibling);
+    }
+  }
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest("a[data-oa-plans]"), box = document.getElementById("oaPlans");
+    if (!a || !box) return;
+    e.preventDefault(); e.stopPropagation(); box.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, true);
+  function run() { if (!document.body) return; fixText(); plans(); waLinks(); hero(); }
   var busy = 0;
   new MutationObserver(function () { if (busy) return; busy = 1; setTimeout(function () { busy = 0; run(); }, 60); }).observe(document.documentElement, { childList: true, subtree: true });
   run(); setTimeout(run, 1500);
@@ -141,7 +168,7 @@
     "These are results from some clients who decided to commit and start their journey with me to improve their health and body!": "دي نتايج بعض العملاء اللي قرروا يلتزموا ويبدأوا معايا رحلتهم في تحسين صحتهم وشكل جسمهم!",
     "And it all started from a decision they made and I helped them with it": "والموضوع كله بدأ من قرار هما خدوه وأنا ساعدتهم فيه",
     "So if you want to be the next story and start changing your body and improving your health, contact me ⬇️": "فلو عايز تكون القصة اللي جاية وتبدأ تغيّر شكل جسمك وتحسّن صحتك، اتواصل معايا ⬇️",
-    "Direct call": "للاتصال المباشر", "Contact via WhatsApp": "للتواصل عبر الواتساب"
+    "Online training + nutrition plan, packages from $79": "تدريب أونلاين + خطة غذائية، الباقات من 79$", "Direct call": "للاتصال المباشر", "Contact via WhatsApp": "للتواصل عبر الواتساب"
   };
   var AR2EN = {}, ENS = {}; for (var k in EN2AR) { AR2EN[EN2AR[k]] = k; }
   var lang = "ar"; try { lang = localStorage.getItem("oa_lang") || "ar"; } catch (e) {}
@@ -206,7 +233,7 @@
     if (document.getElementById("oaCert")) return true;
     var r = document.getElementById("oaRes"); if (!r) return false;
     var h = [].find.call(document.querySelectorAll("h2"), function (e) { return /نتايج عملاء/.test(e.textContent); }); if (!h) return false;
-    var sec = h.parentElement; if (!sec || !sec.parentElement || !sec.contains(r)) return false;
+    var sec = h.parentElement; while (sec && !sec.contains(r)) sec = sec.parentElement; if (!sec || !sec.parentElement || sec === document.body) return false;
     var box = document.createElement("div"); box.id = "oaCert";
     var cards = "", dots = "";
     for (var i = 1; i <= N; i++) { cards += '<div class="cc"><img loading="lazy" alt="شهادة ' + i + '" src="' + BASE + 'files/cert-' + i + '.jpg"></div>'; dots += "<i" + (i === 1 ? ' class="on"' : "") + "></i>"; }
