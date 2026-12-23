@@ -564,6 +564,7 @@ html.acc .btn-gold{background:var(--gold);border-color:var(--gold);color:var(--g
       <div><label class="lbl">دفع كام؟</label><input id="ncPaid" type="number" min="0" step="any" inputmode="decimal" dir="ltr" placeholder="مثلاً 1500" /></div>
       <div><label class="lbl">العملة</label><select id="ncCur"><option value="EGP">EGP</option><option value="USD">USD</option><option value="SAR">SAR</option><option value="AED">AED</option><option value="EUR">EUR</option><option value="KWD">KWD</option><option value="QAR">QAR</option></select></div>
     </div>
+    <div><label class="lbl">طريقة الدفع</label><select id="ncPm"><option value="">غير محدد</option><option>InstaPay</option><option>محفظة (فودافون كاش…)</option><option>تحويل بنكي</option><option>PayPal</option><option>Western Union</option><option>Wise</option><option>كاش</option><option>أخرى</option></select></div>
     <div><label class="lbl">رسالة الكوتش للعميل</label><input id="ncMsg" type="text" value="أهلاً بك في OA Coaching 💪 جاهزين لأقوى نتيجة!" /></div>
     <div><label class="lbl" for="ncForm">يملا إيه أول ما يدخل؟</label><select id="ncForm"><option value="APPLICATION" selected>فورم البيانات</option><option value="BOTH">فورم البيانات + Assessment</option><option value="ASSESSMENT">Assessment بس</option><option value="">ولا حاجة</option></select></div>
     <button id="confirmAddBtn" class="btn btn-gold" style="padding:12px;font-size:13px">اعمل الحساب</button>
@@ -1353,6 +1354,7 @@ function renderTabOverview(c, box) {
         <div><label class="lbl">فريز (أيام)</label><input id="ovFreeze" type="number" min="0" value="${c.freeze||0}" /></div>
         <div><label class="lbl">دفع كام</label><input id="ovPaid" type="number" min="0" step="any" dir="ltr" value="${esc(c.paid||"")}" /></div>
         <div><label class="lbl">العملة</label><select id="ovCur">${["EGP","USD","SAR","AED","EUR","KWD","QAR"].map(x=>`<option ${((c.cur||"EGP")===x)?"selected":""}>${x}</option>`).join("")}</select></div>
+        <div><label class="lbl">طريقة الدفع</label><select id="ovPm"><option value="">غير محدد</option>${(typeof FIN_METHODS!=="undefined"?FIN_METHODS:[]).map(x=>`<option ${(PREFS.pm&&PREFS.pm[c.code])===x?"selected":""}>${x}</option>`).join("")}</select></div>
         <div><label class="lbl">الفورم المطلوب</label><select id="ovForm">${[["","لا يوجد"],["APPLICATION","فورم البيانات"],["ASSESSMENT","Assessment"],["BOTH","الاتنين"]].map(([v,n])=>`<option value="${v}" ${(c.reqForm||"")===v?"selected":""}>${n}</option>`).join("")}</select></div>
       </div>
       <div class="grid-2">
@@ -1385,7 +1387,7 @@ function renderTabOverview(c, box) {
     sel.dispatchEvent(new Event("change"));
     toast("✅ اتحدد Assessment جديد للعميل — اضغط «ابعت للعميل» عشان يوصله");
   });
-  ["ovPkg","ovStart","ovFreeze","ovPaid","ovCur","ovForm","ovMsg","ovNotes"].forEach(id => {
+  ["ovPkg","ovStart","ovFreeze","ovPaid","ovCur","ovPm","ovForm","ovMsg","ovNotes"].forEach(id => {
     document.getElementById(id).addEventListener("change", () => {
       pushUndo("تعديل الاشتراك");
       c.pkg = document.getElementById("ovPkg").value;
@@ -1393,6 +1395,7 @@ function renderTabOverview(c, box) {
       c.freeze = Number(document.getElementById("ovFreeze").value) || 0;
       c.paid = document.getElementById("ovPaid").value.trim(); c.cur = document.getElementById("ovCur").value;
       c.end = calcEndDate(c.start, c.pkg, c.freeze) || c.end;
+      { const pv = document.getElementById("ovPm").value; PREFS.pm = PREFS.pm || {}; if (pv) PREFS.pm[c.code] = pv; else delete PREFS.pm[c.code]; savePrefs(); }
       c.reqForm = document.getElementById("ovForm").value;
       c.msg = document.getElementById("ovMsg").value;
       c.notes = document.getElementById("ovNotes").value;
@@ -2188,7 +2191,7 @@ function finRate(cur) { const r = PREFS.rates && Number(PREFS.rates[cur]); retur
 function finEgp(p) { return (Number(p.amt) || 0) * (p.cur === "EGP" ? 1 : finRate(p.cur)); }
 function finAllPays() {
   const out = (PREFS.pays || []).map(x => Object.assign({}, x));
-  CLIENTS.forEach(c => { const a = Number(c.paid), d = String(c.start || "").slice(0,10); if (a > 0 && /^\d{4}-\d{2}-\d{2}$/.test(d)) out.push({ id:"s_" + c.code, s:1, code:c.code, name:c.name || c.code, d, amt:a, cur:c.cur || "EGP", pkg:c.pkg || "", type:"new", m:"" }); });
+  CLIENTS.forEach(c => { const a = Number(c.paid), d = String(c.start || "").slice(0,10); if (a > 0 && /^\d{4}-\d{2}-\d{2}$/.test(d)) out.push({ id:"s_" + c.code, s:1, code:c.code, name:c.name || c.code, d, amt:a, cur:c.cur || "EGP", pkg:c.pkg || "", type:"new", m:(PREFS.pm && PREFS.pm[c.code]) || "" }); });
   return out.filter(p => /^\d{4}-\d{2}-\d{2}$/.test(String(p.d))).sort((a,b) => a.d < b.d ? 1 : a.d > b.d ? -1 : 0);
 }
 function finRange() {
@@ -3102,6 +3105,7 @@ document.getElementById("confirmAddBtn").addEventListener("click", async () => {
   const btn = $("confirmAddBtn");
   const code = "OA" + (Math.max(0, ...CLIENTS.map(c => Number((c.code.match(/^OA(\d{1,9})$/i) || [])[1]) || 0)) + 1);
   const pkg = document.getElementById("ncPkg").value, start = document.getElementById("ncStart").value;
+  { const pv = $("ncPm").value; if (pv) { PREFS.pm = PREFS.pm || {}; PREFS.pm[code] = pv; savePrefs(); } }
   const nc = {
     code, name, username, hasAccount: true, pkg, paid: $("ncPaid").value.trim(), cur: $("ncCur").value, start, end: calcEndDate(start, pkg, 0), freeze: 0,
     msg: document.getElementById("ncMsg").value.trim(),
@@ -3216,7 +3220,7 @@ const PREF_DEFAULTS = {
   homeOrder:["drafts","noacc","need","soon","cks"], homeHide:[], kpiHide:[], soonDays:7,
   kpiOrder:["all","active","expired","injury","inactive","soonN","nowork","nodiet","noacc","draft","nodate"], kpiOn:["all","active","expired","injury"], rows:7, heroHide:false, heroBtnsHide:false,
   navOrder:["home","overview","library","templates","push","finance","settings"], navHide:[], tabHide:[], texts:{}, customKpis:[], pages:[], lang:"ar", ui:{items:{},add:[]},
-  pays:[], rates:{}, ratesAt:"", defPkg:"3 Months", defCur:"EGP", defMsg:"أهلاً بك في OA Coaching 💪 جاهزين لأقوى نتيجة!", defForm:"APPLICATION"
+  pays:[], rates:{}, ratesAt:"", pm:{}, defPkg:"3 Months", defCur:"EGP", defMsg:"أهلاً بك في OA Coaching 💪 جاهزين لأقوى نتيجة!", defForm:"APPLICATION"
 };
 const HOME_SECS = { drafts:"مسودات ماتبعتتش", noacc:"عملاء من غير يوزر وباسورد", need:"محتاجين برنامج", soon:"تجديد الاشتراك", cks:"آخر المتابعات" };
 const KPI_NAMES = { all:"إجمالي العملاء", active:"نشط الآن", expired:"منتهي / تجديد", injury:"تنبيهات إصابات" };
@@ -3241,6 +3245,7 @@ function loadPrefs(src) {
   o.kpiOn = o.kpiOn.filter(x => kpiAll.includes(x));
   o.lang = o.lang === "en" ? "en" : "ar";
   o.pays = (Array.isArray(o.pays) ? o.pays : []).filter(x => x && x.id && x.d && Number(x.amt) > 0);
+  if (!o.pm || typeof o.pm !== "object" || Array.isArray(o.pm)) o.pm = {};
   if (!o.rates || typeof o.rates !== "object" || Array.isArray(o.rates)) o.rates = {};
   if (!o.ui || typeof o.ui !== "object") o.ui = {}; if (!o.ui.items || typeof o.ui.items !== "object") o.ui.items = {}; if (!Array.isArray(o.ui.add)) o.ui.add = [];
   o.soonDays = Math.max(1, Math.min(60, Number(o.soonDays) || 7));
