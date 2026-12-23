@@ -122,7 +122,7 @@
 /* /vsl: hide video block (temporary), show a short intro instead */
 (function () {
   if (!/\/vsl/.test(location.pathname)) return;
-  function find(sel, txt) { var a = document.querySelectorAll(sel); for (var i = 0; i < a.length; i++) if ((a[i].textContent || "").indexOf(txt) > -1) return a[i]; return null; }
+  function find(sel, txt) { var a = [].filter.call(document.querySelectorAll(sel), function (e) { return (e.textContent || "").indexOf(txt) > -1; }); for (var i = 0; i < a.length; i++) { var deeper = false; for (var j = 0; j < a.length; j++) if (j !== i && a[i].contains(a[j])) deeper = true; if (!deeper) return a[i]; } return null; }
   function top(el, root) { while (el && el.parentElement !== root) el = el.parentElement; return el; }
   function run() {
     if (document.getElementById("oaIntro")) return true;
