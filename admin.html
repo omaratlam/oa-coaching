@@ -205,7 +205,7 @@ main.view-in{animation:viewIn .34s var(--ease)}
 .nav-a.active{background:var(--gold-bg);color:var(--gold)}
 .nav-a .cnt{margin-inline-start:auto;font-size:11px;font-weight:700;padding:1px 8px;border-radius:99px;background:var(--card-2);color:var(--muted)}
 .nav-h{font-size:11px;color:var(--muted);font-weight:700;padding:14px 13px 5px}
-.bot{position:fixed;inset-inline:0;bottom:0;z-index:45;display:grid;grid-template-columns:repeat(5,1fr);background:color-mix(in srgb,var(--card) 90%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--border);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+.bot{position:fixed;inset-inline:0;bottom:0;z-index:45;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:color-mix(in srgb,var(--card) 90%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--border);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
 .bot button{border:0;background:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:600;padding:6px 0;border-radius:14px;cursor:pointer;transition:color .18s,transform .18s var(--ease)}
 .bot button:active{transform:scale(.92)}.bot button.active{color:var(--gold)}
 .wrap{padding-bottom:110px}.toast{bottom:calc(84px + env(safe-area-inset-bottom))}
@@ -438,6 +438,7 @@ html.acc .btn-gold{background:var(--gold);border-color:var(--gold);color:var(--g
 
     <main id="settingsView" class="hidden pad stack"></main>
     <main id="pushView" class="hidden pad stack"></main>
+  <main id="finView" class="hidden pad stack"></main>
     <main id="pageView" class="hidden pad stack"></main>
 
     <main id="tplView" class="hidden pad stack">
@@ -2093,7 +2094,7 @@ const IC = {
   play: svgI('<path d="M8 5.500v13l11-6.500z" fill="currentColor"/>')
 };
 const $ = id => document.getElementById(id);
-const VIEWS = { home:"homeView", overview:"overviewView", library:"libView", templates:"tplView", settings:"settingsView", push:"pushView", page:"pageView", profile:"profileView" };
+const VIEWS = { home:"homeView", overview:"overviewView", library:"libView", templates:"tplView", settings:"settingsView", push:"pushView", finance:"finView", page:"pageView", profile:"profileView" };
 let TEMPLATES = [], tplOn = false, accOn = false;
 // ---------- حسابات العملاء ----------
 const CREDS = {}; // الباسورد بيفضل في الصفحة دي بس لحد ما تقفلها، عشان رسالة الواتساب
@@ -2161,6 +2162,123 @@ const isCurrent = c => getStatus(c).key !== "expired";
 
 
 // ---------- إشعارات Push (OneSignal) ----------
+/* ===== 💰 الدخل (Finance) — BePrime-style ===== */
+const FIN_CURS = ["EGP","USD","SAR","AED","EUR","KWD","QAR"];
+const FIN_METHODS = ["InstaPay","محفظة (فودافون كاش…)","تحويل بنكي","PayPal","Western Union","Wise","كاش","أخرى"];
+const FIN_MON = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+const FIN_RATES0 = { EGP:1, USD:50, SAR:13.3, AED:13.6, EUR:54, KWD:162, QAR:13.7 };
+const FIN_PER = [["week","الأسبوع"],["month","الشهر ده"],["last","الشهر اللي فات"],["3m","٣ شهور"],["6m","٦ شهور"],["year","السنة"],["all","الكل"],["custom","مخصص"]];
+let FIN = { p:"month", from:"", to:"", tab:"pk", form:null };
+const finIso = d => d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+const finNum = n => Math.round(Number(n) || 0).toLocaleString("en-US");
+const finMonLbl = k => FIN_MON[Number(k.slice(5,7)) - 1] + " " + k.slice(0,4);
+function finRate(cur) { const r = PREFS.rates && Number(PREFS.rates[cur]); return r > 0 ? r : (FIN_RATES0[cur] || 1); }
+function finEgp(p) { return (Number(p.amt) || 0) * (p.cur === "EGP" ? 1 : finRate(p.cur)); }
+function finAllPays() {
+  const out = (PREFS.pays || []).map(x => Object.assign({}, x));
+  CLIENTS.forEach(c => { const a = Number(c.paid), d = String(c.start || "").slice(0,10); if (a > 0 && /^\d{4}-\d{2}-\d{2}$/.test(d)) out.push({ id:"s_" + c.code, s:1, code:c.code, name:c.name || c.code, d, amt:a, cur:c.cur || "EGP", pkg:c.pkg || "", type:"new", m:"" }); });
+  return out.filter(p => /^\d{4}-\d{2}-\d{2}$/.test(String(p.d))).sort((a,b) => a.d < b.d ? 1 : a.d > b.d ? -1 : 0);
+}
+function finRange() {
+  const t = new Date(), y = t.getFullYear(), m = t.getMonth(), p = FIN.p, to = finIso(t);
+  if (p === "week") { const s = new Date(t); s.setDate(s.getDate() - 6); return [finIso(s), to]; }
+  if (p === "month") return [finIso(new Date(y, m, 1)), to];
+  if (p === "last") return [finIso(new Date(y, m - 1, 1)), finIso(new Date(y, m, 0))];
+  if (p === "3m") return [finIso(new Date(y, m - 2, 1)), to];
+  if (p === "6m") return [finIso(new Date(y, m - 5, 1)), to];
+  if (p === "year") return [y + "-01-01", to];
+  if (p === "custom") return [FIN.from || "0000-01-01", FIN.to || to];
+  return ["0000-01-01", "9999-12-31"];
+}
+function finMonths(a, b, all) {
+  const out = []; if (!all.length) return out;
+  let s = a < "1000" ? all[all.length - 1].d : a, e = b > "9000" ? finIso(new Date()) : b;
+  let y = Number(s.slice(0,4)), m = Number(s.slice(5,7)); const ey = Number(e.slice(0,4)), em = Number(e.slice(5,7));
+  while ((y < ey || (y === ey && m <= em)) && out.length < 60) { out.push(y + "-" + String(m).padStart(2,"0")); m++; if (m > 12) { m = 1; y++; } }
+  return out;
+}
+function finSum(list) { const by = {}; let tot = 0; list.forEach(p => { const k = p.cur || "EGP"; (by[k] = by[k] || { n:0, a:0 }); by[k].n++; by[k].a += Number(p.amt) || 0; tot += finEgp(p); }); return { by, tot, n:list.length }; }
+function renderFinanceView() {
+  const box = $("finView"), all = finAllPays(), [a, b] = finRange();
+  const list = all.filter(p => p.d >= a && p.d <= b), S = finSum(list);
+  const curs = Object.keys(S.by).sort((x,y) => (S.by[y].a * finRate(y)) - (S.by[x].a * finRate(x)));
+  const fresh = list.filter(p => p.type !== "renew"), ren = list.filter(p => p.type === "renew");
+  const Sf = finSum(fresh), Sr = finSum(ren);
+  const label = FIN.p === "all" ? "كل الفترات" : (a.slice(0,10) + " ← " + b.slice(0,10));
+  const chips = FIN_PER.map(x => `<button class="pill ${FIN.p === x[0] ? "active" : ""}" data-fa="per" data-v="${x[0]}">${x[1]}</button>`).join("");
+  const cust = FIN.p === "custom" ? `<div class="grid-2" style="margin-top:8px"><div><label class="lbl">من</label><input type="date" class="input" id="finFrom" value="${esc(FIN.from)}"></div><div><label class="lbl">إلى</label><input type="date" class="input" id="finTo" value="${esc(FIN.to)}"></div></div>` : "";
+  const curCards = curs.map(k => `<div class="card" style="padding:12px"><div class="sub-muted">${k === "EGP" ? "🇪🇬" : "💱"} ${k}</div><div style="font-size:21px;font-weight:900" dir="ltr">${finNum(S.by[k].a)} <small style="font-size:11px;color:var(--muted)">${k}</small></div><div class="sub-muted">${S.by[k].n} دفعة${k !== "EGP" ? " • ≈ " + finNum(S.by[k].a * finRate(k)) + " EGP" : ""}</div></div>`).join("") || `<div class="sub-muted">مفيش دفعات في الفترة دي</div>`;
+  // months table
+  const mons = finMonths(a, b, all), mm = {};
+  mons.forEach(k => mm[k] = []); all.forEach(p => { const k = p.d.slice(0,7); if (mm[k] && p.d >= a && p.d <= b) mm[k].push(p); });
+  const usedCurs = FIN_CURS.filter(k => all.some(p => (p.cur || "EGP") === k && p.d >= a && p.d <= b));
+  const rowsM = mons.slice().reverse().map(k => { const s = finSum(mm[k]); return { k, s }; });
+  const maxM = Math.max(1, ...rowsM.map(r => r.s.tot));
+  const curKey = finIso(new Date()).slice(0,7);
+  const monTbl = rowsM.length ? `<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:12.5px;min-width:0"><thead><tr style="color:var(--muted);text-align:right"><th style="padding:6px 4px">الشهر</th>${usedCurs.map(k => `<th style="padding:6px 4px">${k}</th>`).join("")}<th style="padding:6px 4px">الإجمالي EGP</th></tr></thead><tbody>${rowsM.map(r => `<tr style="border-top:1px solid var(--border)"><td style="padding:8px 4px;font-weight:800">${finMonLbl(r.k)}<div class="sub-muted" style="font-weight:400">${r.s.n} دفعة</div></td>${usedCurs.map(k => `<td style="padding:8px 4px" dir="ltr">${r.s.by[k] ? finNum(r.s.by[k].a) : "—"}</td>`).join("")}<td style="padding:8px 4px;font-weight:900;color:var(--green)" dir="ltr">${finNum(r.s.tot)}<div style="height:5px;border-radius:9px;background:${r.k === curKey ? "var(--green)" : "var(--muted)"};opacity:.55;width:${Math.max(3, Math.round(r.s.tot / maxM * 100))}%;margin-top:4px"></div></td></tr>`).join("")}</tbody></table></div>` : `<div class="sub-muted">لسه مفيش دفعات</div>`;
+  // breakdown
+  const groupBy = fn => { const g = {}; list.forEach(p => { const k = fn(p) || "غير محدد"; (g[k] = g[k] || []).push(p); }); return Object.entries(g).map(([k, v]) => ({ k, s:finSum(v) })).sort((x,y) => y.s.tot - x.s.tot); };
+  const brk = FIN.tab === "pm" ? groupBy(p => p.m) : FIN.tab === "cl" ? groupBy(p => p.name) : groupBy(p => p.pkg);
+  const brkTot = Math.max(1, S.tot);
+  const brkHtml = brk.length ? brk.map(r => `<div style="margin:9px 0"><div style="display:flex;justify-content:space-between;gap:8px;font-size:13px"><b>${esc(r.k)}</b><span dir="ltr">${finNum(r.s.tot)} EGP • ${r.s.n}</span></div><div style="height:6px;border-radius:9px;background:var(--card-2);margin-top:4px"><div style="height:6px;border-radius:9px;background:var(--gold);width:${Math.max(2, Math.round(r.s.tot / brkTot * 100))}%"></div></div></div>`).join("") : `<div class="sub-muted">مفيش بيانات</div>`;
+  const tabs = [["pk","الباقات"],["pm","طرق الدفع"],["cl","العملاء"]].map(x => `<button class="pill ${FIN.tab === x[0] ? "active" : ""}" data-fa="tab" data-v="${x[0]}">${x[1]}</button>`).join("");
+  // payments list
+  const rows = list.slice(0, 80).map(p => `<div class="card" style="padding:10px;display:flex;justify-content:space-between;gap:8px;align-items:center"><div style="min-width:0"><div style="font-weight:800">${esc(p.name || p.code)} <span class="badge badge-muted">${p.type === "renew" ? "تجديد" : "جديد"}</span></div><div class="sub-muted">${esc(p.d)}${p.pkg ? " • " + esc(p.pkg) : ""}${p.m ? " • " + esc(p.m) : ""}${p.s ? " • من ملف العميل" : ""}${p.n ? " • " + esc(p.n) : ""}</div></div><div style="text-align:left;white-space:nowrap"><div style="font-weight:900" dir="ltr">${finNum(p.amt)} ${esc(p.cur || "EGP")}</div>${p.s ? "" : `<div><button class="btn" data-fa="edit" data-v="${esc(p.id)}" style="padding:3px 8px">✏️</button> <button class="btn" data-fa="del" data-v="${esc(p.id)}" style="padding:3px 8px">🗑</button></div>`}</div></div>`).join("") || `<div class="sub-muted">مفيش دفعات في الفترة دي</div>`;
+  // form
+  const f = FIN.form;
+  const today = finIso(new Date());
+  const cliOpts = CLIENTS.map(c => `<option value="${esc(c.code)}" ${f && f.code === c.code ? "selected" : ""}>${esc(c.name || c.code)}</option>`).join("");
+  const form = f ? `<div class="card stack" style="border:1.5px solid var(--gold);padding:14px;gap:8px"><div class="sec-h">${f.id ? "✏️ تعديل دفعة" : "➕ دفعة جديدة"}</div>
+    <label class="lbl">العميل</label><select id="fnC" class="input"><option value="">— اكتب اسم تاني تحت —</option>${cliOpts}</select>
+    <input id="fnName" class="input" placeholder="أو اسم العميل (لو مش في القايمة)" value="${esc(f.name || "")}">
+    <div class="grid-2"><div><label class="lbl">المبلغ</label><input id="fnAmt" type="number" min="0" step="any" dir="ltr" class="input" value="${esc(f.amt || "")}"></div><div><label class="lbl">العملة</label><select id="fnCur" class="input">${FIN_CURS.map(k => `<option ${(f.cur || PREFS.defCur || "EGP") === k ? "selected" : ""}>${k}</option>`).join("")}</select></div></div>
+    <div class="grid-2"><div><label class="lbl">التاريخ</label><input id="fnD" type="date" class="input" value="${esc(f.d || today)}"></div><div><label class="lbl">النوع</label><select id="fnT" class="input"><option value="new" ${f.type !== "renew" ? "selected" : ""}>عميل جديد</option><option value="renew" ${f.type === "renew" ? "selected" : ""}>تجديد</option></select></div></div>
+    <div class="grid-2"><div><label class="lbl">الباقة</label><select id="fnP" class="input"><option value="">بدون</option>${["1 Month","2 Months","3 Months","6 Months"].map(x => `<option ${f.pkg === x ? "selected" : ""}>${x}</option>`).join("")}</select></div><div><label class="lbl">طريقة الدفع</label><select id="fnM" class="input"><option value="">غير محدد</option>${FIN_METHODS.map(x => `<option ${f.m === x ? "selected" : ""}>${x}</option>`).join("")}</select></div></div>
+    <input id="fnN" class="input" placeholder="ملاحظة (اختياري)" value="${esc(f.n || "")}">
+    <div style="display:flex;gap:8px"><button class="btn btn-gold" style="flex:1" data-fa="save">حفظ</button><button class="btn" data-fa="cancel">إلغاء</button></div></div>` : "";
+  // rates
+  const rateCurs = FIN_CURS.filter(k => k !== "EGP");
+  const rates = `<details class="card" style="padding:12px"><summary style="cursor:pointer;font-weight:800">💱 أسعار التحويل لجنيه ${PREFS.ratesAt ? `<span class="sub-muted">• اتحدثت ${esc(PREFS.ratesAt)}</span>` : ""}</summary><div class="grid-2" style="margin-top:10px">${rateCurs.map(k => `<div><label class="lbl">1 ${k} = ? EGP</label><input class="input" type="number" step="any" dir="ltr" data-fr="${k}" value="${finRate(k)}"></div>`).join("")}</div><div style="display:flex;gap:8px;margin-top:10px"><button class="btn btn-gold" data-fa="rates">حفظ الأسعار</button><button class="btn" data-fa="live">🔄 تحديث من النت</button></div><div class="sub-muted" id="finRMsg" style="margin-top:6px">الأسعار دي اللي بتتحسب بيها كل المبالغ بالجنيه. اضبطها زي ما انت بتحوّل.</div></details>`;
+  box.innerHTML = `<div class="card stack" style="gap:10px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0">💰 الدخل</h2><button class="btn btn-gold" data-fa="add">➕ دفعة</button></div><div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:2px">${chips}</div>${cust}<div class="sub-muted">${esc(label)}</div></div>
+  ${form}
+  <div class="card" style="padding:16px;background:linear-gradient(135deg,var(--green-bg),var(--card))"><div class="sub-muted">إجمالي الدخل (محوّل لجنيه)</div><div style="font-size:34px;font-weight:900;color:var(--green)" dir="ltr">${finNum(S.tot)} <small style="font-size:14px">EGP</small></div><div class="sub-muted">${S.n} دفعة</div></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">${curCards}</div>
+  <div class="card stack" style="gap:8px"><div class="sec-h">مين دفع</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div class="card" style="padding:10px"><div class="sub-muted">🆕 عملاء جدد</div><div style="font-size:22px;font-weight:900">${Sf.n}</div><div class="sub-muted" dir="ltr">${finNum(Sf.tot)} EGP</div></div><div class="card" style="padding:10px"><div class="sub-muted">🔁 تجديدات</div><div style="font-size:22px;font-weight:900">${Sr.n}</div><div class="sub-muted" dir="ltr">${finNum(Sr.tot)} EGP</div></div></div></div>
+  <div class="card stack" style="gap:8px"><div class="sec-h">📅 دخل كل شهر (كل العملات)</div>${monTbl}</div>
+  <div class="card stack" style="gap:6px"><div class="sec-h">التفصيل</div><div style="display:flex;gap:6px">${tabs}</div>${brkHtml}</div>
+  ${rates}
+  <div class="card stack" style="gap:8px"><div class="sec-h">الدفعات <span class="badge badge-muted num">${list.length}</span></div>${rows}</div>`;
+  box.onclick = async e => {
+    const t = e.target.closest("[data-fa]"); if (!t) return; const act = t.dataset.fa, v = t.dataset.v;
+    if (act === "per") { FIN.p = v; renderFinanceView(); }
+    else if (act === "tab") { FIN.tab = v; renderFinanceView(); }
+    else if (act === "add") { FIN.form = { type:"new" }; renderFinanceView(); const ff = $("fnAmt"); if (ff) ff.scrollIntoView({ block:"center" }); }
+    else if (act === "cancel") { FIN.form = null; renderFinanceView(); }
+    else if (act === "edit") { const p = (PREFS.pays || []).find(x => x.id === v); if (p) { FIN.form = Object.assign({}, p); renderFinanceView(); window.scrollTo({ top:0 }); } }
+    else if (act === "del") { if (!confirm("تمسح الدفعة دي؟")) return; PREFS.pays = (PREFS.pays || []).filter(x => x.id !== v); savePrefs(); renderFinanceView(); }
+    else if (act === "save") {
+      const cs = $("fnC").value, c = cs ? findClient(cs) : null, name = c ? (c.name || c.code) : $("fnName").value.trim();
+      const amt = Number($("fnAmt").value), d = $("fnD").value;
+      if (!(amt > 0)) { toast("اكتب المبلغ"); return; } if (!d) { toast("اختار التاريخ"); return; } if (!name) { toast("اختار أو اكتب اسم العميل"); return; }
+      const rec = { id: (FIN.form && FIN.form.id) || ("p_" + Date.now().toString(36) + Math.random().toString(36).slice(2,5)), code: cs || "", name, d, amt, cur: $("fnCur").value, pkg: $("fnP").value, type: $("fnT").value, m: $("fnM").value, n: $("fnN").value.trim() };
+      PREFS.pays = (PREFS.pays || []).filter(x => x.id !== rec.id); PREFS.pays.push(rec); FIN.form = null; savePrefs(); toast("✅ اتسجلت"); renderFinanceView();
+    }
+    else if (act === "rates") { PREFS.rates = Object.assign({}, FIN_RATES0, PREFS.rates || {}); box.querySelectorAll("[data-fr]").forEach(i => { const n = Number(i.value); if (n > 0) PREFS.rates[i.dataset.fr] = n; }); savePrefs(); toast("✅ اتحفظت"); renderFinanceView(); }
+    else if (act === "live") {
+      const m = $("finRMsg"); m.textContent = "بيجيب الأسعار...";
+      try {
+        const r = await (await fetch("https://open.er-api.com/v6/latest/EGP")).json();
+        if (!r || r.result !== "success") throw 0;
+        PREFS.rates = Object.assign({}, FIN_RATES0, PREFS.rates || {});
+        FIN_CURS.forEach(k => { if (k !== "EGP" && r.rates[k] > 0) PREFS.rates[k] = Math.round(100000 / r.rates[k]) / 100000; });
+        PREFS.ratesAt = finIso(new Date()); savePrefs(); toast("✅ اتحدثت"); renderFinanceView();
+      } catch (er) { m.textContent = "❌ معرفتش أجيب الأسعار دلوقتي، اكتبها بإيدك."; }
+    }
+  };
+  const fc = $("fnC"); if (fc) fc.addEventListener("change", () => { const c = fc.value ? findClient(fc.value) : null; if (c) { if (!$("fnAmt").value && c.paid) $("fnAmt").value = c.paid; if (c.cur) $("fnCur").value = c.cur; if (c.pkg) $("fnP").value = c.pkg; $("fnName").value = ""; } });
+  const ff = $("finFrom"), ft = $("finTo"); if (ff) ff.addEventListener("change", () => { FIN.from = ff.value; renderFinanceView(); }); if (ft) ft.addEventListener("change", () => { FIN.to = ft.value; renderFinanceView(); });
+}
+
 async function renderPushView() {
   const box = $("pushView");
   const opts = CLIENTS.map(c => `<option value="${esc(c.code)}">${esc(c.name || c.code)}</option>`).join("");
@@ -2213,6 +2331,7 @@ function showView(v, fromPop) {
   if (!fromPop) { try { history.pushState({ v, code: state.selectedCode }, ""); } catch(e){} }
   if (v === "settings") renderSettingsView();
   if (v === "push") renderPushView();
+  if (v === "finance") renderFinanceView();
   if (v === "page") renderPageView();
   if (v !== "profile") { renderOverview(); window.scrollTo({ top:0 }); }
 }
@@ -3084,12 +3203,12 @@ const PREF_DEFAULTS = {
   theme:"", ts:0, accent:"", fs:100, radius:16, name:"كوتش عمر عتلم", hello:"أهلاً يا كوتش عمر", title:"OA Coaching", logo:"",
   homeOrder:["drafts","noacc","need","soon","cks"], homeHide:[], kpiHide:[], soonDays:7,
   kpiOrder:["all","active","expired","injury","inactive","soonN","nowork","nodiet","noacc","draft","nodate"], kpiOn:["all","active","expired","injury"], rows:7, heroHide:false, heroBtnsHide:false,
-  navOrder:["home","overview","library","templates","push","settings"], navHide:[], tabHide:[], texts:{}, customKpis:[], pages:[], lang:"ar", ui:{items:{},add:[]},
-  defPkg:"3 Months", defCur:"EGP", defMsg:"أهلاً بك في OA Coaching 💪 جاهزين لأقوى نتيجة!", defForm:"APPLICATION"
+  navOrder:["home","overview","library","templates","push","finance","settings"], navHide:[], tabHide:[], texts:{}, customKpis:[], pages:[], lang:"ar", ui:{items:{},add:[]},
+  pays:[], rates:{}, ratesAt:"", defPkg:"3 Months", defCur:"EGP", defMsg:"أهلاً بك في OA Coaching 💪 جاهزين لأقوى نتيجة!", defForm:"APPLICATION"
 };
 const HOME_SECS = { drafts:"مسودات ماتبعتتش", noacc:"عملاء من غير يوزر وباسورد", need:"محتاجين برنامج", soon:"تجديد الاشتراك", cks:"آخر المتابعات" };
 const KPI_NAMES = { all:"إجمالي العملاء", active:"نشط الآن", expired:"منتهي / تجديد", injury:"تنبيهات إصابات" };
-const NAV_NAMES = { home:"الرئيسية", overview:"العملاء", library:"المكتبة", templates:"القوالب", push:"🔔 إشعارات", settings:"الإعدادات" };
+const NAV_NAMES = { home:"الرئيسية", overview:"العملاء", library:"المكتبة", templates:"القوالب", push:"🔔 إشعارات", finance:"💰 الدخل", settings:"الإعدادات" };
 const TAB_NAMES = { overview:"الملف والتقييم", calories:"السعرات", diet:"الدايت", workout:"التمرين", progress:"المتابعة" };
 const ACCENTS = ["#facc15","#22c55e","#38bdf8","#f43f5e","#a855f7","#fb923c","#14b8a6","#e5e7eb"];
 let PREFS = loadPrefs();
@@ -3109,6 +3228,8 @@ function loadPrefs(src) {
   if (!Array.isArray(o.kpiOn)) o.kpiOn = PREF_DEFAULTS.kpiOn.slice();
   o.kpiOn = o.kpiOn.filter(x => kpiAll.includes(x));
   o.lang = o.lang === "en" ? "en" : "ar";
+  o.pays = (Array.isArray(o.pays) ? o.pays : []).filter(x => x && x.id && x.d && Number(x.amt) > 0);
+  if (!o.rates || typeof o.rates !== "object" || Array.isArray(o.rates)) o.rates = {};
   if (!o.ui || typeof o.ui !== "object") o.ui = {}; if (!o.ui.items || typeof o.ui.items !== "object") o.ui.items = {}; if (!Array.isArray(o.ui.add)) o.ui.add = [];
   o.soonDays = Math.max(1, Math.min(60, Number(o.soonDays) || 7));
   ["homeHide","kpiHide","navHide","tabHide"].forEach(k => { if (!Array.isArray(o[k])) o[k] = []; });
@@ -3198,11 +3319,11 @@ function applyPrefs() {
   if (state && state.view === "home" && typeof renderHome === "function" && CLIENTS.length) renderHome();
 }
 function buildNav() {
-  const all = { home:["home","الرئيسية",IC.home], overview:["overview","العملاء",IC.users], library:["library","المكتبة",IC.dumb], templates:["templates","القوالب",IC.layers], push:["push","إشعارات","🔔"], settings:["settings","الإعدادات",IC.gear] };
+  const all = { home:["home","الرئيسية",IC.home], overview:["overview","العملاء",IC.users], library:["library","المكتبة",IC.dumb], templates:["templates","القوالب",IC.layers], push:["push","إشعارات","🔔"], finance:["finance","الدخل","💰"], settings:["settings","الإعدادات",IC.gear] };
   PREFS.pages.forEach(pg => { all[pg.id] = [pg.id, pg.title || "صفحة", pg.icon || "📄"]; });
   const nav = PREFS.navOrder.filter(k => !PREFS.navHide.includes(k) && all[k]).map(k => all[k]);
   $("sideNav").innerHTML = nav.map(n => `<button class="nav-a" data-nav="${n[0]}">${n[2]}<span>${n[1]}</span><span class="cnt num"></span></button>`).join("");
-  const btn = n => `<button data-nav="${n[0]}">${n[2]}${n[1]}</button>`;
+  const btn = n => `<button data-nav="${n[0]}">${String(n[2]).charAt(0) === "<" ? n[2] : `<span style="font-size:19px;line-height:1.1">${n[2]}</span>`}${n[1]}</button>`;
   const bn = nav.filter(n => n[0] !== "settings"), bh = Math.ceil(bn.length / 2);
   $("botNav").innerHTML = bn.slice(0, bh).map(btn).join("") + `<button data-pal>${IC.search}بحث</button>` + bn.slice(bh).map(btn).join("");
   document.querySelectorAll("[data-nav]:not(#topSettingsBtn)").forEach(b => b.addEventListener("click", () => { const k = b.dataset.nav; if (k.startsWith("pg_")) { state.pageId = k; showView("page"); } else showView(k); }));
