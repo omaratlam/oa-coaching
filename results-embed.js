@@ -132,15 +132,9 @@
     var cta = find("a", "احجز مكانك دلوقتي"); var ctop = cta && top(cta, root);
     var p = head.querySelector("p"), badge = head.firstElementChild;
     if (!vtop || !ctop || !p || !badge) return false;
-    var btn = cta.cloneNode(true);
-    btn.removeAttribute("target"); btn.href = "#oaServices"; btn.textContent = "شوف الخدمة ↓";
-    btn.addEventListener("click", function (e) { e.preventDefault(); var t = find("h2", "هتاخد إيه") || document.body; t.scrollIntoView({ behavior: "smooth", block: "start" }); });
-    var h = h1.cloneNode(false); h.textContent = "عايز تغيّر شكل جسمك وتحسّن صحتك؟";
-    var q = p.cloneNode(false); q.textContent = "أنا عمر عتلم، مدرب لياقة بدنية. هقدملك تدريب أونلاين وخطة غذائية معمولين مخصوص ليك، ومتابعة مستمرة لحد ما توصل لهدفك. شوف الخدمة بتاعتي تحت وشوف نتايج عملائي.";
-    var box = document.createElement("div"); box.id = "oaIntro"; box.style.cssText = "text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px";
-    box.appendChild(h); box.appendChild(q); box.appendChild(btn);
+    var who = find("h2", "مين عمر عتلم"), wtop = who && top(who, root); if (!wtop) return false;
     head.style.display = "none"; vtop.style.display = "none"; ctop.style.display = "none";
-    root.insertBefore(box, head); return true;
+    root.insertBefore(wtop, head); wtop.id = "oaIntro"; return true;
   }
   var tries = 0, t = setInterval(function () { tries++; if (run() || tries > 60) clearInterval(t); }, 250);
 })();
