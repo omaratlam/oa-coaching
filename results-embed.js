@@ -1,5 +1,6 @@
 /* Injected into omaratlam.com and /vsl by the omar-landing plugin: replaces the old results carousel with story cards */
 (function () {
+  if (window.__oaRes) return; window.__oaRes = 1;
   
   var BASE = ((document.currentScript && document.currentScript.src) || "").replace(/[^\/]*$/, "") || "https://omaratlam.github.io/oa-coaching/";
   var DATA = null, tries = 0, obs = null;
