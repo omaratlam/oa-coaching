@@ -532,7 +532,7 @@ main [class*="bg-secondary"]{background-color:#0a0a0a!important}
 (function () {
   if (!/\/vsl/.test(location.pathname)) return;
   var st = document.createElement("style");
-  st.textContent = ".oaFrame{position:relative;isolation:isolate;margin:16px 6px 34px}" +
+  st.textContent = "html,body{overflow-x:clip}.oaFrame{position:relative;isolation:isolate;margin:16px 6px 34px}" +
     ".oaFrame .oaPh{position:relative;z-index:1;aspect-ratio:4/5;border-radius:16px;overflow:hidden;box-shadow:0 25px 50px -12px rgba(236,19,19,.2)}" +
     ".oaFrame .oaPh img{display:block;width:100%!important;height:100%!important;max-width:none!important;margin:0!important;border:0!important;border-radius:0!important;object-fit:cover}" +
     ".oaFrame .oaPh::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,rgba(10,10,10,.6),transparent 50%)}" +
