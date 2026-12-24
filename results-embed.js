@@ -74,7 +74,7 @@
     "ابدأ رحلتك الأن": "ابدأ رحلتك الآن", "سنوات الخبره": "سنوات الخبرة", "خطوه البدايه": "خطوة البداية", "+5": "+6", "نتايج عملاء": "بعض نتائج عملائي",
     "التدريب الاونلاين + الخطه الغذائيه": vsl ? "التدريب الأونلاين + الخطة الغذائية" : "التدريب + الخطة الغذائية", "شوف العرض ←": "شوف الباقات ←", "العروض": "الباقات"
   };
-  var PART = [["أكتر من 6 سنين", "أكتر من 6 سنوات"], ["هتاخد إيه؟", vsl ? "هتاخد إيه لما تشترك معايا؟" : "هتاخد إيه؟"], ["في أقل من 12 أسبوع", vsl ? "بخطة تناسب يومك" : "في أقل من 12 أسبوع"], ["أكثر من 5 سنوات", "أكثر من 6 سنوات"], ["أكتر من 5 سنين", "أكتر من 6 سنوات"], ["عالميه", "عالمية"], ["تدريب اونلاين", "تدريب أونلاين"], ["مصوره بفيديوهات", "مصورة بفيديوهات"],
+  var PART = [["بساعدك على تحقيق أهدافك البدنية من خلال برامج تدريب شخصية مصممة ليك بتوجيه احترافي ودعم مستمر طوال رحلتك نحو النتائج.", "بساعدك على تحقيق أهدافك البدنية من خلال برامج تدريب وتغذية مصممة ليك بناءً على تفاصيل يومك بالظبط، ودعم مستمر طوال رحلتك نحو النتائج."], ["أكتر من 6 سنين", "أكتر من 6 سنوات"], ["هتاخد إيه؟", vsl ? "هتاخد إيه لما تشترك معايا؟" : "هتاخد إيه؟"], ["في أقل من 12 أسبوع", vsl ? "بخطة تناسب يومك" : "في أقل من 12 أسبوع"], ["أكثر من 5 سنوات", "أكثر من 6 سنوات"], ["أكتر من 5 سنين", "أكتر من 6 سنوات"], ["عالميه", "عالمية"], ["تدريب اونلاين", "تدريب أونلاين"], ["مصوره بفيديوهات", "مصورة بفيديوهات"],
     ["دي مجرب نتايج بعض العملاء اللي قررو يلتزمو و يبدأو معايا رحلتهم في انهم يحسنو من صحتهم و شكل جسمهم في اقل من 12 أسبوع !", "دي نتائج بعض العملاء اللي قرروا يلتزموا ويبدأوا معايا رحلتهم في تحسين صحتهم وشكل جسمهم!"],
     ["و الموضوع كله بدأ من قرار هما خدوه وانا ساعدتهم فيه", "والموضوع كله بدأ من قرار هما خدوه وأنا ساعدتهم فيه"],
     ["ف لو عايز انت القصه اللي جايه وتبدأ في تغيير شكل جسمك و تحسين صحتك اتواصل معايا ⬇️", "فلو عايز تكون القصة اللي جاية وتبدأ تغيّر شكل جسمك وتحسّن صحتك، اتواصل معايا ⬇️"], ["نتايج", "نتائج"]];
@@ -247,7 +247,23 @@
     var img = document.querySelector('img[alt="Omar Atlam - Fitness Coach"]'), about = img && img.closest("section");
     if (about) set(about, { "padding-top": "20px" });
   }
-  function run() { if (!document.body) return; fixText(); about(); homeOnly(); socials(); tighten(); waLinks(); hero(); faq(); order(); }
+  function smooth() {
+    if (vsl || document.getElementById("oaSmooth")) return;
+    var st = document.createElement("style"); st.id = "oaSmooth";
+    st.textContent = `h1 .text-gradient{animation:none!important;box-shadow:none!important;line-height:1.6!important;padding:0 0 .12em!important;filter:drop-shadow(0 0 14px rgba(236,60,19,.35))}
+main section{min-height:0!important;border:0!important}
+main section:first-of-type{padding-bottom:0!important}
+main section:first-of-type>.relative.z-10{padding-bottom:12px!important}
+#about>.relative.z-10{padding-top:8px!important;padding-bottom:40px!important}
+#about::before,#about::after{content:"";position:absolute;left:0;right:0;height:240px;z-index:5;pointer-events:none}
+#about::before{top:0;background:linear-gradient(#0a0a0a 8%,rgba(10,10,10,.75) 40%,rgba(10,10,10,0))}
+#about::after{bottom:0;background:linear-gradient(rgba(10,10,10,0),rgba(10,10,10,.75) 60%,#0a0a0a 95%)}
+main [class*="bg-secondary"]{background-color:#0a0a0a!important}
+#results{padding-bottom:16px!important}
+#contact{padding-top:16px!important}`;
+    document.head.appendChild(st);
+  }
+  function run() { if (!document.body) return; fixText(); about(); homeOnly(); socials(); tighten(); smooth(); waLinks(); hero(); faq(); order(); }
   var busy = 0;
   new MutationObserver(function () { if (busy) return; busy = 1; setTimeout(function () { busy = 0; run(); }, 60); }).observe(document.documentElement, { childList: true, subtree: true });
   run(); setTimeout(run, 1500);
