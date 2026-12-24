@@ -38,7 +38,7 @@
     return box;
   }
   function hideOld() {
-    var h = [].find.call(document.querySelectorAll("h2"), function (e) { return /نتايج عملا/.test(e.textContent); });
+    var h = [].find.call(document.querySelectorAll("h2"), function (e) { return /نتا[يئ]ج عملا/.test(e.textContent); });
     if (!h) return;
     [].forEach.call(document.querySelectorAll('img[alt^="نتيجة عميل قبل وبعد"]'), function (im) {
       var b = im; while (b.parentElement && !b.parentElement.contains(h)) b = b.parentElement;
@@ -48,7 +48,7 @@
   }
   function mount() {
     if (!DATA || document.getElementById("oaRes")) return true;
-    var h = [].find.call(document.querySelectorAll("h2"), function (e) { return /نتايج عملا/.test(e.textContent); });
+    var h = [].find.call(document.querySelectorAll("h2"), function (e) { return /نتا[يئ]ج عملا/.test(e.textContent); });
     var im = document.querySelector('img[alt^="نتيجة عميل قبل وبعد"]');
     if (!h || !im) return false;
     var blk = im; while (blk.parentElement && !blk.parentElement.contains(h)) blk = blk.parentElement;
@@ -71,13 +71,13 @@
   hide.textContent = 'img[alt^="نتيجة عميل قبل وبعد"]{visibility:hidden}';
   document.head.appendChild(hide);
   var FIX = {
-    "ابدأ رحلتك الأن": "ابدأ رحلتك الآن", "سنوات الخبره": "سنوات الخبرة", "خطوه البدايه": "خطوة البداية", "+5": "+6", "نتايج عملاء": "بعض نتايج عملائي",
+    "ابدأ رحلتك الأن": "ابدأ رحلتك الآن", "سنوات الخبره": "سنوات الخبرة", "خطوه البدايه": "خطوة البداية", "+5": "+6", "نتايج عملاء": "بعض نتائج عملائي",
     "التدريب الاونلاين + الخطه الغذائيه": vsl ? "التدريب الأونلاين + الخطة الغذائية" : "التدريب + الخطة الغذائية", "شوف العرض ←": "شوف الباقات ←", "العروض": "الباقات"
   };
-  var PART = [["هتاخد إيه؟", vsl ? "هتاخد إيه لما تشترك معايا؟" : "هتاخد إيه؟"], ["في أقل من 12 أسبوع", vsl ? "بخطة تناسب يومك" : "في أقل من 12 أسبوع"], ["أكثر من 5 سنوات", "أكثر من 6 سنوات"], ["أكتر من 5 سنين", "أكتر من 6 سنين"], ["عالميه", "عالمية"], ["تدريب اونلاين", "تدريب أونلاين"], ["مصوره بفيديوهات", "مصورة بفيديوهات"],
-    ["دي مجرب نتايج بعض العملاء اللي قررو يلتزمو و يبدأو معايا رحلتهم في انهم يحسنو من صحتهم و شكل جسمهم في اقل من 12 أسبوع !", "دي نتايج بعض العملاء اللي قرروا يلتزموا ويبدأوا معايا رحلتهم في تحسين صحتهم وشكل جسمهم!"],
+  var PART = [["أكتر من 6 سنين", "أكتر من 6 سنوات"], ["هتاخد إيه؟", vsl ? "هتاخد إيه لما تشترك معايا؟" : "هتاخد إيه؟"], ["في أقل من 12 أسبوع", vsl ? "بخطة تناسب يومك" : "في أقل من 12 أسبوع"], ["أكثر من 5 سنوات", "أكثر من 6 سنوات"], ["أكتر من 5 سنين", "أكتر من 6 سنوات"], ["عالميه", "عالمية"], ["تدريب اونلاين", "تدريب أونلاين"], ["مصوره بفيديوهات", "مصورة بفيديوهات"],
+    ["دي مجرب نتايج بعض العملاء اللي قررو يلتزمو و يبدأو معايا رحلتهم في انهم يحسنو من صحتهم و شكل جسمهم في اقل من 12 أسبوع !", "دي نتائج بعض العملاء اللي قرروا يلتزموا ويبدأوا معايا رحلتهم في تحسين صحتهم وشكل جسمهم!"],
     ["و الموضوع كله بدأ من قرار هما خدوه وانا ساعدتهم فيه", "والموضوع كله بدأ من قرار هما خدوه وأنا ساعدتهم فيه"],
-    ["ف لو عايز انت القصه اللي جايه وتبدأ في تغيير شكل جسمك و تحسين صحتك اتواصل معايا ⬇️", "فلو عايز تكون القصة اللي جاية وتبدأ تغيّر شكل جسمك وتحسّن صحتك، اتواصل معايا ⬇️"]];
+    ["ف لو عايز انت القصه اللي جايه وتبدأ في تغيير شكل جسمك و تحسين صحتك اتواصل معايا ⬇️", "فلو عايز تكون القصة اللي جاية وتبدأ تغيّر شكل جسمك وتحسّن صحتك، اتواصل معايا ⬇️"], ["نتايج", "نتائج"]];
   function fixText() {
     var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null), n;
     while ((n = w.nextNode())) {
@@ -156,15 +156,15 @@
     while (root && !root.contains(about)) root = root.parentElement;
     if (!root) return;
     function top(el) { while (el && el.parentElement !== root) el = el.parentElement; return el; }
-    var res = find(/نتايج عملا/), get = find(/هتاخد إيه/), pk = find(/^\s*الباقات\s*$/);
+    var res = find(/نتا[يئ]ج عملا/), get = find(/هتاخد إيه/), pk = find(/^\s*الباقات\s*$/);
     var list = [top(about), top(document.getElementById("oaCert")), top(res), top(get), top(pk), top(document.getElementById("oaFaq")), top(end)];
     list = list.filter(function (el, i) { return el && list.indexOf(el) === i; });
     for (var i = list.length - 2; i >= 0; i--) {
       if (list[i].nextElementSibling !== list[i + 1]) root.insertBefore(list[i], list[i + 1]);
     }
-    if (res && /^\s*نتايج\s*عملاء\s*$/.test(res.textContent)) { /* vsl; home is renamed by the text fixes */
+    if (res && /^\s*نتا[يئ]ج\s*عملاء\s*$/.test(res.textContent)) { /* vsl; home is renamed by the text fixes */
       var w = document.createTreeWalker(res, NodeFilter.SHOW_TEXT, null), n;
-      while ((n = w.nextNode())) n.nodeValue = n.nodeValue.replace("نتايج", "بعض نتايج").replace("عملاء", "عملائي");
+      while ((n = w.nextNode())) n.nodeValue = n.nodeValue.replace(/(نتا[يئ]ج)/, "بعض $1").replace("عملاء", "عملائي");
     }
   }
   function homeOnly() {
@@ -192,7 +192,7 @@
     if (h && !document.getElementById("oaAbout")) {
       var sec = h.parentElement, box = document.createElement("div"); box.id = "oaAbout"; box.dir = "auto";
       box.style.cssText = "max-width:560px;margin:0 auto;text-align:center";
-      var T = ["أنا عمر عتلم، مدرب لياقة بدنية معتمد بخبرة أكتر من 6 سنين. حاصل على شهادات تدريب شخصي وتغذية عالمية معتمدة زي NASM، وشغلي كله قايم على أسس علمية وخطط متصممة حسب احتياج كل شخص.", "اشتغلت مع ناس كتير، وساعدتهم يغيّروا شكل جسمهم ويحسّنوا صحتهم ببرامج تدريب وتغذية عملية، قابلة للتنفيذ، ونتايجها حقيقية.", "تركيزي دايمًا إنك تلتزم، وتفهم اللي بتعمله، وتمشي بخطة واضحة توصّلك لهدفك."];
+      var T = ["أنا عمر عتلم، مدرب لياقة بدنية معتمد بخبرة أكتر من 6 سنوات. حاصل على شهادات تدريب وتغذية عالمية معتمدة زي NASM، وشغلي كله قائم على أسس علمية وخطط متصممة حسب احتياج كل شخص.", "اشتغلت مع ناس كتير، وساعدتهم يغيّروا شكل جسمهم ويحسّنوا صحتهم ببرامج تدريب وتغذية عملية، قابلة للتنفيذ، ونتائجها حقيقية.", "تركيزي دايمًا إنك تلتزم، وتفهم اللي بتعمله، وتمشي بخطة واضحة توصّلك لهدفك."];
       var html = vsl ? "" : '<h2 style="color:#fff;font-size:26px;font-weight:900;margin:0 0 14px">مين عمر عتلم؟</h2>';
       box.innerHTML = html + T.map(function (t) { return '<p style="color:#cbd5e1;font-size:15px;line-height:1.9;margin:0 0 10px">' + t + "</p>"; }).join("");
       [].forEach.call(sec.querySelectorAll("p"), function (p) {
@@ -201,9 +201,28 @@
       });
       if (vsl) sec.appendChild(box); else { sec.insertBefore(box, h); h.style.setProperty("display", "none", "important"); }
     }
-    if (!vsl) [].forEach.call(document.querySelectorAll("p"), function (p) { if (/^(دي نتايج بعض العملاء|These are results from some clients)/.test(p.textContent.trim())) p.style.setProperty("display", "none", "important"); });
+    if (!vsl) [].forEach.call(document.querySelectorAll("p"), function (p) { if (/^(دي نتا[يئ]ج بعض العملاء|These are results from some clients)/.test(p.textContent.trim())) p.style.setProperty("display", "none", "important"); });
   }
-  function run() { if (!document.body) return; fixText(); about(); homeOnly(); waLinks(); hero(); faq(); order(); }
+  function socials() {
+    if (vsl) return;
+    [].forEach.call(document.querySelectorAll("p"), function (p) { if (/^(تدريب شخصي وكوتشينج|Personal Training & Coaching)$/.test(p.textContent.trim())) p.style.setProperty("display", "none", "important"); });
+    var NET = [["tiktok", "https://www.tiktok.com/@omaratlam.coaching", "TikTok", "تيك توك", "M16.6 5.8A4.3 4.3 0 0 1 15.5 3h-3.1v12.4a2.6 2.6 0 1 1-2.6-2.6c.3 0 .5 0 .8.1V9.7a5.7 5.7 0 1 0 4.9 5.7V9a7.3 7.3 0 0 0 4.3 1.4V7.3a4.3 4.3 0 0 1-3.2-1.5z"],
+      ["youtube", "https://www.youtube.com/@omaratlam", "YouTube", "يوتيوب", "M23 12s0-3.3-.4-4.8a2.5 2.5 0 0 0-1.8-1.8C19.200 5 12 5 12 5s-7.2 0-8.8.4a2.5 2.5 0 0 0-1.8 1.8C1 8.700 1 12 1 12s0 3.3.4 4.800a2.5 2.5 0 0 0 1.8 1.800C4.800 19 12 19 12 19s7.200 0 8.800-.4a2.5 2.5 0 0 0 1.8-1.8c.4-1.5.4-4.8.4-4.8zM9.800 15V9l5.2 3z"]];
+    [].forEach.call(document.querySelectorAll('a[href*="facebook.com"]:not([data-oa-fb])'), function (fb) {
+      fb.setAttribute("data-oa-fb", "1");
+      var last = fb;
+      NET.forEach(function (n) {
+        var a = fb.cloneNode(true); a.removeAttribute("data-oa-fb"); a.href = n[1]; a.target = "_blank"; a.rel = "noopener"; a.setAttribute("data-oa-net", n[0]); a.setAttribute("aria-label", n[2]);
+        var svg = a.querySelector("svg");
+        if (svg) { svg.setAttribute("viewBox", "0 0 24 24"); svg.setAttribute("fill", "currentColor"); svg.setAttribute("stroke", "none"); svg.innerHTML = '<path d="' + n[4] + '"/>'; }
+        var t = [].find.call(a.querySelectorAll("span"), function (e) { return /فيسبوك|Facebook/.test(e.textContent); });
+        if (t) { t.textContent = /[a-z]/i.test(t.textContent) ? n[2] : n[3]; t.setAttribute("data-oa-label", "1"); }
+        last.insertAdjacentElement("afterend", a); last = a;
+      });
+      fb.parentElement.style.flexWrap = "wrap"; fb.parentElement.style.justifyContent = "center";
+    });
+  }
+  function run() { if (!document.body) return; fixText(); about(); homeOnly(); socials(); waLinks(); hero(); faq(); order(); }
   var busy = 0;
   new MutationObserver(function () { if (busy) return; busy = 1; setTimeout(function () { busy = 0; run(); }, 60); }).observe(document.documentElement, { childList: true, subtree: true });
   run(); setTimeout(run, 1500);
@@ -219,17 +238,17 @@
     "© 2026 Omar Atlam. All rights reserved.": "© 2026 عمر عتلم. جميع الحقوق محفوظة.",
     "I help you reach your fitness goals through personal training programs designed for you, with professional guidance and continuous support throughout your journey to results.": "بساعدك على تحقيق أهدافك البدنية من خلال برامج تدريب شخصية مصممة ليك بتوجيه احترافي ودعم مستمر طوال رحلتك نحو النتائج.",
     "Start your journey now": "ابدأ رحلتك الآن", "View services": "عرض الخدمات", "Years of experience": "سنوات الخبرة",
-    "Client Results": "بعض نتايج عملائي", "Training Services": "خدمات التدريب", "Offers": "العروض", "The First Step": "خطوة البداية",
+    "Client Results": "بعض نتائج عملائي", "Training Services": "خدمات التدريب", "Offers": "العروض", "The First Step": "خطوة البداية",
     "Online Training + Nutrition Plan": "التدريب الأونلاين + الخطة الغذائية", "See the packages ←": "شوف الباقات ←", "Packages": "الباقات", "1 month": "شهر", "2 months": "شهرين", "3 months": "3 شهور", "Best value": "⭐ أفضل قيمة", "Book this package": "احجز الباقة", "$74 per month": "يعني 74$ في الشهر", "$66 per month": "يعني 66$ في الشهر", "All packages include online training and the nutrition plan": "كل الباقات فيها التدريب الأونلاين + الخطة الغذائية", "See full details": "شوف كل التفاصيل",
     "Book the offer on WhatsApp": "احجز العرض على الواتساب", "Follow me on social media": "تابعني على السوشيال ميديا",
     "Offer details are coming here soon. Contact me on WhatsApp to get the details.": "تفاصيل العروض هتنزل هنا قريب. تواصل معايا على الواتساب عشان تعرف تفاصيل العرض.",
     "The step you take now is the start of the result you're waiting for. Contact me and start right from day one.": "الخطوة اللي هتاخدها دلوقتي هي بداية النتيجة اللي مستنيها. تواصل معايا وابدأ صح من أول يوم.",
     "I'm Omar Atlam, a certified fitness coach with more than 6 years of experience training in the gym and online. I hold internationally recognized personal training certificates such as NASM, plus internationally recognized nutrition certificates, and I rely on clear scientific principles and plans designed for each person.": "أنا عمر عتلم، مدرب لياقة بدنية معتمد بخبرة تمتد لأكثر من 6 سنوات في التدريب داخل الجيم والتدريب الأونلاين. حاصل على شهادات تدريب شخصي عالمية معتمدة مثل NASM، بالإضافة إلى شهادات تغذية عالمية معتمدة، وبعتمد في شغلي على أسس علمية واضحة وخطط مصممة حسب احتياج كل شخص.",
-    "I've worked with many clients and helped lots of people change their body, improve their health and reach their goals through practical, doable training and nutrition programs with real results.": "اشتغلت مع عدد كبير من العملاء، وساعدت ناس كتير يغيّروا شكل جسمهم، يحسّنوا صحتهم، ويوصلوا لأهدافهم من خلال برامج تدريب وتغذية عملية، قابلة للتنفيذ، ونتايجها حقيقية.",
+    "I've worked with many clients and helped lots of people change their body, improve their health and reach their goals through practical, doable training and nutrition programs with real results.": "اشتغلت مع عدد كبير من العملاء، وساعدت ناس كتير يغيّروا شكل جسمهم، يحسّنوا صحتهم، ويوصلوا لأهدافهم من خلال برامج تدريب وتغذية عملية، قابلة للتنفيذ، ونتائجها حقيقية.",
     "My focus is always that the client commits, understands what they're doing, and follows a clear plan that gets them to their goal in the best possible way.": "تركيزي دايمًا إن العميل يلتزم، يفهم اللي بيعمله، ويمشي بخطة واضحة توصلُه لهدفه بأفضل طريقة ممكنة.",
     "A complete personal online training program. All exercises come with detailed video explanations, weights and progress are logged through an app made for each client, with continuous follow-up to keep you committed and get the best results.": "برنامج تدريب أونلاين شخصي متكامل. جميع التمارين مصورة بفيديوهات شرح تفصيلية، يتم تسجيل الأوزان ومستوى التقدم من خلال تطبيق مخصص لكل عميل، مع متابعة دورية مستمرة لضمان الالتزام وتحقيق أفضل النتائج.",
     "A nutrition plan designed for your goal and lifestyle, with a complete healthy recipes file and smart alternatives for every meal, so you stick to it easily and get the best result without deprivation.": "خطة تغذية مصممة خصيصًا حسب هدفك ونمط حياتك، مع ملف وصفات أكل صحية متكامل وبدايل ذكية لكل وجبة، علشان تلتزم بسهولة وتحقق أفضل نتيجة بدون حرمان.",
-    "These are results from some clients who decided to commit and start their journey with me to improve their health and body!": "دي نتايج بعض العملاء اللي قرروا يلتزموا ويبدأوا معايا رحلتهم في تحسين صحتهم وشكل جسمهم!",
+    "These are results from some clients who decided to commit and start their journey with me to improve their health and body!": "دي نتائج بعض العملاء اللي قرروا يلتزموا ويبدأوا معايا رحلتهم في تحسين صحتهم وشكل جسمهم!",
     "And it all started from a decision they made and I helped them with it": "والموضوع كله بدأ من قرار هما خدوه وأنا ساعدتهم فيه",
     "So if you want to be the next story and start changing your body and improving your health, contact me ⬇️": "فلو عايز تكون القصة اللي جاية وتبدأ تغيّر شكل جسمك وتحسّن صحتك، اتواصل معايا ⬇️",
     "Online training + nutrition plan, packages from $79": "تدريب أونلاين + خطة غذائية، الباقات من 79$", "Before you": "قبل ما", "What happens after you book?": "إيه اللي هيحصل بعد الحجز؟", "1. I create your own account with a username and password.": "1. هعملك حساب خاص بيك باسم مستخدم وكلمة سر.", "2. You fill in a form so I can get to know you.": "2. هتملى استمارة أسئلة بسيطة عشان أتعرف عليك أكتر.", "3. We set a call and go over every detail together.": "3. هنحدد مع بعض معاد مكالمة ونراجع فيها كل التفاصيل.", "4. Within 48 to 72 hours at most after the call, your training and nutrition plan is ready in your account.": "4. خلال 48 لـ 72 ساعة بحد أقصى من المكالمة، هيكون برنامج التدريب والخطة الغذائية جاهزين على حسابك.", "How does follow-up work?": "المتابعة هتكون إزاي؟", "You can reach me daily on WhatsApp so we can check the plan is working and you are sticking to it.": "تقدر تتواصل معايا يوميًا على الواتساب، عشان نتأكد من فعالية النظام والتزامك.", "Payment methods": "طرق الدفع", "Inside Egypt: InstaPay or Vodafone Cash wallet.": "من داخل مصر: إنستاباي أو محفظة فودافون كاش.", "Outside Egypt: bank transfer.": "من خارج مصر: تحويل بنكي.", "start": "تبدأ", "We also set a call every week or two, depending on your time and commitment.": "وبنحدد معاد مكالمة كل أسبوع أو أسبوعين، على حسب وقتك والتزامك بالبرنامج.", "Direct call": "للاتصال المباشر", "Contact via WhatsApp": "للتواصل عبر الواتساب"
@@ -240,8 +259,8 @@
       .replace(/ in the gym and online/gi, "").replace(/\bonline +training\b/gi, function (m) { return m.charAt(0) === "O" ? "Training" : "training"; }).replace(/ *\bonline\b/gi, "")
       .replace(/في التدريب \./g, "في التدريب.");
   }
-  EN2AR["Try for free"] = "جرّب مجانًا";
-  var EXTRA = {"I'm Omar Atlam, a certified fitness coach with more than 6 years of experience. I hold internationally recognized personal training and nutrition certificates such as NASM, and all my work is built on scientific principles and plans designed for each person's needs.": "أنا عمر عتلم، مدرب لياقة بدنية معتمد بخبرة أكتر من 6 سنين. حاصل على شهادات تدريب شخصي وتغذية عالمية معتمدة زي NASM، وشغلي كله قايم على أسس علمية وخطط متصممة حسب احتياج كل شخص.", "I've worked with many people and helped them change their body and improve their health with practical, doable training and nutrition programs with real results.": "اشتغلت مع ناس كتير، وساعدتهم يغيّروا شكل جسمهم ويحسّنوا صحتهم ببرامج تدريب وتغذية عملية، قابلة للتنفيذ، ونتايجها حقيقية.", "My focus is always that you commit, understand what you're doing, and follow a clear plan that gets you to your goal.": "تركيزي دايمًا إنك تلتزم، وتفهم اللي بتعمله، وتمشي بخطة واضحة توصّلك لهدفك.", "Who is Omar Atlam?": "مين عمر عتلم؟"}; Object.keys(EXTRA).forEach(function (k) { EN2AR[k] = EXTRA[k]; });
+  EN2AR["Try for free"] = "جرّب مجانًا"; EN2AR["TikTok"] = "تيك توك"; EN2AR["YouTube"] = "يوتيوب";
+  var EXTRA = {"I'm Omar Atlam, a certified fitness coach with more than 6 years of experience. I hold internationally recognized personal training and nutrition certificates such as NASM, and all my work is built on scientific principles and plans designed for each person's needs.": "أنا عمر عتلم، مدرب لياقة بدنية معتمد بخبرة أكتر من 6 سنوات. حاصل على شهادات تدريب وتغذية عالمية معتمدة زي NASM، وشغلي كله قائم على أسس علمية وخطط متصممة حسب احتياج كل شخص.", "I've worked with many people and helped them change their body and improve their health with practical, doable training and nutrition programs with real results.": "اشتغلت مع ناس كتير، وساعدتهم يغيّروا شكل جسمهم ويحسّنوا صحتهم ببرامج تدريب وتغذية عملية، قابلة للتنفيذ، ونتائجها حقيقية.", "My focus is always that you commit, understand what you're doing, and follow a clear plan that gets you to your goal.": "تركيزي دايمًا إنك تلتزم، وتفهم اللي بتعمله، وتمشي بخطة واضحة توصّلك لهدفك.", "Who is Omar Atlam?": "مين عمر عتلم؟"}; Object.keys(EXTRA).forEach(function (k) { EN2AR[k] = EXTRA[k]; });
   var AR2EN = {};
   Object.keys(EN2AR).forEach(function (k) { var en = clean(k), ar = clean(EN2AR[k]); EN2AR[k] = ar; EN2AR[en] = ar; AR2EN[ar] = en; });
   var lang = "ar"; try { lang = localStorage.getItem("oa_lang") || "ar"; } catch (e) {}
@@ -311,7 +330,7 @@
   function mount() {
     if (document.getElementById("oaCert")) return true;
     var r = document.getElementById("oaRes"); if (!r) return false;
-    var h = [].find.call(document.querySelectorAll("h2"), function (e) { return /نتايج عملا/.test(e.textContent); }); if (!h) return false;
+    var h = [].find.call(document.querySelectorAll("h2"), function (e) { return /نتا[يئ]ج عملا/.test(e.textContent); }); if (!h) return false;
     var sec = h.parentElement; while (sec && !sec.contains(r)) sec = sec.parentElement; if (!sec || !sec.parentElement || sec === document.body) return false;
     var box = document.createElement("div"); box.id = "oaCert";
     var cards = "", dots = "";

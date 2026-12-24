@@ -506,14 +506,14 @@ function showLanding(){
   function renderEx(){
     var q=$('exQ').value.trim().toLowerCase(),l=LIB.ex.filter(function(x){return (exM==='الكل'||x[1]===exM)&&(!q||x[0].toLowerCase().indexOf(q)>=0||x[1].toLowerCase().indexOf(q)>=0);});
     $('exCount').textContent='('+l.length+')';
-    $('exList').innerHTML=l.slice(0,exN).map(function(x){var id=yt(x[2]);return '<button type="button" class="ln-ex" data-v="'+id+'" data-n="'+esc(x[0])+'"><div class="th">'+(id?'<img loading="lazy" alt="" src="https://i.ytimg.com/vi/'+id+'/hqdefault.jpg"><i>▶</i>':'')+'</div><div class="t"><b dir="auto">'+esc(x[0])+'</b><small>'+esc(x[1])+'</small></div></button>';}).join('')||'<div class="ln-note" style="grid-column:1/-1">مفيش نتايج</div>';
+    $('exList').innerHTML=l.slice(0,exN).map(function(x){var id=yt(x[2]);return '<button type="button" class="ln-ex" data-v="'+id+'" data-n="'+esc(x[0])+'"><div class="th">'+(id?'<img loading="lazy" alt="" src="https://i.ytimg.com/vi/'+id+'/hqdefault.jpg"><i>▶</i>':'')+'</div><div class="t"><b dir="auto">'+esc(x[0])+'</b><small>'+esc(x[1])+'</small></div></button>';}).join('')||'<div class="ln-note" style="grid-column:1/-1">مفيش نتائج</div>';
     $('exMore').style.display=l.length>exN?'block':'none';
     $('exList').querySelectorAll('.ln-ex').forEach(function(b){b.addEventListener('click',function(){if(!b.dataset.v)return;$('lnMT').textContent=b.dataset.n;lnPlay(b.dataset.v);$('lnYT').href='https://www.youtube.com/shorts/'+b.dataset.v;if($('lnModal').parentNode!==document.body)document.body.appendChild($('lnModal'));$('lnModal').style.display='flex';});});
   }
   function renderFo(){
     var q=$('foQ').value.trim().toLowerCase(),l=LIB.food.filter(function(x){return (foC==='الكل'||x[1]===foC)&&(!q||x[0].toLowerCase().indexOf(q)>=0);});
     $('foCount').textContent='('+l.length+')';
-    $('foList').innerHTML=l.slice(0,foN).map(function(x){return '<div class="ln-fd"><div class="th">'+(x[9]?'<img loading="lazy" referrerpolicy="no-referrer" alt="" src="https://drive.google.com/thumbnail?id='+encodeURIComponent(x[9])+'&sz=w400" onerror="this.remove()">':'🍽️')+'</div><div class="t"><b dir="auto">'+esc(x[0])+'</b><small>'+esc(x[1])+' • لكل '+x[2]+' '+esc(x[3])+'</small><div class="mc"><span class="k">'+x[4]+' سعر</span><span class="p">'+x[5]+' بروتين</span><span class="c">'+x[6]+' كارب</span><span class="f">'+x[7]+' دهون</span>'+(x[8]?'<span>'+x[8]+' ألياف</span>':'')+'</div></div></div>';}).join('')||'<div class="ln-note" style="grid-column:1/-1">مفيش نتايج</div>';
+    $('foList').innerHTML=l.slice(0,foN).map(function(x){return '<div class="ln-fd"><div class="th">'+(x[9]?'<img loading="lazy" referrerpolicy="no-referrer" alt="" src="https://drive.google.com/thumbnail?id='+encodeURIComponent(x[9])+'&sz=w400" onerror="this.remove()">':'🍽️')+'</div><div class="t"><b dir="auto">'+esc(x[0])+'</b><small>'+esc(x[1])+' • لكل '+x[2]+' '+esc(x[3])+'</small><div class="mc"><span class="k">'+x[4]+' سعر</span><span class="p">'+x[5]+' بروتين</span><span class="c">'+x[6]+' كارب</span><span class="f">'+x[7]+' دهون</span>'+(x[8]?'<span>'+x[8]+' ألياف</span>':'')+'</div></div></div>';}).join('')||'<div class="ln-note" style="grid-column:1/-1">مفيش نتائج</div>';
     $('foMore').style.display=l.length>foN?'block':'none';
   }
   function loadLib(){
