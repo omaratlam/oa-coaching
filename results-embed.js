@@ -443,7 +443,7 @@ main [class*="bg-secondary"]{background-color:#0a0a0a!important}
   var ITEMS = [["about", "عن كوتش عمر", "About Coach Omar"], ["results", "نتائج العملاء", "Client results"],
     ["oaCert", "الشهادات", "Certificates"], ["/coaching", "تجربة مجانية", "Free trial"]];
   var st = document.createElement("style");
-  st.textContent = "nav a[href='#about'],nav a[href='#services'],nav a[href='#contact']{display:none!important}" +
+  st.textContent = "nav a[href='#about']:not([data-oa-to]),nav a[href='#services'],nav a[href='#contact']{display:none!important}" +
     "nav .oaM{display:flex;gap:28px;align-items:center}nav .oaM a{color:#fff;font-weight:700;text-decoration:none}" +
     "nav .oaM a.oaTry{background:linear-gradient(90deg,#ec2d13,#ffb30f);border-radius:10px;padding:8px 16px;text-align:center}" +
     "nav .oaMob .oaM{flex-direction:column;align-items:stretch;gap:6px;direction:rtl}" +
