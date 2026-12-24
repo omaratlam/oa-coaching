@@ -232,11 +232,11 @@
   if (/\/vsl/.test(location.pathname)) return;
   var EN2AR = {
     "About": "عن عمر", "Services": "الخدمات", "Contact": "تواصل معايا", "Get Started": "ابدأ دلوقتي",
-    "Personal Training & Coaching": "تدريب شخصي وكوتشينج", "Transform Your": "غيّر جسمك", "Body & Mind": "وعقلك",
+    "Personal Training & Coaching": "تدريب شخصي وكوتشينج", "Transform Your": "حسّن صحتك", "Body & Mind": "وغيّر جسمك",
     "About Me": "عني", "Omar Atlam,": "عمر عتلم،", "YOUR COACH": "مدربك", "Phone": "الموبايل", "WhatsApp": "واتساب",
     "Omar Atlam": "عمر عتلم", "Instagram": "إنستجرام", "Facebook": "فيسبوك",
     "© 2026 Omar Atlam. All rights reserved.": "© 2026 عمر عتلم. جميع الحقوق محفوظة.",
-    "I help you reach your fitness goals through personal training programs designed for you, with professional guidance and continuous support throughout your journey to results.": "بساعدك على تحقيق أهدافك البدنية من خلال برامج تدريب شخصية مصممة ليك بتوجيه احترافي ودعم مستمر طوال رحلتك نحو النتائج.",
+    "I help you reach your fitness goals through personal training programs designed for you, with professional guidance and continuous support throughout your journey to results.": "بساعدك على تحقيق أهدافك البدنية من خلال برامج تدريب وتغذية مصممة ليك بناءً على تفاصيل يومك بالظبط، ودعم مستمر طوال رحلتك نحو النتائج.",
     "Start your journey now": "ابدأ رحلتك الآن", "View services": "عرض الخدمات", "Years of experience": "سنوات الخبرة",
     "Client Results": "بعض نتائج عملائي", "Training Services": "خدمات التدريب", "Offers": "العروض", "The First Step": "خطوة البداية",
     "Online Training + Nutrition Plan": "التدريب الأونلاين + الخطة الغذائية", "See the packages ←": "شوف الباقات ←", "Packages": "الباقات", "1 month": "شهر", "2 months": "شهرين", "3 months": "3 شهور", "Best value": "⭐ أفضل قيمة", "Book this package": "احجز الباقة", "$74 per month": "يعني 74$ في الشهر", "$66 per month": "يعني 66$ في الشهر", "All packages include online training and the nutrition plan": "كل الباقات فيها التدريب الأونلاين + الخطة الغذائية", "See full details": "شوف كل التفاصيل",
