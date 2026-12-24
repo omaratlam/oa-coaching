@@ -604,7 +604,6 @@ html.acc .btn-gold{background:var(--gold);border-color:var(--gold);color:var(--g
 // ==================== CONFIG ====================
 // Optional hardcoded API URL once deployed (can also be set in-app via ⚙️ button)
 const DEFAULT_API_URL = "https://script.google.com/macros/s/AKfycby5YvKwOo_FtUU8mtlbAoqIiuhFTFyfiGeFB6aWXuLJJ5XfZ7-XJmFsgWQAzCIlE9SL/exec";
-const ADMIN_HASH = "f339b8e89553997c5806f7ed90fa61a5d527dfd779ef751873e8af070111270e";
 const CLIENT_APP_URL = "https://script.google.com/macros/s/AKfycbzAN-anuhFNSsF2MR3YVmNGTY-BiDOHmfamnxE_EcMD2kpB__MWl9ei4lP3L_11-4U/exec";
 const LS_ADMIN = "oa_admin_code";
 function ckGet(n){ try{ const m=document.cookie.match(new RegExp("(?:^|; )"+n+"=([^;]*)")); return m?decodeURIComponent(m[1]):""; }catch(e){ return ""; } }
@@ -750,18 +749,10 @@ const state = {
 };
 
 // ==================== CRYPTO & THEME ====================
-async function sha256Hex(str) {
-  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
-  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
-}
-async function verifyAdminCode(raw) {
-  const norm = String(raw || "").trim().toUpperCase();
-  if (!norm) return false;
-  if (crypto && crypto.subtle) {
-    const h = await sha256Hex(norm);
-    return h === ADMIN_HASH;
-  }
-  return false;
+// The coach code is checked by the server only; nothing about it is stored in these files.
+function adminRejected() {
+  try { localStorage.removeItem(LS_ADMIN); } catch(e){} ckDel(LS_ADMIN);
+  location.replace(OA_HOME);
 }
 function applyTheme(t, fromPrefs) {
   const isLight = t === "light";
@@ -788,6 +779,7 @@ async function apiGet(action, params) {
   const url = `${state.apiUrl}?action=${encodeURIComponent(action)}&code=${encodeURIComponent(state.adminCode)}&_t=${Date.now()}${Object.entries(params || {}).map(([k, v]) => `&${k}=${encodeURIComponent(v)}`).join("")}`;
   const res = await fetch(url, { method: "GET", redirect: "follow" });
   const data = await res.json();
+  if (data && data.error === "UNAUTHORIZED") adminRejected();
   if (data && data.error) throw new Error(data.error);
   return data;
 }
@@ -3766,22 +3758,13 @@ function vEditText(n) {
   applyTheme(th);
   applyPrefs();
 
-  const qCode = new URLSearchParams(location.search).get("code") || "";
-  let saved = "";
-  saved = admLoad();
-  const candidate = qCode || saved;
-
-  if (candidate && await verifyAdminCode(candidate)) {
-    state.adminCode = candidate;
-    admSave(candidate);
-    // Clean ?code= from URL bar for privacy
-    if (qCode && history.replaceState) history.replaceState(null, "", location.origin + location.pathname);
+  const saved = admLoad();
+  if (saved) {
+    state.adminCode = saved;
     document.getElementById("appShell").classList.remove("hidden");
-    loadWorkspace();
+    loadWorkspace(); // the first server call rejects a wrong code
   } else {
-    // No login screen here: visitors without the coach code never see this page.
-    // The coach signs in from the normal login box on the coaching page.
-    try{ localStorage.removeItem(LS_ADMIN); }catch(e){} ckDel(LS_ADMIN);
+    // No login screen here: the coach signs in from the normal login box on the coaching page.
     location.replace(OA_HOME);
   }
 })();
