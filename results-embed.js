@@ -504,3 +504,27 @@ main [class*="bg-secondary"]{background-color:#0a0a0a!important}
     setTimeout(function () { glide(to); }, 120);
   }, true);
 })();
+/* polish layer for home and /vsl: typography, buttons, floating controls (no copy changes) */
+(function () {
+  var vsl = /\/vsl/.test(location.pathname);
+  if (/coaching/.test(location.pathname)) return;
+  var css = "html{color-scheme:dark}::selection{background:#ec2d13;color:#fff}" +
+    "a,button{-webkit-tap-highlight-color:transparent}a:focus-visible,button:focus-visible{outline:2px solid #ffb30f;outline-offset:3px}" +
+    "h1,h2,h3{text-wrap:balance}p,li{text-wrap:pretty}" +
+    "a[class*='bg-primary'],a.btn,.rc a,#oaEnd{transition:transform .15s ease,filter .2s ease}a[class*='bg-primary']:active,a.btn:active,#oaEnd:active{transform:scale(.97)}";
+  if (vsl) css += "a.btn{background:linear-gradient(90deg,#e11d0f,#f2600c)!important;border-color:transparent!important;text-shadow:0 1px 2px rgba(0,0,0,.25)}" +
+    "#sticky{transition:transform .3s ease,opacity .3s ease}#sticky.oaAway{transform:translateY(130%);opacity:0;pointer-events:none}";
+  else css += "@media (max-width:767px){#oaLang{top:19px!important;bottom:auto!important;left:auto!important;right:72px!important;padding:5px 12px!important;font-size:12px!important;border-color:rgba(255,255,255,.22)!important;background:rgba(255,255,255,.06)!important;box-shadow:none!important}}";
+  var st = document.createElement("style"); st.id = "oaPolish"; st.textContent = css; document.head.appendChild(st);
+  if (!vsl) { setInterval(function () { var t = "عمر عتلم | مدرب لياقة بدنية"; if (document.documentElement.lang !== "en" && document.title !== t) document.title = t; }, 800); return; }
+  /* the floating button only shows when no other button is on screen */
+  function place() {
+    var s = document.getElementById("sticky"); if (!s) return;
+    var seen = [].some.call(document.querySelectorAll("a.btn"), function (a) {
+      if (s.contains(a)) return false;
+      var r = a.getBoundingClientRect(); return r.height && r.bottom > 0 && r.top < window.innerHeight;
+    });
+    s.classList.toggle("oaAway", seen);
+  }
+  window.addEventListener("scroll", place, { passive: true }); setInterval(place, 600);
+})();
