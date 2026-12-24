@@ -109,7 +109,7 @@
     var M = "أهلاً كوتش عمر، عايز أحجز باقة ";
     box.innerHTML = plan("شهر", 79, "", M + "الشهر (79 دولار)") + plan("شهرين", 148, "يعني 74$ في الشهر", M + "الشهرين (148 دولار)") +
       plan("3 شهور", 198, "يعني 66$ في الشهر", M + "الـ 3 شهور (198 دولار)", true) +
-      '<p style="color:#94a3b8;font-size:13px">كل الباقات فيها التدريب + الخطة الغذائية</p><a href="/vsl" style="color:#facc15;font-weight:800">شوف كل التفاصيل</a>';
+      '<p style="color:#94a3b8;font-size:13px">كل الباقات فيها التدريب + الخطة الغذائية</p>';
     old.style.setProperty("display", "none", "important");
     old.parentNode.insertBefore(box, old);
   }
