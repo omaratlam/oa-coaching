@@ -37,7 +37,7 @@
     return box;
   }
   function hideOld() {
-    var h = [].find.call(document.querySelectorAll("h2"), function (e) { return /نتايج عملاء/.test(e.textContent); });
+    var h = [].find.call(document.querySelectorAll("h2"), function (e) { return /نتايج عملا/.test(e.textContent); });
     if (!h) return;
     [].forEach.call(document.querySelectorAll('img[alt^="نتيجة عميل قبل وبعد"]'), function (im) {
       var b = im; while (b.parentElement && !b.parentElement.contains(h)) b = b.parentElement;
@@ -47,7 +47,7 @@
   }
   function mount() {
     if (!DATA || document.getElementById("oaRes")) return true;
-    var h = [].find.call(document.querySelectorAll("h2"), function (e) { return /نتايج عملاء/.test(e.textContent); });
+    var h = [].find.call(document.querySelectorAll("h2"), function (e) { return /نتايج عملا/.test(e.textContent); });
     var im = document.querySelector('img[alt^="نتيجة عميل قبل وبعد"]');
     if (!h || !im) return false;
     var blk = im; while (blk.parentElement && !blk.parentElement.contains(h)) blk = blk.parentElement;
@@ -73,7 +73,7 @@
     "ابدأ رحلتك الأن": "ابدأ رحلتك الآن", "سنوات الخبره": "سنوات الخبرة", "خطوه البدايه": "خطوة البداية", "+5": "+6",
     "التدريب الاونلاين + الخطه الغذائيه": "التدريب الأونلاين + الخطة الغذائية", "شوف العرض ←": "شوف الباقات ←", "العروض": "الباقات"
   };
-  var PART = [["في أقل من 12 أسبوع", vsl ? "بخطة تناسب يومك" : "في أقل من 12 أسبوع"], ["أكثر من 5 سنوات", "أكثر من 6 سنوات"], ["أكتر من 5 سنين", "أكتر من 6 سنين"], ["عالميه", "عالمية"],
+  var PART = [["هتاخد إيه؟", vsl ? "هتاخد إيه لما تشترك معايا؟" : "هتاخد إيه؟"], ["في أقل من 12 أسبوع", vsl ? "بخطة تناسب يومك" : "في أقل من 12 أسبوع"], ["أكثر من 5 سنوات", "أكثر من 6 سنوات"], ["أكتر من 5 سنين", "أكتر من 6 سنين"], ["عالميه", "عالمية"],
     ["دي مجرب نتايج بعض العملاء اللي قررو يلتزمو و يبدأو معايا رحلتهم في انهم يحسنو من صحتهم و شكل جسمهم في اقل من 12 أسبوع !", "دي نتايج بعض العملاء اللي قرروا يلتزموا ويبدأوا معايا رحلتهم في تحسين صحتهم وشكل جسمهم!"],
     ["و الموضوع كله بدأ من قرار هما خدوه وانا ساعدتهم فيه", "والموضوع كله بدأ من قرار هما خدوه وأنا ساعدتهم فيه"],
     ["ف لو عايز انت القصه اللي جايه وتبدأ في تغيير شكل جسمك و تحسين صحتك اتواصل معايا ⬇️", "فلو عايز تكون القصة اللي جاية وتبدأ تغيّر شكل جسمك وتحسّن صحتك، اتواصل معايا ⬇️"]];
@@ -158,7 +158,29 @@
     box.innerHTML = '<h2 style="color:#fff;font-size:26px;font-weight:900;text-align:center;margin:0 0 14px">' + T[0] + '<span style="color:#ff8a00;margin-inline-start:.25em">' + T[11] + "</span></h2>" + card(1, [2, 3, 4, 5]) + card(6, [7, 12]) + card(8, [9, 10]);
     at.parentNode.insertBefore(box, at.nextSibling);
   }
-  function run() { if (!document.body) return; fixText(); plans(); waLinks(); hero(); faq(); }
+  /* /vsl section order (Omar's choice): about, certificates, results, what you get, packages, FAQ, closing */
+  function order() {
+    if (!vsl) return;
+    var hs = [].slice.call(document.querySelectorAll("h2"));
+    function find(re) { return hs.filter(function (h) { return re.test(h.textContent); })[0]; }
+    var end = find(/الخطوة اللي هتاخدها/), about = find(/مين عمر/);
+    if (!end || !about) return;
+    var root = end.parentElement;
+    while (root && !root.contains(about)) root = root.parentElement;
+    if (!root) return;
+    function top(el) { while (el && el.parentElement !== root) el = el.parentElement; return el; }
+    var res = find(/نتايج عملا/), get = find(/هتاخد إيه/), pk = find(/^\s*الباقات\s*$/);
+    var list = [top(about), top(document.getElementById("oaCert")), top(res), top(get), top(pk), top(document.getElementById("oaFaq")), top(end)];
+    list = list.filter(function (el, i) { return el && list.indexOf(el) === i; });
+    for (var i = list.length - 2; i >= 0; i--) {
+      if (list[i].nextElementSibling !== list[i + 1]) root.insertBefore(list[i], list[i + 1]);
+    }
+    if (res && /^\s*نتايج\s*عملاء\s*$/.test(res.textContent)) {
+      var w = document.createTreeWalker(res, NodeFilter.SHOW_TEXT, null), n;
+      while ((n = w.nextNode())) n.nodeValue = n.nodeValue.replace("نتايج", "بعض نتايج").replace("عملاء", "عملائي");
+    }
+  }
+  function run() { if (!document.body) return; fixText(); plans(); waLinks(); hero(); faq(); order(); }
   var busy = 0;
   new MutationObserver(function () { if (busy) return; busy = 1; setTimeout(function () { busy = 0; run(); }, 60); }).observe(document.documentElement, { childList: true, subtree: true });
   run(); setTimeout(run, 1500);
@@ -251,7 +273,7 @@
   function mount() {
     if (document.getElementById("oaCert")) return true;
     var r = document.getElementById("oaRes"); if (!r) return false;
-    var h = [].find.call(document.querySelectorAll("h2"), function (e) { return /نتايج عملاء/.test(e.textContent); }); if (!h) return false;
+    var h = [].find.call(document.querySelectorAll("h2"), function (e) { return /نتايج عملا/.test(e.textContent); }); if (!h) return false;
     var sec = h.parentElement; while (sec && !sec.contains(r)) sec = sec.parentElement; if (!sec || !sec.parentElement || sec === document.body) return false;
     var box = document.createElement("div"); box.id = "oaCert";
     var cards = "", dots = "";
