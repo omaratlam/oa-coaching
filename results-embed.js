@@ -426,3 +426,14 @@ main [class*="bg-secondary"]{background-color:#0a0a0a!important}
     };
   }, true);
 })();
+/* /vsl floating button (Omar's choice): free trial on the coaching site, not WhatsApp booking */
+(function () {
+  if (!/\/vsl/.test(location.pathname)) return;
+  var n = 0, t = setInterval(function () {
+    var a = document.querySelector("#sticky a");
+    if (a && a.getAttribute("href") !== "/coaching") {
+      a.setAttribute("href", "/coaching"); a.removeAttribute("target"); a.textContent = "جرّب مجانًا";
+    }
+    if (++n > 40) clearInterval(t);
+  }, 250);
+})();
