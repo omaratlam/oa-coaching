@@ -308,7 +308,7 @@ main [class*="bg-secondary"]{background-color:#0a0a0a!important}
   var EXTRA = {"I'm Omar Atlam, a certified fitness coach with more than 6 years of experience. I hold internationally recognized personal training and nutrition certificates such as NASM, and all my work is built on scientific principles and plans designed for each person's needs.": "أنا عمر عتلم، مدرب لياقة بدنية معتمد بخبرة أكتر من 6 سنوات. حاصل على شهادات تدريب وتغذية عالمية معتمدة زي NASM، وشغلي كله قائم على أسس علمية وخطط متصممة حسب احتياج كل شخص.", "I've worked with many people and helped them change their body and improve their health with practical, doable training and nutrition programs with real results.": "اشتغلت مع ناس كتير، وساعدتهم يغيّروا شكل جسمهم ويحسّنوا صحتهم ببرامج تدريب وتغذية عملية، قابلة للتنفيذ، ونتائجها حقيقية.", "My focus is always that you commit, understand what you're doing, and follow a clear plan that gets you to your goal.": "تركيزي دايمًا إنك تلتزم، وتفهم اللي بتعمله، وتمشي بخطة واضحة توصّلك لهدفك.", "Who is Omar Atlam?": "مين عمر عتلم؟"}; Object.keys(EXTRA).forEach(function (k) { EN2AR[k] = EXTRA[k]; });
   var AR2EN = {};
   Object.keys(EN2AR).forEach(function (k) { var en = clean(k), ar = clean(EN2AR[k]); EN2AR[k] = ar; EN2AR[en] = ar; AR2EN[ar] = en; });
-  var lang = "ar"; try { lang = localStorage.getItem("oa_lang") || "ar"; } catch (e) {}
+  var lang = "ar", EN = false; try { EN = localStorage.getItem("oa_lang") === "en"; } catch (e) {}
   function norm(t) { return t.replace(/\s+/g, " ").trim(); }
   function run() {
     if (!document.body) return;
@@ -317,7 +317,7 @@ main [class*="bg-secondary"]{background-color:#0a0a0a!important}
       if (n.parentElement && n.parentElement.closest("#oaLang,script,style")) continue;
       var t = norm(n.nodeValue); if (!t) continue;
       var to = null;
-      if (lang === "ar" && EN2AR.hasOwnProperty(t)) to = EN2AR[t];
+      if (!EN && EN2AR.hasOwnProperty(t)) to = EN2AR[t];
       else if (lang === "en" && AR2EN.hasOwnProperty(t)) to = AR2EN[t];
       if (to === null) { var c = clean(n.nodeValue); if (c !== n.nodeValue) n.nodeValue = c; }
       if (to !== null) {
@@ -331,17 +331,11 @@ main [class*="bg-secondary"]{background-color:#0a0a0a!important}
       try { var h = a.getAttribute("href"), i = h.indexOf("?text="); if (i < 0) return;
         var m = decodeURIComponent(h.slice(i + 6)), c = clean(m); if (c !== m) a.setAttribute("href", h.slice(0, i + 6) + encodeURIComponent(c)); } catch (e) {}
     });
+    if (EN) return;
     if (clean(document.title) !== document.title) document.title = clean(document.title);
     document.documentElement.setAttribute("lang", lang);
-    var b = document.getElementById("oaLang"); if (b) b.textContent = lang === "ar" ? "EN" : "عربي";
-  }
-  function addBtn() {
-    if (document.getElementById("oaLang") || !document.body) return;
-    var b = document.createElement("button"); b.id = "oaLang"; b.type = "button";
-    b.style.cssText = "position:fixed;left:14px;bottom:18px;z-index:2147483000;background:#111;color:#fff;border:1px solid #e11;border-radius:999px;padding:8px 16px;font:700 14px Cairo,sans-serif;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.5);letter-spacing:0;text-transform:none";
-    b.onclick = function () { lang = lang === "ar" ? "en" : "ar"; try { localStorage.setItem("oa_lang", lang); } catch (e) {} run(); };
-    document.body.appendChild(b); run();
-  }
+      }
+  function addBtn() {} /* the language button now lives in i18n.js */
   var tm; function sched() { clearTimeout(tm); tm = setTimeout(function () { addBtn(); run(); }, 120); }
   addBtn(); run(); setInterval(function () { addBtn(); run(); }, 1000);
   if (window.MutationObserver) new MutationObserver(sched).observe(document.documentElement, { childList: true, subtree: true });
@@ -555,4 +549,9 @@ main [class*="bg-secondary"]{background-color:#0a0a0a!important}
 (function () {
   if (/coaching/.test(location.pathname)) return;
   var s = document.createElement("script"); s.src = "https://omaratlam.github.io/oa-coaching/fx.js"; s.async = true; document.head.appendChild(s);
+})();
+/* full English mode */
+(function () {
+  if (/coaching/.test(location.pathname)) return;
+  var s = document.createElement("script"); s.src = "https://omaratlam.github.io/oa-coaching/i18n.js"; document.head.appendChild(s);
 })();
