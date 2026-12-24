@@ -206,7 +206,7 @@ html.emb .ln-card{margin-top:0}
 <body>
 
 <div id="oaLanding">
-  <div class="ln-top"><button class="ln-login" id="lnLogin" type="button"><span>👤 سجّل دخولك كعميل</span><span>←</span></button></div>
+  <div class="ln-top"><button class="ln-login" id="lnLogin" type="button"><span>👤 تسجيل الدخول</span><span>←</span></button></div>
   <div class="ln-body" id="lnBody">
     <div class="ln-pane" id="p-home"><div class="ln-wrap">
     <div class="ln-hero">
@@ -278,6 +278,7 @@ html.emb .ln-card{margin-top:0}
   <div class="ln-modal" id="lnModal"><div class="ln-mbox"><div class="ln-mh"><b id="lnMT" dir="auto"></b><button type="button" id="lnMX">✕</button></div><div class="ln-vid"><div id="lnPlWrap" style="position:absolute;left:0;top:0;width:100%;height:100%"><div id="lnPl"></div></div></div><a id="lnYT" target="_blank" rel="noopener" style="display:none;text-align:center;margin-top:10px;color:#f0cd4a;font-weight:700;font-size:14px;text-decoration:none">لو الفيديو مش بيشتغل: افتحه على يوتيوب ↗</a></div></div>
 </div>
 
+<div id="lnPick" role="dialog" aria-modal="true" aria-label="تسجيل الدخول" style="display:none;position:fixed;inset:0;z-index:100000;background:rgba(0,0,0,.75);align-items:center;justify-content:center;padding:20px"><div style="width:100%;max-width:340px;background:#111319;border:1px solid #262a38;border-radius:20px;padding:20px;text-align:center;direction:rtl"><div style="color:#fff;font-weight:900;font-size:19px;margin-bottom:14px">تسجيل الدخول</div><button type="button" id="lnHave" style="display:block;width:100%;border:0;border-radius:12px;padding:14px;margin-bottom:10px;background:#facc15;color:#111;font:900 16px Cairo,system-ui,sans-serif;cursor:pointer">لدي حساب</button><a id="lnNew" target="_blank" rel="noopener" href="https://wa.me/201055750900?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%0A%D8%B4%D9%88%D9%81%D8%AA%20%D8%A7%D9%84%D9%85%D9%88%D9%82%D8%B9%20%D8%A7%D9%84%D8%AE%D8%A7%D8%B5%20%D8%A8%D8%AD%D8%B6%D8%B1%D8%AA%D9%83%20%D9%88%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A7%D8%B4%D8%AA%D8%B1%D9%83%20%D9%88%D8%A7%D8%B3%D8%AC%D9%84%20%D8%A7%D9%84%D8%AF%D8%AE%D9%88%D9%84%20%D8%A8%D8%A7%D9%84%D8%A8%D8%B1%D9%86%D8%A7%D9%85%D8%AC" style="display:block;border-radius:12px;padding:14px;background:#e11414;color:#fff;font-weight:900;font-size:16px;text-decoration:none">إنشاء حساب</a><button type="button" id="lnPickX" style="background:none;border:0;color:#94a3b8;font:14px Cairo,system-ui,sans-serif;margin-top:12px;cursor:pointer">إلغاء</button></div></div>
 <div id="oaLoginShell">
   <div class="oa-card">
     <img src="oa-logo.png" alt="OA Coaching" style="height:56px;width:auto;display:block;margin:0 auto" />
@@ -456,9 +457,12 @@ function showLanding(){
   var num=function(i){return parseFloat($(i).value);};
   var show=function(i,h){var e=$(i);e.innerHTML=h;e.style.display='block';};
   var bad=function(i,t){show(i,'<div class="ln-note" style="color:#f43f5e;font-weight:700">'+t+'</div>');};
-  $('lnLogin').addEventListener('click',function(){
-    $('oaLanding').style.display='none';showLogin();$('lnBack').style.display='inline-block';
-  });
+  var pick=function(on){$('lnPick').style.display=on?'flex':'none';};
+  $('lnLogin').addEventListener('click',function(){pick(true);});
+  $('lnHave').addEventListener('click',function(){pick(false);$('oaLanding').style.display='none';showLogin();$('lnBack').style.display='inline-block';});
+  $('lnNew').addEventListener('click',function(){pick(false);});
+  $('lnPickX').addEventListener('click',function(){pick(false);});
+  $('lnPick').addEventListener('click',function(e){if(e.target===this)pick(false);});
   $('lnBack').addEventListener('click',function(){showLanding();});
   function lnCover(gid,did,srcs,alt,onc,sf){var g=$(gid),d=$(did),h='',dh='';for(var i=0;i<srcs.length;i++){h+='<div class="gs">'+(sf?sf(i):'<img loading="lazy" alt="'+alt+' '+(i+1)+'" src="'+srcs[i]+'">')+'</div>';dh+='<i></i>';}g.innerHTML=h;d.innerHTML=dh;
   var sl=g.querySelectorAll('.gs'),dt=d.querySelectorAll('i');
@@ -485,7 +489,7 @@ function showLanding(){
   var FILES=[['faq','1LPXfpIpF4NKXAku0DJoo_ePj8ty4SUkX','الأسئلة الشائعة (FAQ)','PDF'],['stretches','1hWh2hsV_jMGW_DaacDWgYhNm0UGbLJPJ','تمارين الاستطالة (Stretches)','PDF'],['stronger-body','1NTirGSFg0eobt6-FIRiXalH3qgWh-ZSf','جسم أقوى .. وقت أقل','PDF'],['weekly-plan','1xo7gvJclG1ThRR14_b9WbhmYvSa85ANm','خطة أسبوعية Upper / Lower / Full Body','PDF']];
   $('fileList').innerHTML=FILES.map(function(f,i){return '<div class="fl-card" data-i="'+i+'"><div class="fl-ban"><img loading="lazy" src="files/'+f[0]+'.jpg" alt=""><em>🎁 مجاني</em></div><div class="fl-tx"><b>'+f[2]+'</b><span>'+f[3]+' · اضغط للفتح</span></div></div>';}).join('')+'<div class="fl-card fl-lock" id="flLock"><div class="fl-ban fl-lb"><img src="files/recipes.jpg" alt=""><div class="fl-ov"><div class="fl-lk">🔒</div><b>للعملاء فقط</b></div></div><div class="fl-tx"><b>وصفات أكل صحيه</b><span>PDF · خاص بعملاء OA Coaching — سجّل دخولك لفتحه</span></div></div>';
   $('fileList').addEventListener('click',function(e){
-    if(e.target.closest('#flLock')){if(RECIPES_URL){window.open(RECIPES_URL,'_blank','noopener');return;}$('oaLanding').style.display='none';showLogin();$('lnBack').style.display='inline-block';return;}
+    if(e.target.closest('#flLock')){if(RECIPES_URL){window.open(RECIPES_URL,'_blank','noopener');return;}pick(true);return;}
     var r=e.target.closest('.fl-card');if(!r)return;window.open('https://drive.google.com/file/d/'+FILES[+r.dataset.i][1]+'/view','_blank','noopener');
   });
   $('rGo').addEventListener('click',function(){

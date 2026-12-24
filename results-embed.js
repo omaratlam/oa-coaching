@@ -109,7 +109,7 @@
     var M = "أهلاً كوتش عمر، عايز أحجز باقة ";
     box.innerHTML = plan("شهر", 79, "", M + "الشهر (79 دولار)") + plan("شهرين", 148, "يعني 74$ في الشهر", M + "الشهرين (148 دولار)") +
       plan("3 شهور", 198, "يعني 66$ في الشهر", M + "الـ 3 شهور (198 دولار)", true) +
-      '<p style="color:#94a3b8;font-size:13px">كل الباقات فيها التدريب + الخطة الغذائية</p>';
+      '<p style="color:#94a3b8;font-size:13px">كل الباقات فيها التدريب + الخطة الغذائية</p><a href="/coaching" style="display:block;margin-top:12px;background:#facc15;color:#111;border-radius:12px;padding:12px;font-weight:900;text-decoration:none">جرّب مجانًا</a>';
     old.style.setProperty("display", "none", "important");
     old.parentNode.insertBefore(box, old);
   }
@@ -127,8 +127,9 @@
   function hero() {
     if (vsl) return;
     var h1 = document.querySelector("h1"); if (!h1) return;
-    var btn = h1.parentElement.querySelector('a[href="#contact"]'); if (!btn || !document.getElementById("oaPlans")) return;
+    var btn = h1.parentElement.querySelector('a[href="#contact"],a[data-oa-plans]'); if (!btn || !document.getElementById("oaPlans")) return;
     btn.setAttribute("data-oa-plans", "1");
+    if (btn.getAttribute("href") !== "/coaching") btn.setAttribute("href", "/coaching");
     if (!document.getElementById("oaFree")) {
       var f = document.createElement("a"); f.id = "oaFree"; f.href = "/coaching"; f.textContent = "جرّب مجانًا";
       f.style.cssText = "display:inline-flex;align-items:center;justify-content:center;background:#facc15;color:#111;border-radius:12px;padding:12px 28px;font-weight:900;font-size:16px;text-decoration:none";
@@ -141,9 +142,9 @@
     }
   }
   document.addEventListener("click", function (e) {
-    var a = e.target.closest && e.target.closest("a[data-oa-plans]"), box = document.getElementById("oaPlans");
-    if (!a || !box) return;
-    e.preventDefault(); e.stopPropagation(); box.scrollIntoView({ behavior: "smooth", block: "start" });
+    var a = e.target.closest && e.target.closest("a");
+    if (!a || vsl || !(a.hasAttribute("data-oa-plans") || /^(ابدأ دلوقتي|Get Started)$/.test(a.textContent.trim()))) return;
+    e.preventDefault(); e.stopPropagation(); location.assign("/coaching");
   }, true);
   /* FAQ: after the packages on both pages */
   function faq() {
