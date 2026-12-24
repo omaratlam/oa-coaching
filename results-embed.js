@@ -97,23 +97,7 @@
       (per ? '<div style="color:#94a3b8;font-size:13px">' + per + "</div>" : "") +
       '<a target="_blank" rel="noopener" href="' + WA + encodeURIComponent(msg) + '" style="display:block;margin-top:12px;background:#e11414;color:#fff;border-radius:12px;padding:12px;font-weight:900;text-decoration:none">احجز الباقة</a></div>';
   }
-  function plans() {
-    if (vsl || document.getElementById("oaPlans")) return;
-    var h = [].find.call(document.querySelectorAll("h2"), function (e) { return /^(العروض|الباقات|Offers|Packages)$/.test(e.textContent.trim()); });
-    if (!h) return;
-    var sec = h.parentElement, old = h.nextElementSibling;
-    if (!old) { sec = h.parentElement.parentElement; old = h.parentElement.nextElementSibling; }
-    if (!old) return;
-    var box = document.createElement("div"); box.id = "oaPlans";
-    box.style.cssText = "max-width:480px;margin:0 auto;text-align:center;direction:rtl";
-    var M = "أهلاً كوتش عمر، عايز أحجز باقة ";
-    box.innerHTML = plan("شهر", 79, "", M + "الشهر (79 دولار)") + plan("شهرين", 148, "يعني 74$ في الشهر", M + "الشهرين (148 دولار)") +
-      plan("3 شهور", 198, "يعني 66$ في الشهر", M + "الـ 3 شهور (198 دولار)", true) +
-      '<p style="color:#94a3b8;font-size:13px">كل الباقات فيها التدريب + الخطة الغذائية</p><a href="/coaching" style="display:block;margin-top:12px;background:#facc15;color:#111;border-radius:12px;padding:12px;font-weight:900;text-decoration:none">جرّب مجانًا</a>';
-    old.style.setProperty("display", "none", "important");
-    old.parentNode.insertBefore(box, old);
-  }
-  /* WhatsApp messages must not say "I watched the video" while there is no video yet; bare links get a starter message */
+/* WhatsApp messages must not say "I watched the video" while there is no video yet; bare links get a starter message */
   function waLinks() {
     var noVideo = vsl && [].some.call(document.querySelectorAll("div,span"), function (e) { return !e.children.length && e.textContent.trim() === "الفيديو هيتحط هنا"; });
     [].forEach.call(document.querySelectorAll('a[href*="wa.me/201055750900"]'), function (a) {
@@ -127,18 +111,13 @@
   function hero() {
     if (vsl) return;
     var h1 = document.querySelector("h1"); if (!h1) return;
-    var btn = h1.parentElement.querySelector('a[href="#contact"],a[data-oa-plans]'); if (!btn || !document.getElementById("oaPlans")) return;
+    var btn = h1.parentElement.querySelector('a[href="#contact"],a[data-oa-plans]'); if (!btn) return;
     btn.setAttribute("data-oa-plans", "1");
     if (btn.getAttribute("href") !== "/coaching") btn.setAttribute("href", "/coaching");
     if (!document.getElementById("oaFree")) {
       var f = document.createElement("a"); f.id = "oaFree"; f.href = "/coaching"; f.textContent = "جرّب مجانًا";
       f.style.cssText = "display:inline-flex;align-items:center;justify-content:center;background:#facc15;color:#111;border-radius:12px;padding:12px 28px;font-weight:900;font-size:16px;text-decoration:none";
       btn.parentElement.appendChild(f);
-    }
-    if (!document.getElementById("oaFrom")) {
-      var p = document.createElement("p"); p.id = "oaFrom"; p.dir = "auto"; p.textContent = "تدريب + خطة غذائية، الباقات من 79$";
-      p.style.cssText = "margin:14px 0 0;color:#facc15;font-weight:800;font-size:15px;text-align:center;width:100%";
-      var row = btn.parentElement; row.parentNode.insertBefore(p, row.nextSibling);
     }
   }
   document.addEventListener("click", function (e) {
@@ -148,6 +127,7 @@
   }, true);
   /* FAQ: after the packages on both pages */
   function faq() {
+    if (!vsl) return;
     if (document.getElementById("oaFaq")) return;
     var at = document.getElementById("oaPlans");
     if (vsl) {
@@ -187,7 +167,27 @@
       while ((n = w.nextNode())) n.nodeValue = n.nodeValue.replace("نتايج", "بعض نتايج").replace("عملاء", "عملائي");
     }
   }
-  function run() { if (!document.body) return; fixText(); plans(); waLinks(); hero(); faq(); order(); }
+  function homeOnly() {
+    if (vsl) return;
+    if (!document.getElementById("oaHide")) {
+      var st = document.createElement("style"); st.id = "oaHide";
+      st.textContent = '#services,#offers,a[href="#services"],a[href="#offers"]{display:none!important}';
+      document.head.appendChild(st);
+    }
+    [].forEach.call(document.querySelectorAll("h2"), function (h) {
+      var t = h.textContent.trim();
+      if (/^(خدمات التدريب|Training Services|العروض|الباقات|Offers|Packages)$/.test(t)) {
+        var box = h.closest("section") || h.parentElement;
+        box.style.setProperty("display", "none", "important");
+      }
+      if (/^(خطوة البداية|خطوه البدايه|The First Step)$/.test(t) && !document.getElementById("oaEnd")) {
+        var a = document.createElement("a"); a.id = "oaEnd"; a.href = "/coaching"; a.textContent = "جرّب مجانًا";
+        a.style.cssText = "display:block;max-width:320px;margin:18px auto 0;background:#facc15;color:#111;border-radius:12px;padding:13px;font-weight:900;text-align:center;text-decoration:none";
+        h.parentElement.appendChild(a);
+      }
+    });
+  }
+  function run() { if (!document.body) return; fixText(); homeOnly(); waLinks(); hero(); faq(); order(); }
   var busy = 0;
   new MutationObserver(function () { if (busy) return; busy = 1; setTimeout(function () { busy = 0; run(); }, 60); }).observe(document.documentElement, { childList: true, subtree: true });
   run(); setTimeout(run, 1500);
