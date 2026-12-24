@@ -252,9 +252,9 @@
     var st = document.createElement("style"); st.id = "oaSmooth";
     st.textContent = `h1 .text-gradient{box-shadow:none!important;line-height:1.6!important;padding:0 0 .12em!important;animation:oaLetters 2.6s ease-in-out infinite!important}
 h1{position:relative;isolation:isolate}
-h1::before{content:"";position:absolute;left:-10%;right:-10%;bottom:-38%;height:128%;z-index:-1;pointer-events:none;background:radial-gradient(closest-side,rgba(255,170,10,.55),rgba(236,45,19,.28) 45%,rgba(236,19,19,0));animation:oaHalo 2.6s ease-in-out infinite}
-@keyframes oaHalo{0%,100%{opacity:.15;transform:scale(.85)}50%{opacity:1;transform:scale(1.08)}}
-@keyframes oaLetters{0%,100%{filter:drop-shadow(0 0 6px rgba(236,60,19,.25))}50%{filter:drop-shadow(0 0 18px rgba(255,170,10,.85))}}
+h1::before{content:"";position:absolute;left:-10%;right:-10%;bottom:-38%;height:128%;z-index:-1;pointer-events:none;background:radial-gradient(closest-side,rgba(255,170,10,.26),rgba(236,45,19,.13) 45%,rgba(236,19,19,0));animation:oaHalo 2.6s ease-in-out infinite}
+@keyframes oaHalo{0%,100%{opacity:.25;transform:scale(.92)}50%{opacity:.85;transform:scale(1.04)}}
+@keyframes oaLetters{0%,100%{filter:drop-shadow(0 0 4px rgba(236,60,19,.15))}50%{filter:drop-shadow(0 0 9px rgba(255,170,10,.35))}}
 main section{min-height:0!important;border:0!important}
 main section:first-of-type{padding-bottom:0!important}
 main section:first-of-type>.relative.z-10{padding-bottom:12px!important}
