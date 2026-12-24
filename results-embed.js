@@ -555,3 +555,10 @@ main [class*="bg-secondary"]{background-color:#0a0a0a!important}
   if (/coaching/.test(location.pathname)) return;
   var s = document.createElement("script"); s.src = "https://omaratlam.github.io/oa-coaching/i18n.js"; document.head.appendChild(s);
 })();
+/* home: the social links already show under "follow me", so hide the second icon row in the footer */
+(function () {
+  if (/\/(vsl|coaching)/.test(location.pathname)) return;
+  var s = document.createElement("style");
+  s.textContent = "#contact .mt-20.border-t>.flex.justify-center{display:none!important}";
+  document.head.appendChild(s);
+})();
