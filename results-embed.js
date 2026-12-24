@@ -18,8 +18,8 @@
     "#oaRes .dots{display:flex;justify-content:center;gap:6px;margin-top:2px;flex-wrap:wrap}#oaRes .dots i{width:7px;height:7px;border-radius:9px;background:#3a3f50;transition:all .2s}#oaRes .dots i.on{width:22px;background:#dc1010}";
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function card(x, i) {
-    /* The muscle chip shows only where the data lists it */
-    var chips = x.nm ? '<i class="gn">' + esc(x.ch[0]) + "</i>" : '<i class="rd">' + esc(x.ch[0]) + "</i>" + (x.ch[2] ? '<i class="gn">' + esc(x.ch[2]) + "</i>" : "");
+    /* Chips come from results-data.js so all three pages match */
+    var chips = x.nm ? '<i class="gn">' + esc(x.ch[0]) + "</i>" + (x.ch[2] ? '<i class="gn">' + esc(x.ch[2]) + "</i>" : "") : '<i class="rd">' + esc(x.ch[0]) + "</i>" + (x.ch[2] ? '<i class="gn">' + esc(x.ch[2]) + "</i>" : "");
     chips += "<i>" + esc(x.ch[1]) + "</i>";
     var wt = x.a && x.b ? '<div class="wt"><div><b>' + esc(x.a) + "</b><span>البداية (كجم)</span></div><div class=\"ar\">→</div><div class=\"nw\"><b>" + esc(x.b) + "</b><span>دلوقتي (كجم)</span></div></div>" : "";
     var two = x.img2 ? ' data-alt="' + BASE + esc(x.img2) + '"' : "";
@@ -74,7 +74,7 @@
     "ابدأ رحلتك الأن": "ابدأ رحلتك الآن", "سنوات الخبره": "سنوات الخبرة", "خطوه البدايه": "خطوة البداية", "+5": "+6", "نتايج عملاء": "بعض نتايج عملائي",
     "التدريب الاونلاين + الخطه الغذائيه": "التدريب الأونلاين + الخطة الغذائية", "شوف العرض ←": "شوف الباقات ←", "العروض": "الباقات"
   };
-  var PART = [["هتاخد إيه؟", vsl ? "هتاخد إيه لما تشترك معايا؟" : "هتاخد إيه؟"], ["في أقل من 12 أسبوع", vsl ? "بخطة تناسب يومك" : "في أقل من 12 أسبوع"], ["أكثر من 5 سنوات", "أكثر من 6 سنوات"], ["أكتر من 5 سنين", "أكتر من 6 سنين"], ["عالميه", "عالمية"],
+  var PART = [["هتاخد إيه؟", vsl ? "هتاخد إيه لما تشترك معايا؟" : "هتاخد إيه؟"], ["في أقل من 12 أسبوع", vsl ? "بخطة تناسب يومك" : "في أقل من 12 أسبوع"], ["أكثر من 5 سنوات", "أكثر من 6 سنوات"], ["أكتر من 5 سنين", "أكتر من 6 سنين"], ["عالميه", "عالمية"], ["تدريب اونلاين", "تدريب أونلاين"], ["مصوره بفيديوهات", "مصورة بفيديوهات"],
     ["دي مجرب نتايج بعض العملاء اللي قررو يلتزمو و يبدأو معايا رحلتهم في انهم يحسنو من صحتهم و شكل جسمهم في اقل من 12 أسبوع !", "دي نتايج بعض العملاء اللي قرروا يلتزموا ويبدأوا معايا رحلتهم في تحسين صحتهم وشكل جسمهم!"],
     ["و الموضوع كله بدأ من قرار هما خدوه وانا ساعدتهم فيه", "والموضوع كله بدأ من قرار هما خدوه وأنا ساعدتهم فيه"],
     ["ف لو عايز انت القصه اللي جايه وتبدأ في تغيير شكل جسمك و تحسين صحتك اتواصل معايا ⬇️", "فلو عايز تكون القصة اللي جاية وتبدأ تغيّر شكل جسمك وتحسّن صحتك، اتواصل معايا ⬇️"]];
@@ -205,7 +205,7 @@
     "I'm Omar Atlam, a certified fitness coach with more than 6 years of experience training in the gym and online. I hold internationally recognized personal training certificates such as NASM, plus internationally recognized nutrition certificates, and I rely on clear scientific principles and plans designed for each person.": "أنا عمر عتلم، مدرب لياقة بدنية معتمد بخبرة تمتد لأكثر من 6 سنوات في التدريب داخل الجيم والتدريب الأونلاين. حاصل على شهادات تدريب شخصي عالمية معتمدة مثل NASM، بالإضافة إلى شهادات تغذية عالمية معتمدة، وبعتمد في شغلي على أسس علمية واضحة وخطط مصممة حسب احتياج كل شخص.",
     "I've worked with many clients and helped lots of people change their body, improve their health and reach their goals through practical, doable training and nutrition programs with real results.": "اشتغلت مع عدد كبير من العملاء، وساعدت ناس كتير يغيّروا شكل جسمهم، يحسّنوا صحتهم، ويوصلوا لأهدافهم من خلال برامج تدريب وتغذية عملية، قابلة للتنفيذ، ونتايجها حقيقية.",
     "My focus is always that the client commits, understands what they're doing, and follows a clear plan that gets them to their goal in the best possible way.": "تركيزي دايمًا إن العميل يلتزم، يفهم اللي بيعمله، ويمشي بخطة واضحة توصلُه لهدفه بأفضل طريقة ممكنة.",
-    "A complete personal online training program. All exercises come with detailed video explanations, weights and progress are logged through an app made for each client, with continuous follow-up to keep you committed and get the best results.": "برنامج تدريب اونلاين شخصي متكامل. جميع التمارين مصوره بفيديوهات شرح تفصيلية، يتم تسجيل الأوزان ومستوى التقدم من خلال تطبيق مخصص لكل عميل، مع متابعة دورية مستمرة لضمان الالتزام وتحقيق أفضل النتائج.",
+    "A complete personal online training program. All exercises come with detailed video explanations, weights and progress are logged through an app made for each client, with continuous follow-up to keep you committed and get the best results.": "برنامج تدريب أونلاين شخصي متكامل. جميع التمارين مصورة بفيديوهات شرح تفصيلية، يتم تسجيل الأوزان ومستوى التقدم من خلال تطبيق مخصص لكل عميل، مع متابعة دورية مستمرة لضمان الالتزام وتحقيق أفضل النتائج.",
     "A nutrition plan designed for your goal and lifestyle, with a complete healthy recipes file and smart alternatives for every meal, so you stick to it easily and get the best result without deprivation.": "خطة تغذية مصممة خصيصًا حسب هدفك ونمط حياتك، مع ملف وصفات أكل صحية متكامل وبدايل ذكية لكل وجبة، علشان تلتزم بسهولة وتحقق أفضل نتيجة بدون حرمان.",
     "These are results from some clients who decided to commit and start their journey with me to improve their health and body!": "دي نتايج بعض العملاء اللي قرروا يلتزموا ويبدأوا معايا رحلتهم في تحسين صحتهم وشكل جسمهم!",
     "And it all started from a decision they made and I helped them with it": "والموضوع كله بدأ من قرار هما خدوه وأنا ساعدتهم فيه",
