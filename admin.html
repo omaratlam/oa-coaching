@@ -2,6 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<script>if(location.hostname==="omaratlam.github.io"&&window.top===window.self){window.stop();location.replace("https://omaratlam.com/coaching"+location.search+location.hash);}</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>OA Coaching</title>
 <meta name="robots" content="noindex,nofollow">
@@ -3780,6 +3781,7 @@ function vEditText(n) {
   } else {
     // No login screen here: visitors without the coach code never see this page.
     // The coach signs in from the normal login box on the coaching page.
+    try{ localStorage.removeItem(LS_ADMIN); }catch(e){} ckDel(LS_ADMIN);
     location.replace(OA_HOME);
   }
 })();

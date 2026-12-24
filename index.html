@@ -2,6 +2,24 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<script>
+/* Visitors only ever see omaratlam.com. The coach panel opens inside omaratlam.com/coaching for a device that holds the coach code. */
+(function(){
+  var SITE='https://omaratlam.com/coaching', FILES='https://omaratlam.github.io/oa-coaching/';
+  if(location.hostname==='omaratlam.github.io'){ if(window.top===window.self) location.replace(SITE+location.search+location.hash); return; }
+  if(location.hostname!=='omaratlam.com' || window.top!==window.self || /[?&](embed|code)=/.test(location.search)) return;
+  var c=''; try{ c=localStorage.getItem('oa_admin_code')||''; }catch(e){}
+  var m=document.cookie.match(/(?:^|; )oa_admin_code=([^;]+)/);
+  if(!c && !m) return;
+  /* hide and swallow the client page while the panel loads */
+  document.documentElement.style.background='#000';
+  document.write('<plaintext style="display:none">');
+  fetch(FILES+'admin.html',{cache:'no-cache'})
+    .then(function(r){ if(!r.ok) throw 0; return r.text(); })
+    .then(function(h){ document.open(); document.write(h.replace('<head>','<head><base href="'+FILES+'">')); document.close(); })
+    .catch(function(){ document.documentElement.innerHTML='<body style="background:#000;color:#fff;font:16px system-ui;text-align:center;padding:40px" dir="rtl">النت فصل.. <a style="color:#facc15" href="'+SITE+'">جرب تاني</a></body>'; });
+})();
+</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>OA Coaching</title>
 <meta name="apple-mobile-web-app-title" content="OA Coaching">
@@ -297,6 +315,7 @@ var ADMIN_HASH='f339b8e89553997c5806f7ed90fa61a5d527dfd779ef751873e8af070111270e
 var K='oa_code',SID='oa_sid',OUT='oa_out',TH='oa_theme',LG='oa_lang',ADM='oa_admin_code';
 function ckGet(n){try{var m=document.cookie.match(new RegExp('(?:^|; )'+n+'=([^;]*)'));return m?decodeURIComponent(m[1]):'';}catch(e){return '';}}
 function ckSet(n,v){try{document.cookie=n+'='+encodeURIComponent(v)+'; path=/; max-age=31536000; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'');}catch(e){}}
+function goAdmin(){location.replace(location.hostname==='omaratlam.com'?'https://omaratlam.com/coaching':'admin.html');}
 var ok=function(c){return /^[A-Za-z0-9_-]{1,32}$/.test(c||'');};
 var ls=function(f){try{return f(localStorage);}catch(e){return '';}};
 var theme=ls(function(l){return l.getItem(TH)||'dark';});
@@ -341,7 +360,7 @@ function login(u,p){
   if(!u){setErr('اكتب اليوزر');return;}
   setErr('');
   isAdminCode(u).then(function(isAdm){
-    if(isAdm){ls(function(l){l.setItem(ADM,u);l.removeItem(OUT);});ckSet(ADM,u);location.replace('admin.html');return;}
+    if(isAdm){ls(function(l){l.setItem(ADM,u);l.removeItem(OUT);});ckSet(ADM,u);goAdmin();return;}
     var b=document.getElementById('oaLoginBtn');b.disabled=true;b.textContent='ثواني…';
     return fetch(APP,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'login',u:u,p:String(p||'')})})
       .then(function(r){return r.json();})
@@ -417,7 +436,7 @@ var RECIPES_URL='';
 
   if(ok(q)){
     isAdminCode(q).then(function(isAdm){
-      if(isAdm){ ls(function(l){ l.setItem(ADM, q); l.removeItem(OUT); }); ckSet(ADM,q); location.replace('admin.html'); }
+      if(isAdm){ ls(function(l){ l.setItem(ADM, q); l.removeItem(OUT); }); ckSet(ADM,q); goAdmin(); }
       else if(!out){ openClientApp(q); }
       else if(ok(st)){ openClientApp(st,sid); }
       else { showLogin(); }
@@ -426,7 +445,7 @@ var RECIPES_URL='';
   }
   if(savedAdmin){
     isAdminCode(savedAdmin).then(function(isAdm){
-      if(isAdm) location.replace('admin.html');
+      if(isAdm) goAdmin();
       else if(ok(st)) openClientApp(st,sid);
       else showLogin();
     });
