@@ -551,3 +551,8 @@ main [class*="bg-secondary"]{background-color:#0a0a0a!important}
   }
   frame(); var n = 0, t = setInterval(function () { frame(); if (++n > 20) clearInterval(t); }, 500);
 })();
+/* shared motion layer */
+(function () {
+  if (/coaching/.test(location.pathname)) return;
+  var s = document.createElement("script"); s.src = "https://omaratlam.github.io/oa-coaching/fx.js"; s.async = true; document.head.appendChild(s);
+})();
