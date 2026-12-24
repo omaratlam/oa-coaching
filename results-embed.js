@@ -72,7 +72,7 @@
   document.head.appendChild(hide);
   var FIX = {
     "ابدأ رحلتك الأن": "ابدأ رحلتك الآن", "سنوات الخبره": "سنوات الخبرة", "خطوه البدايه": "خطوة البداية", "+5": "+6", "نتايج عملاء": "بعض نتايج عملائي",
-    "التدريب الاونلاين + الخطه الغذائيه": "التدريب الأونلاين + الخطة الغذائية", "شوف العرض ←": "شوف الباقات ←", "العروض": "الباقات"
+    "التدريب الاونلاين + الخطه الغذائيه": vsl ? "التدريب الأونلاين + الخطة الغذائية" : "التدريب + الخطة الغذائية", "شوف العرض ←": "شوف الباقات ←", "العروض": "الباقات"
   };
   var PART = [["هتاخد إيه؟", vsl ? "هتاخد إيه لما تشترك معايا؟" : "هتاخد إيه؟"], ["في أقل من 12 أسبوع", vsl ? "بخطة تناسب يومك" : "في أقل من 12 أسبوع"], ["أكثر من 5 سنوات", "أكثر من 6 سنوات"], ["أكتر من 5 سنين", "أكتر من 6 سنين"], ["عالميه", "عالمية"], ["تدريب اونلاين", "تدريب أونلاين"], ["مصوره بفيديوهات", "مصورة بفيديوهات"],
     ["دي مجرب نتايج بعض العملاء اللي قررو يلتزمو و يبدأو معايا رحلتهم في انهم يحسنو من صحتهم و شكل جسمهم في اقل من 12 أسبوع !", "دي نتايج بعض العملاء اللي قرروا يلتزموا ويبدأوا معايا رحلتهم في تحسين صحتهم وشكل جسمهم!"],
@@ -109,7 +109,7 @@
     var M = "أهلاً كوتش عمر، عايز أحجز باقة ";
     box.innerHTML = plan("شهر", 79, "", M + "الشهر (79 دولار)") + plan("شهرين", 148, "يعني 74$ في الشهر", M + "الشهرين (148 دولار)") +
       plan("3 شهور", 198, "يعني 66$ في الشهر", M + "الـ 3 شهور (198 دولار)", true) +
-      '<p style="color:#94a3b8;font-size:13px">كل الباقات فيها التدريب الأونلاين + الخطة الغذائية</p><a href="/vsl" style="color:#facc15;font-weight:800">شوف كل التفاصيل</a>';
+      '<p style="color:#94a3b8;font-size:13px">كل الباقات فيها التدريب + الخطة الغذائية</p><a href="/vsl" style="color:#facc15;font-weight:800">شوف كل التفاصيل</a>';
     old.style.setProperty("display", "none", "important");
     old.parentNode.insertBefore(box, old);
   }
@@ -119,7 +119,7 @@
     [].forEach.call(document.querySelectorAll('a[href*="wa.me/201055750900"]'), function (a) {
       var href = a.getAttribute("href"), nx = href;
       if (noVideo) nx = nx.replace(encodeURIComponent("اتفرجت على الفيديو و"), "");
-      if (nx.indexOf("?") < 0) nx += "?text=" + encodeURIComponent("أهلاً كوتش عمر، عايز أعرف تفاصيل التدريب الأونلاين");
+      if (nx.indexOf("?") < 0) nx += "?text=" + encodeURIComponent(vsl ? "أهلاً كوتش عمر، عايز أعرف تفاصيل التدريب الأونلاين" : "أهلاً كوتش عمر، عايز أعرف تفاصيل التدريب");
       if (nx !== href) a.setAttribute("href", nx);
     });
   }
@@ -129,8 +129,13 @@
     var h1 = document.querySelector("h1"); if (!h1) return;
     var btn = h1.parentElement.querySelector('a[href="#contact"]'); if (!btn || !document.getElementById("oaPlans")) return;
     btn.setAttribute("data-oa-plans", "1");
+    if (!document.getElementById("oaFree")) {
+      var f = document.createElement("a"); f.id = "oaFree"; f.href = "/coaching"; f.textContent = "جرّب مجانًا";
+      f.style.cssText = "display:inline-flex;align-items:center;justify-content:center;background:#facc15;color:#111;border-radius:12px;padding:12px 28px;font-weight:900;font-size:16px;text-decoration:none";
+      btn.parentElement.appendChild(f);
+    }
     if (!document.getElementById("oaFrom")) {
-      var p = document.createElement("p"); p.id = "oaFrom"; p.dir = "auto"; p.textContent = "تدريب أونلاين + خطة غذائية، الباقات من 79$";
+      var p = document.createElement("p"); p.id = "oaFrom"; p.dir = "auto"; p.textContent = "تدريب + خطة غذائية، الباقات من 79$";
       p.style.cssText = "margin:14px 0 0;color:#facc15;font-weight:800;font-size:15px;text-align:center;width:100%";
       var row = btn.parentElement; row.parentNode.insertBefore(p, row.nextSibling);
     }
@@ -212,7 +217,15 @@
     "So if you want to be the next story and start changing your body and improving your health, contact me ⬇️": "فلو عايز تكون القصة اللي جاية وتبدأ تغيّر شكل جسمك وتحسّن صحتك، اتواصل معايا ⬇️",
     "Online training + nutrition plan, packages from $79": "تدريب أونلاين + خطة غذائية، الباقات من 79$", "Before you": "قبل ما", "What happens after you book?": "إيه اللي هيحصل بعد الحجز؟", "1. I create your own account with a username and password.": "1. هعملك حساب خاص بيك باسم مستخدم وكلمة سر.", "2. You fill in a form so I can get to know you.": "2. هتملى استمارة أسئلة بسيطة عشان أتعرف عليك أكتر.", "3. We set a call and go over every detail together.": "3. هنحدد مع بعض معاد مكالمة ونراجع فيها كل التفاصيل.", "4. Within 48 to 72 hours at most after the call, your training and nutrition plan is ready in your account.": "4. خلال 48 لـ 72 ساعة بحد أقصى من المكالمة، هيكون برنامج التدريب والخطة الغذائية جاهزين على حسابك.", "How does follow-up work?": "المتابعة هتكون إزاي؟", "You can reach me daily on WhatsApp so we can check the plan is working and you are sticking to it.": "تقدر تتواصل معايا يوميًا على الواتساب، عشان نتأكد من فعالية النظام والتزامك.", "Payment methods": "طرق الدفع", "Inside Egypt: InstaPay or Vodafone Cash wallet.": "من داخل مصر: إنستاباي أو محفظة فودافون كاش.", "Outside Egypt: bank transfer.": "من خارج مصر: تحويل بنكي.", "start": "تبدأ", "We also set a call every week or two, depending on your time and commitment.": "وبنحدد معاد مكالمة كل أسبوع أو أسبوعين، على حسب وقتك والتزامك بالبرنامج.", "Direct call": "للاتصال المباشر", "Contact via WhatsApp": "للتواصل عبر الواتساب"
   };
-  var AR2EN = {}, ENS = {}; for (var k in EN2AR) { AR2EN[EN2AR[k]] = k; }
+  /* Home page only (Omar's choice): the word online appears on /vsl alone */
+  function clean(t) {
+    return t.replace(/داخل الجيم والتدريب ال[أا]ونلاين/g, "").replace(/ +(ال)?[أا]ون ?لاين/g, "")
+      .replace(/ in the gym and online/gi, "").replace(/\bonline +training\b/gi, function (m) { return m.charAt(0) === "O" ? "Training" : "training"; }).replace(/ *\bonline\b/gi, "")
+      .replace(/في التدريب \./g, "في التدريب.");
+  }
+  EN2AR["Try for free"] = "جرّب مجانًا";
+  var AR2EN = {};
+  Object.keys(EN2AR).forEach(function (k) { var en = clean(k), ar = clean(EN2AR[k]); EN2AR[k] = ar; EN2AR[en] = ar; AR2EN[ar] = en; });
   var lang = "ar"; try { lang = localStorage.getItem("oa_lang") || "ar"; } catch (e) {}
   function norm(t) { return t.replace(/\s+/g, " ").trim(); }
   function run() {
@@ -224,6 +237,7 @@
       var to = null;
       if (lang === "ar" && EN2AR.hasOwnProperty(t)) to = EN2AR[t];
       else if (lang === "en" && AR2EN.hasOwnProperty(t)) to = AR2EN[t];
+      if (to === null) { var c = clean(n.nodeValue); if (c !== n.nodeValue) n.nodeValue = c; }
       if (to !== null) {
         n.nodeValue = to;
         var p = n.parentElement; if (p) { p.style.letterSpacing = lang === "ar" ? "0" : ""; p.style.textTransform = lang === "ar" ? "none" : ""; }
@@ -231,6 +245,11 @@
     }
     var imgs = document.querySelectorAll('img[alt="Omar Atlam"],img[alt="Omar Atlam Logo"],img[alt="عمر عتلم"]');
     for (var i = 0; i < imgs.length; i++) imgs[i].alt = lang === "ar" ? "عمر عتلم" : "Omar Atlam";
+    [].forEach.call(document.querySelectorAll('a[href*="wa.me/"]'), function (a) {
+      try { var h = a.getAttribute("href"), i = h.indexOf("?text="); if (i < 0) return;
+        var m = decodeURIComponent(h.slice(i + 6)), c = clean(m); if (c !== m) a.setAttribute("href", h.slice(0, i + 6) + encodeURIComponent(c)); } catch (e) {}
+    });
+    if (clean(document.title) !== document.title) document.title = clean(document.title);
     document.documentElement.setAttribute("lang", lang);
     var b = document.getElementById("oaLang"); if (b) b.textContent = lang === "ar" ? "EN" : "عربي";
   }
