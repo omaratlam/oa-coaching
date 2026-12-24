@@ -449,7 +449,9 @@ main [class*="bg-secondary"]{background-color:#0a0a0a!important}
     "nav .oaMob .oaM{flex-direction:column;align-items:stretch;gap:6px;direction:rtl}" +
     "nav .oaMob .oaM a{font-size:19px;padding:12px 8px;border-bottom:1px solid rgba(255,255,255,.1)}" +
     "nav .oaMob .oaM a.oaTry{border:0;margin-top:12px;padding:14px}" +
-    "nav.oaOpen{height:100vh;height:100dvh;background:rgba(10,10,10,.62)!important;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}";
+    /* soft blur only behind the menu, fading out below it */
+    "nav.oaOpen{height:100vh;height:100dvh;background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-color:transparent!important;box-shadow:none!important}" +
+    "nav.oaOpen::before{content:'';position:absolute;left:0;right:0;top:0;height:580px;z-index:-1;pointer-events:none;background:linear-gradient(to bottom,rgba(10,10,10,.94) 0,rgba(10,10,10,.82) 60%,rgba(10,10,10,0) 100%);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);-webkit-mask-image:linear-gradient(to bottom,#000 68%,transparent);mask-image:linear-gradient(to bottom,#000 68%,transparent)}";
   document.head.appendChild(st);
   function toggle() { return document.querySelector("nav button.md\\:hidden"); }
   function menu() {
