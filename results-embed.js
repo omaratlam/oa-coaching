@@ -71,7 +71,7 @@
   hide.textContent = 'img[alt^="نتيجة عميل قبل وبعد"]{visibility:hidden}';
   document.head.appendChild(hide);
   var FIX = {
-    "ابدأ رحلتك الأن": "ابدأ رحلتك الآن", "سنوات الخبره": "سنوات الخبرة", "خطوه البدايه": "خطوة البداية", "+5": "+6",
+    "ابدأ رحلتك الأن": "ابدأ رحلتك الآن", "سنوات الخبره": "سنوات الخبرة", "خطوه البدايه": "خطوة البداية", "+5": "+6", "نتايج عملاء": "بعض نتايج عملائي",
     "التدريب الاونلاين + الخطه الغذائيه": "التدريب الأونلاين + الخطة الغذائية", "شوف العرض ←": "شوف الباقات ←", "العروض": "الباقات"
   };
   var PART = [["هتاخد إيه؟", vsl ? "هتاخد إيه لما تشترك معايا؟" : "هتاخد إيه؟"], ["في أقل من 12 أسبوع", vsl ? "بخطة تناسب يومك" : "في أقل من 12 أسبوع"], ["أكثر من 5 سنوات", "أكثر من 6 سنوات"], ["أكتر من 5 سنين", "أكتر من 6 سنين"], ["عالميه", "عالمية"],
@@ -176,7 +176,7 @@
     for (var i = list.length - 2; i >= 0; i--) {
       if (list[i].nextElementSibling !== list[i + 1]) root.insertBefore(list[i], list[i + 1]);
     }
-    if (res && /^\s*نتايج\s*عملاء\s*$/.test(res.textContent)) {
+    if (res && /^\s*نتايج\s*عملاء\s*$/.test(res.textContent)) { /* vsl; home is renamed by the text fixes */
       var w = document.createTreeWalker(res, NodeFilter.SHOW_TEXT, null), n;
       while ((n = w.nextNode())) n.nodeValue = n.nodeValue.replace("نتايج", "بعض نتايج").replace("عملاء", "عملائي");
     }
@@ -197,7 +197,7 @@
     "© 2026 Omar Atlam. All rights reserved.": "© 2026 عمر عتلم. جميع الحقوق محفوظة.",
     "I help you reach your fitness goals through personal training programs designed for you, with professional guidance and continuous support throughout your journey to results.": "بساعدك على تحقيق أهدافك البدنية من خلال برامج تدريب شخصية مصممة ليك بتوجيه احترافي ودعم مستمر طوال رحلتك نحو النتائج.",
     "Start your journey now": "ابدأ رحلتك الآن", "View services": "عرض الخدمات", "Years of experience": "سنوات الخبرة",
-    "Client Results": "نتايج عملاء", "Training Services": "خدمات التدريب", "Offers": "العروض", "The First Step": "خطوة البداية",
+    "Client Results": "بعض نتايج عملائي", "Training Services": "خدمات التدريب", "Offers": "العروض", "The First Step": "خطوة البداية",
     "Online Training + Nutrition Plan": "التدريب الأونلاين + الخطة الغذائية", "See the packages ←": "شوف الباقات ←", "Packages": "الباقات", "1 month": "شهر", "2 months": "شهرين", "3 months": "3 شهور", "Best value": "⭐ أفضل قيمة", "Book this package": "احجز الباقة", "$74 per month": "يعني 74$ في الشهر", "$66 per month": "يعني 66$ في الشهر", "All packages include online training and the nutrition plan": "كل الباقات فيها التدريب الأونلاين + الخطة الغذائية", "See full details": "شوف كل التفاصيل",
     "Book the offer on WhatsApp": "احجز العرض على الواتساب", "Follow me on social media": "تابعني على السوشيال ميديا",
     "Offer details are coming here soon. Contact me on WhatsApp to get the details.": "تفاصيل العروض هتنزل هنا قريب. تواصل معايا على الواتساب عشان تعرف تفاصيل العرض.",
