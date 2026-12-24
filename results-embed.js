@@ -114,11 +114,7 @@
     var btn = h1.parentElement.querySelector('a[href="#contact"],a[data-oa-plans]'); if (!btn) return;
     btn.setAttribute("data-oa-plans", "1");
     if (btn.getAttribute("href") !== "/coaching") btn.setAttribute("href", "/coaching");
-    if (!document.getElementById("oaFree")) {
-      var f = document.createElement("a"); f.id = "oaFree"; f.href = "/coaching"; f.textContent = "جرّب مجانًا";
-      f.style.cssText = "display:inline-flex;align-items:center;justify-content:center;background:#facc15;color:#111;border-radius:12px;padding:12px 28px;font-weight:900;font-size:16px;text-decoration:none";
-      btn.parentElement.appendChild(f);
-    }
+    btn.parentElement.style.setProperty("display", "none", "important");
   }
   document.addEventListener("click", function (e) {
     var a = e.target.closest && e.target.closest("a");
@@ -181,8 +177,9 @@
         box.style.setProperty("display", "none", "important");
       }
       if (/^(خطوة البداية|خطوه البدايه|The First Step)$/.test(t) && !document.getElementById("oaEnd")) {
-        var a = document.createElement("a"); a.id = "oaEnd"; a.href = "/coaching"; a.textContent = "جرّب مجانًا";
-        a.style.cssText = "display:block;max-width:320px;margin:18px auto 0;background:#facc15;color:#111;border-radius:12px;padding:13px;font-weight:900;text-align:center;text-decoration:none";
+        var a = document.createElement("a"); a.id = "oaEnd"; a.href = "/coaching";
+        a.innerHTML = '<span style="display:block;font-size:21px">ابدأ رحلتك الآن</span><span style="display:block;font-size:16px;margin-top:6px">وجرّب مجانًا</span>';
+        a.style.cssText = "display:block;box-sizing:border-box;width:100%;max-width:340px;margin:22px auto 0;padding:20px 10px 22px;background:linear-gradient(180deg,#e11d1d 0%,#f4661a 50%,#ffb400 100%);color:#fff;font-weight:900;line-height:1.5;text-align:center;text-decoration:none;text-shadow:0 1px 3px rgba(0,0,0,.45);-webkit-clip-path:polygon(0 0,100% 0,72% 100%,28% 100%);clip-path:polygon(0 0,100% 0,72% 100%,28% 100%)";
         h.parentElement.appendChild(a);
       }
     });
@@ -259,7 +256,7 @@
       .replace(/ in the gym and online/gi, "").replace(/\bonline +training\b/gi, function (m) { return m.charAt(0) === "O" ? "Training" : "training"; }).replace(/ *\bonline\b/gi, "")
       .replace(/في التدريب \./g, "في التدريب.");
   }
-  EN2AR["Try for free"] = "جرّب مجانًا"; EN2AR["TikTok"] = "تيك توك"; EN2AR["YouTube"] = "يوتيوب";
+  EN2AR["Try for free"] = "جرّب مجانًا"; EN2AR["And try for free"] = "وجرّب مجانًا"; EN2AR["TikTok"] = "تيك توك"; EN2AR["YouTube"] = "يوتيوب";
   var EXTRA = {"I'm Omar Atlam, a certified fitness coach with more than 6 years of experience. I hold internationally recognized personal training and nutrition certificates such as NASM, and all my work is built on scientific principles and plans designed for each person's needs.": "أنا عمر عتلم، مدرب لياقة بدنية معتمد بخبرة أكتر من 6 سنوات. حاصل على شهادات تدريب وتغذية عالمية معتمدة زي NASM، وشغلي كله قائم على أسس علمية وخطط متصممة حسب احتياج كل شخص.", "I've worked with many people and helped them change their body and improve their health with practical, doable training and nutrition programs with real results.": "اشتغلت مع ناس كتير، وساعدتهم يغيّروا شكل جسمهم ويحسّنوا صحتهم ببرامج تدريب وتغذية عملية، قابلة للتنفيذ، ونتائجها حقيقية.", "My focus is always that you commit, understand what you're doing, and follow a clear plan that gets you to your goal.": "تركيزي دايمًا إنك تلتزم، وتفهم اللي بتعمله، وتمشي بخطة واضحة توصّلك لهدفك.", "Who is Omar Atlam?": "مين عمر عتلم؟"}; Object.keys(EXTRA).forEach(function (k) { EN2AR[k] = EXTRA[k]; });
   var AR2EN = {};
   Object.keys(EN2AR).forEach(function (k) { var en = clean(k), ar = clean(EN2AR[k]); EN2AR[k] = ar; EN2AR[en] = ar; AR2EN[ar] = en; });
