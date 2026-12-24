@@ -187,7 +187,23 @@
       }
     });
   }
-  function run() { if (!document.body) return; fixText(); homeOnly(); waLinks(); hero(); faq(); order(); }
+  function about() {
+    var h = [].find.call(document.querySelectorAll("h2"), function (e) { return !e.closest("#oaAbout") && (vsl ? /مين عمر/ : /مدربك|YOUR COACH/).test(e.textContent); });
+    if (h && !document.getElementById("oaAbout")) {
+      var sec = h.parentElement, box = document.createElement("div"); box.id = "oaAbout"; box.dir = "auto";
+      box.style.cssText = "max-width:560px;margin:0 auto;text-align:center";
+      var T = ["أنا عمر عتلم، مدرب لياقة بدنية معتمد بخبرة أكتر من 6 سنين. حاصل على شهادات تدريب شخصي وتغذية عالمية معتمدة زي NASM، وشغلي كله قايم على أسس علمية وخطط متصممة حسب احتياج كل شخص.", "اشتغلت مع ناس كتير، وساعدتهم يغيّروا شكل جسمهم ويحسّنوا صحتهم ببرامج تدريب وتغذية عملية، قابلة للتنفيذ، ونتايجها حقيقية.", "تركيزي دايمًا إنك تلتزم، وتفهم اللي بتعمله، وتمشي بخطة واضحة توصّلك لهدفك."];
+      var html = vsl ? "" : '<h2 style="color:#fff;font-size:26px;font-weight:900;margin:0 0 14px">مين عمر عتلم؟</h2>';
+      box.innerHTML = html + T.map(function (t) { return '<p style="color:#cbd5e1;font-size:15px;line-height:1.9;margin:0 0 10px">' + t + "</p>"; }).join("");
+      [].forEach.call(sec.querySelectorAll("p"), function (p) {
+        var out = !vsl && /^(\+6)$/.test(p.textContent.trim()) ? p.parentElement : p;
+        out.style.setProperty("display", "none", "important");
+      });
+      if (vsl) sec.appendChild(box); else { sec.insertBefore(box, h); h.style.setProperty("display", "none", "important"); }
+    }
+    if (!vsl) [].forEach.call(document.querySelectorAll("p"), function (p) { if (/^(دي نتايج بعض العملاء|These are results from some clients)/.test(p.textContent.trim())) p.style.setProperty("display", "none", "important"); });
+  }
+  function run() { if (!document.body) return; fixText(); about(); homeOnly(); waLinks(); hero(); faq(); order(); }
   var busy = 0;
   new MutationObserver(function () { if (busy) return; busy = 1; setTimeout(function () { busy = 0; run(); }, 60); }).observe(document.documentElement, { childList: true, subtree: true });
   run(); setTimeout(run, 1500);
@@ -225,6 +241,7 @@
       .replace(/في التدريب \./g, "في التدريب.");
   }
   EN2AR["Try for free"] = "جرّب مجانًا";
+  var EXTRA = {"I'm Omar Atlam, a certified fitness coach with more than 6 years of experience. I hold internationally recognized personal training and nutrition certificates such as NASM, and all my work is built on scientific principles and plans designed for each person's needs.": "أنا عمر عتلم، مدرب لياقة بدنية معتمد بخبرة أكتر من 6 سنين. حاصل على شهادات تدريب شخصي وتغذية عالمية معتمدة زي NASM، وشغلي كله قايم على أسس علمية وخطط متصممة حسب احتياج كل شخص.", "I've worked with many people and helped them change their body and improve their health with practical, doable training and nutrition programs with real results.": "اشتغلت مع ناس كتير، وساعدتهم يغيّروا شكل جسمهم ويحسّنوا صحتهم ببرامج تدريب وتغذية عملية، قابلة للتنفيذ، ونتايجها حقيقية.", "My focus is always that you commit, understand what you're doing, and follow a clear plan that gets you to your goal.": "تركيزي دايمًا إنك تلتزم، وتفهم اللي بتعمله، وتمشي بخطة واضحة توصّلك لهدفك.", "Who is Omar Atlam?": "مين عمر عتلم؟"}; Object.keys(EXTRA).forEach(function (k) { EN2AR[k] = EXTRA[k]; });
   var AR2EN = {};
   Object.keys(EN2AR).forEach(function (k) { var en = clean(k), ar = clean(EN2AR[k]); EN2AR[k] = ar; EN2AR[en] = ar; AR2EN[ar] = en; });
   var lang = "ar"; try { lang = localStorage.getItem("oa_lang") || "ar"; } catch (e) {}
