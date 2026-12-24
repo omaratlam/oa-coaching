@@ -437,3 +437,56 @@ main [class*="bg-secondary"]{background-color:#0a0a0a!important}
     if (++n > 40) clearInterval(t);
   }, 250);
 })();
+/* home menu (Omar's four links), with the page blurred behind the open menu */
+(function () {
+  if (/\/vsl/.test(location.pathname) || /coaching/.test(location.pathname)) return;
+  var ITEMS = [["about", "عن كوتش عمر", "About Coach Omar"], ["results", "نتائج العملاء", "Client results"],
+    ["oaCert", "الشهادات", "Certificates"], ["/coaching", "تجربة مجانية", "Free trial"]];
+  var st = document.createElement("style");
+  st.textContent = "nav a[href='#about'],nav a[href='#services'],nav a[href='#contact']{display:none!important}" +
+    "nav .oaM{display:flex;gap:28px;align-items:center}nav .oaM a{color:#fff;font-weight:700;text-decoration:none}" +
+    "nav .oaM a.oaTry{background:linear-gradient(90deg,#ec2d13,#ffb30f);border-radius:10px;padding:8px 16px;text-align:center}" +
+    "nav .oaMob .oaM{flex-direction:column;align-items:stretch;gap:6px;direction:rtl}" +
+    "nav .oaMob .oaM a{font-size:19px;padding:12px 8px;border-bottom:1px solid rgba(255,255,255,.1)}" +
+    "nav .oaMob .oaM a.oaTry{border:0;margin-top:12px;padding:14px}" +
+    "nav.oaOpen{height:100vh;height:100dvh;background:rgba(10,10,10,.62)!important;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}";
+  document.head.appendChild(st);
+  function toggle() { return document.querySelector("nav button.md\\:hidden"); }
+  function menu() {
+    var m = document.createElement("div"); m.className = "oaM";
+    var en = document.documentElement.lang === "en";
+    ITEMS.forEach(function (it) {
+      var a = document.createElement("a"), page = it[0].charAt(0) === "/";
+      a.href = page ? it[0] : "#" + it[0]; a.textContent = en ? it[2] : it[1];
+      a.setAttribute("data-oa-to", it[0]); if (page) a.className = "oaTry";
+      m.appendChild(a);
+    });
+    return m;
+  }
+  function sync() {
+    var nav = document.querySelector("nav"); if (!nav) return;
+    var desk = nav.querySelector("div.hidden.md\\:flex");
+    if (desk && !desk.querySelector(".oaM")) desk.appendChild(menu());
+    var mob = nav.querySelector("div.md\\:hidden.border-t");
+    if (mob && !mob.querySelector(".oaM")) { mob.classList.add("oaMob"); mob.appendChild(menu()); }
+    if (nav.classList.contains("oaOpen") !== !!mob) nav.classList.toggle("oaOpen", !!mob);
+  }
+  new MutationObserver(sync).observe(document.documentElement, { childList: true, subtree: true });
+  sync();
+  document.addEventListener("click", function (e) {
+    var nav = document.querySelector("nav"); if (!nav) return;
+    var a = e.target.closest && e.target.closest("a[data-oa-to]");
+    var open = nav.classList.contains("oaOpen");
+    if (open && (e.target === nav || a) && toggle()) toggle().click();
+    if (!a) return;
+    var to = a.getAttribute("data-oa-to");
+    if (to.charAt(0) === "/") return;
+    e.preventDefault();
+    setTimeout(function () {
+      var el = document.getElementById(to); if (!el) return;
+      var head = el.previousElementSibling;
+      if (head && /^H\d$/.test(head.tagName)) el = head;
+      window.scrollTo({ top: el.getBoundingClientRect().top + window.pageYOffset - 90, behavior: "smooth" });
+    }, 120);
+  }, true);
+})();
