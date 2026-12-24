@@ -178,8 +178,25 @@
       }
       if (/^(خطوة البداية|خطوه البدايه|The First Step)$/.test(t) && !document.getElementById("oaEnd")) {
         var a = document.createElement("a"); a.id = "oaEnd"; a.href = "/coaching";
-        a.innerHTML = '<span style="display:block;font-size:21px">ابدأ رحلتك الآن</span><span style="display:block;font-size:16px;margin-top:6px">وجرّب مجانًا</span>';
-        a.style.cssText = "display:block;box-sizing:border-box;width:100%;max-width:340px;margin:22px auto 0;padding:20px 10px 22px;background:linear-gradient(180deg,#e11d1d 0%,#f4661a 50%,#ffb400 100%);color:#fff;font-weight:900;line-height:1.5;text-align:center;text-decoration:none;text-shadow:0 1px 3px rgba(0,0,0,.45);-webkit-clip-path:polygon(0 0,100% 0,72% 100%,28% 100%);clip-path:polygon(0 0,100% 0,72% 100%,28% 100%)";
+        a.innerHTML = '<span>ابدأ رحلتك الآن وجرّب مجانًا</span>';
+        if (!document.getElementById("oaBtnCss")) {
+          var c = document.createElement("style"); c.id = "oaBtnCss";
+          c.textContent = '#oaEnd{display:block;box-sizing:border-box;position:relative;overflow:hidden;width:100%;max-width:360px;margin:22px auto 0;padding:19px 16px;border-radius:16px;background:linear-gradient(100deg,#e11d1d,#f4661a 55%,#ffb400);color:#fff;font-weight:900;font-size:18px;text-align:center;text-decoration:none;text-shadow:0 1px 3px rgba(0,0,0,.4)}'
+            + '#oaEnd.wait{opacity:0;transform:translateY(46px) scale(.7)}'
+            + '#oaEnd.in{animation:oaPop .9s cubic-bezier(.2,1.5,.4,1) both,oaGlow 2.4s ease-in-out 1s infinite}'
+            + '#oaEnd::after{content:"";position:absolute;top:0;bottom:0;width:45%;left:-60%;background:linear-gradient(105deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-18deg);pointer-events:none}'
+            + '#oaEnd.in::after{animation:oaShine 2.4s ease-in-out .7s infinite}'
+            + '@keyframes oaPop{from{opacity:0;transform:translateY(46px) scale(.7)}to{opacity:1;transform:none}}'
+            + '@keyframes oaGlow{0%,100%{box-shadow:0 6px 18px rgba(225,29,29,.35);scale:1}50%{box-shadow:0 8px 38px rgba(255,150,0,.75);scale:1.035}}'
+            + '@keyframes oaShine{0%{left:-60%}55%,100%{left:130%}}'
+            + '@media (prefers-reduced-motion:reduce){#oaEnd.wait{opacity:1;transform:none}#oaEnd.in,#oaEnd.in::after{animation:none}}';
+          document.head.appendChild(c);
+        }
+        if (window.IntersectionObserver) {
+          a.className = "wait";
+          var io = new IntersectionObserver(function (en) { if (en[0].isIntersecting) { en[0].target.className = "in"; io.disconnect(); } }, { threshold: 0.6 });
+          io.observe(a);
+        }
         h.parentElement.appendChild(a);
       }
     });
@@ -219,7 +236,18 @@
       fb.parentElement.style.flexWrap = "wrap"; fb.parentElement.style.justifyContent = "center";
     });
   }
-  function run() { if (!document.body) return; fixText(); about(); homeOnly(); socials(); waLinks(); hero(); faq(); order(); }
+  function tighten() {
+    if (vsl) return;
+    function set(e, o) { Object.keys(o).forEach(function (k) { e.style.setProperty(k, o[k], "important"); }); }
+    var h1 = document.querySelector("h1"), hero = h1 && h1.closest("section");
+    if (hero) {
+      set(hero, { "min-height": "0", "height": "auto", "padding-bottom": "16px" });
+      [].forEach.call(hero.querySelectorAll('[class*="bottom-"]'), function (e) { if (!e.textContent.trim() && getComputedStyle(e).position === "absolute" && e.offsetWidth < 80) set(e, { "display": "none" }); });
+    }
+    var img = document.querySelector('img[alt="Omar Atlam - Fitness Coach"]'), about = img && img.closest("section");
+    if (about) set(about, { "padding-top": "20px" });
+  }
+  function run() { if (!document.body) return; fixText(); about(); homeOnly(); socials(); tighten(); waLinks(); hero(); faq(); order(); }
   var busy = 0;
   new MutationObserver(function () { if (busy) return; busy = 1; setTimeout(function () { busy = 0; run(); }, 60); }).observe(document.documentElement, { childList: true, subtree: true });
   run(); setTimeout(run, 1500);
