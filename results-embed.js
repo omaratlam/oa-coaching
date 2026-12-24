@@ -387,3 +387,42 @@ main [class*="bg-secondary"]{background-color:#0a0a0a!important}
   }
   var t = setInterval(function () { tries++; if (mount() || tries > 120) clearInterval(t); }, 300);
 })();
+/* Carousels (results + certificates): zoom the centred card, soften its neighbours, flip two-photo results */
+(function () {
+  var st = document.createElement("style");
+  st.textContent = "#oaRes .tr.fx,#oaCert .tr.fx{padding-top:16px;padding-bottom:24px}" +
+    "#oaRes .tr.fx>*,#oaCert .tr.fx>*{transform:scale(.9);filter:blur(2.5px) brightness(.65);transition:transform .35s ease,filter .35s ease}" +
+    "#oaRes .tr.fx>.on,#oaCert .tr.fx>.on{transform:scale(1.04);filter:none}";
+  document.head.appendChild(st);
+  function focus(tr) {
+    var mid = tr.getBoundingClientRect().left + tr.clientWidth / 2, best = null, bd = 1e9;
+    [].forEach.call(tr.children, function (c) { var r = c.getBoundingClientRect(), d = Math.abs(r.left + r.width / 2 - mid); if (d < bd) { bd = d; best = c; } });
+    [].forEach.call(tr.children, function (c) { c.classList.toggle("on", c === best); });
+    var im = best && best.querySelector("img[data-alt]"); if (im) new Image().src = im.getAttribute("data-alt");
+  }
+  var n = 0, t = setInterval(function () {
+    [].forEach.call(document.querySelectorAll("#oaRes .tr,#oaCert .tr"), function (tr) {
+      if (tr.classList.contains("fx") || !tr.clientWidth) return;
+      tr.classList.add("fx"); focus(tr);
+      tr.addEventListener("scroll", function () { focus(tr); }, { passive: true });
+    });
+    if (++n > 120) clearInterval(t);
+  }, 300);
+  document.addEventListener("click", function (e) {
+    var ph = e.target.closest && e.target.closest("#oaRes .ph"); if (!ph) return;
+    var im = ph.querySelector("img"), alt = im.getAttribute("data-alt"); if (!alt || im.oaBusy) return;
+    e.stopPropagation(); im.oaBusy = true;
+    function swap() { im.setAttribute("data-alt", im.getAttribute("src")); im.src = alt; }
+    if (!im.animate) { swap(); im.oaBusy = false; return; }
+    var P = "perspective(900px) rotateY(";
+    var out = im.animate([{ transform: P + "0deg)" }, { transform: P + "90deg)" }], { duration: 230, easing: "ease-in", fill: "forwards" });
+    out.onfinish = function () {
+      swap();
+      var go = function () {
+        out.cancel();
+        im.animate([{ transform: P + "-90deg)" }, { transform: P + "0deg)" }], { duration: 260, easing: "ease-out" }).onfinish = function () { im.oaBusy = false; };
+      };
+      if (im.decode) im.decode().then(go, go); else go();
+    };
+  }, true);
+})();
