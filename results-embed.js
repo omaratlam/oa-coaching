@@ -139,7 +139,26 @@
     if (!a || !box) return;
     e.preventDefault(); e.stopPropagation(); box.scrollIntoView({ behavior: "smooth", block: "start" });
   }, true);
-  function run() { if (!document.body) return; fixText(); plans(); waLinks(); hero(); }
+  /* FAQ: after the packages on both pages */
+  function faq() {
+    if (document.getElementById("oaFaq")) return;
+    var at = document.getElementById("oaPlans");
+    if (vsl) {
+      var h = [].find.call(document.querySelectorAll("h2"), function (e) { return e.textContent.trim() === "الباقات"; });
+      at = h && h.parentElement;
+    }
+    if (!at) return;
+    var T = ["قبل ما تحجز", "بعد ما تحجز بيحصل إيه؟", "1. بعملك حساب خاص بيك بيوزر وباسورد.", "2. تدخل تملى فورم أسئلة عشان أعرف عنك أكتر.", "3. نحدد معاد مكالمة ونتأكد من كل التفاصيل مع بعض.", "4. خلال 48 لـ 72 ساعة بالكتير بعد المكالمة، برنامج التدريب والتغذية يكون جاهز على حسابك.", "المتابعة بتبقى إزاي؟", "رقمي معاك وتقدر تكلمني كل يوم، وأنا كمان بكلمك عشان أطمن عليك.", "بدفع إزاي؟", "من جوه مصر: إنستاباي أو محفظة فودافون كاش.", "من بره مصر: تحويل بنكي."];
+    function card(q, lines) {
+      return '<div style="background:#111319;border:1px solid #262a38;border-radius:16px;padding:14px 16px;margin-bottom:10px"><h3 style="color:#facc15;font-size:16px;font-weight:900;margin:0 0 6px">' + T[q] + "</h3>" +
+        lines.map(function (i) { return '<p style="color:#cbd5e1;font-size:14px;line-height:1.9;margin:0">' + T[i] + "</p>"; }).join("") + "</div>";
+    }
+    var box = document.createElement("div"); box.id = "oaFaq"; box.dir = "auto";
+    box.style.cssText = "max-width:480px;margin:28px auto 8px;text-align:start";
+    box.innerHTML = '<h2 style="color:#fff;font-size:26px;font-weight:900;text-align:center;margin:0 0 14px">' + T[0] + "</h2>" + card(1, [2, 3, 4, 5]) + card(6, [7]) + card(8, [9, 10]);
+    at.parentNode.insertBefore(box, at.nextSibling);
+  }
+  function run() { if (!document.body) return; fixText(); plans(); waLinks(); hero(); faq(); }
   var busy = 0;
   new MutationObserver(function () { if (busy) return; busy = 1; setTimeout(function () { busy = 0; run(); }, 60); }).observe(document.documentElement, { childList: true, subtree: true });
   run(); setTimeout(run, 1500);
@@ -168,7 +187,7 @@
     "These are results from some clients who decided to commit and start their journey with me to improve their health and body!": "دي نتايج بعض العملاء اللي قرروا يلتزموا ويبدأوا معايا رحلتهم في تحسين صحتهم وشكل جسمهم!",
     "And it all started from a decision they made and I helped them with it": "والموضوع كله بدأ من قرار هما خدوه وأنا ساعدتهم فيه",
     "So if you want to be the next story and start changing your body and improving your health, contact me ⬇️": "فلو عايز تكون القصة اللي جاية وتبدأ تغيّر شكل جسمك وتحسّن صحتك، اتواصل معايا ⬇️",
-    "Online training + nutrition plan, packages from $79": "تدريب أونلاين + خطة غذائية، الباقات من 79$", "Direct call": "للاتصال المباشر", "Contact via WhatsApp": "للتواصل عبر الواتساب"
+    "Online training + nutrition plan, packages from $79": "تدريب أونلاين + خطة غذائية، الباقات من 79$", "Before you book": "قبل ما تحجز", "What happens after you book?": "بعد ما تحجز بيحصل إيه؟", "1. I create your own account with a username and password.": "1. بعملك حساب خاص بيك بيوزر وباسورد.", "2. You fill in a form so I can get to know you.": "2. تدخل تملى فورم أسئلة عشان أعرف عنك أكتر.", "3. We set a call and go over every detail together.": "3. نحدد معاد مكالمة ونتأكد من كل التفاصيل مع بعض.", "4. Within 48 to 72 hours at most after the call, your training and nutrition plan is ready in your account.": "4. خلال 48 لـ 72 ساعة بالكتير بعد المكالمة، برنامج التدريب والتغذية يكون جاهز على حسابك.", "How does follow-up work?": "المتابعة بتبقى إزاي؟", "You have my number and can reach me any day, and I check in on you too.": "رقمي معاك وتقدر تكلمني كل يوم، وأنا كمان بكلمك عشان أطمن عليك.", "How do I pay?": "بدفع إزاي؟", "Inside Egypt: InstaPay or Vodafone Cash wallet.": "من جوه مصر: إنستاباي أو محفظة فودافون كاش.", "Outside Egypt: bank transfer.": "من بره مصر: تحويل بنكي.", "Direct call": "للاتصال المباشر", "Contact via WhatsApp": "للتواصل عبر الواتساب"
   };
   var AR2EN = {}, ENS = {}; for (var k in EN2AR) { AR2EN[EN2AR[k]] = k; }
   var lang = "ar"; try { lang = localStorage.getItem("oa_lang") || "ar"; } catch (e) {}
