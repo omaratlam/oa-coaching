@@ -18,7 +18,11 @@
     "#oaRes .dots{display:flex;justify-content:center;gap:6px;margin-top:2px;flex-wrap:wrap}#oaRes .dots i{width:7px;height:7px;border-radius:9px;background:#3a3f50;transition:all .2s}#oaRes .dots i.on{width:22px;background:#dc1010}";
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
   function card(x, i) {
-    var chips = x.nm ? '<i class="gn">' + esc(x.ch[0]) + "</i>" : '<i class="rd">' + esc(x.ch[0]) + '</i><i class="gn">' + esc(x.ch[2] || "مع بناء كتلة عضلية") + "</i>";
+    /* The scale difference is weight, not measured fat; the muscle chip only where the data lists it */
+    var num = function (v) { return +String(v).replace(/[٠-٩]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩".indexOf(d); }); };
+    var m = String(x.ch[0]).match(/^خسر\s+([٠-٩0-9]+)\s+كجم دهون$/);
+    var lost = m && num(m[1]) === num(x.a) - num(x.b) ? "نزل " + m[1] + " كجم" : x.ch[0];
+    var chips = x.nm ? '<i class="gn">' + esc(x.ch[0]) + "</i>" : '<i class="rd">' + esc(lost) + "</i>" + (x.ch[2] ? '<i class="gn">' + esc(x.ch[2]) + "</i>" : "");
     chips += "<i>" + esc(x.ch[1]) + "</i>";
     var wt = x.a && x.b ? '<div class="wt"><div><b>' + esc(x.a) + "</b><span>البداية (كجم)</span></div><div class=\"ar\">→</div><div class=\"nw\"><b>" + esc(x.b) + "</b><span>دلوقتي (كجم)</span></div></div>" : "";
     var two = x.img2 ? ' data-alt="' + BASE + esc(x.img2) + '"' : "";
