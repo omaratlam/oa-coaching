@@ -10,7 +10,7 @@
     [/^خسر (\d+) كجم دهون$/, "Lost $1 kg of fat"], [/^زيادة (\d+) كجم$/, "Gained $1 kg"],
     [/^في (\d+) (?:أشهر|شهور) متقطعين$/, "In $1 months (on and off)"], [/^في (\d+) (?:أشهر|شهور)$/, "In $1 months"],
     [/^في شهرين$/, "In 2 months"], [/^في (\d+) يوم$/, "In $1 days"],
-    [/^نتيجة عميل (\d+)$/, "Client result $1"], [/^شهادة (\d+)$/, "Certificate $1"],
+    [/^نتيجة عميل قبل وبعد (\d+)$/, "Client before and after $1"], [/^نتيجة عميل (\d+)$/, "Client result $1"], [/^شهادة (\d+)$/, "Certificate $1"],
     [/^([\d.]+) سعر$/, "$1 kcal"], [/^([\d.]+) بروتين$/, "$1 protein"], [/^([\d.]+) كارب$/, "$1 carbs"], [/^([\d.]+) دهون$/, "$1 fat"], [/^([\d.]+) ألياف$/, "$1 fiber"],
     [/^معدل حرقك الأساسي$/, "Your basal metabolic rate"], [/^وإجمالي حرقك$/, "and total daily burn"], [/^سعر\. الأرقام تقديرية وبتتظبط حسب نتيجتك\.$/, "kcal. These are estimates, adjusted to your results."]
   ];

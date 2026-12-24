@@ -326,7 +326,7 @@ main [class*="bg-secondary"]{background-color:#0a0a0a!important}
       }
     }
     var imgs = document.querySelectorAll('img[alt="Omar Atlam"],img[alt="Omar Atlam Logo"],img[alt="عمر عتلم"]');
-    for (var i = 0; i < imgs.length; i++) imgs[i].alt = lang === "ar" ? "عمر عتلم" : "Omar Atlam";
+    for (var i = 0; i < imgs.length; i++) imgs[i].alt = !EN && lang === "ar" ? "عمر عتلم" : "Omar Atlam";
     [].forEach.call(document.querySelectorAll('a[href*="wa.me/"]'), function (a) {
       try { var h = a.getAttribute("href"), i = h.indexOf("?text="); if (i < 0) return;
         var m = decodeURIComponent(h.slice(i + 6)), c = clean(m); if (c !== m) a.setAttribute("href", h.slice(0, i + 6) + encodeURIComponent(c)); } catch (e) {}
