@@ -95,9 +95,7 @@
     var h1 = home && document.querySelector("h1"), logo = h1 && h1.parentElement.querySelector("img");
     if (logo) { logo.classList.add("lx-logo"); h1.parentElement.classList.add("lx-top"); }
     /* stats close the "about" text */
-    var frame = document.querySelector(".oaFrame"), up = frame;
-    while (up && up !== document.body && !up.querySelector("h2")) up = up.parentElement;
-    var h2 = document.querySelector("#about h2") || (up && up !== document.body && up.querySelector("h2"));
+    var h2 = document.querySelector("#about h2,.about h2");
     if (h2 && !document.querySelector(".lx-stats")) { var s = stats(); h2.parentElement.appendChild(s); watch(s); }
     var contact = home && document.getElementById("contact");
     if (contact && !document.querySelector(".lx-way")) { var w = way(); contact.parentNode.insertBefore(w, contact); watch(w.querySelector("ol")); }
