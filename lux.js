@@ -9,6 +9,7 @@
   var css =
     /* light behind the photo and the logo, in the two logo colours */
     ".oaFrame .oaPh{box-shadow:0 30px 70px -18px rgba(255,106,0,.45),0 0 0 1px rgba(255,176,0,.22)!important}" +
+    ".lx-photo{position:relative;isolation:isolate}.lx-photo::before{content:'';position:absolute;inset:-56px -30px;z-index:-1;pointer-events:none;background:radial-gradient(46% 40% at 24% 24%,rgba(224,20,15,.55),transparent 70%),radial-gradient(48% 42% at 78% 78%,rgba(255,176,0,.42),transparent 70%);animation:lxBreathe 7s ease-in-out infinite alternate}" +
     ".oaFrame::before{content:'';position:absolute;inset:-64px -36px;z-index:0;pointer-events:none;background:radial-gradient(46% 40% at 28% 26%,rgba(224,20,15,.55),transparent 70%),radial-gradient(48% 42% at 76% 76%,rgba(255,176,0,.4),transparent 70%);animation:lxBreathe 7s ease-in-out infinite alternate}" +
     ".oaFrame .oaPh::after{background:linear-gradient(to top,rgba(10,10,11,.82),rgba(10,10,11,.25) 26%,transparent 46%),linear-gradient(150deg,rgba(224,20,15,.18),transparent 30%)!important}" +
     ".oaFrame .f1{border-color:rgba(255,106,0,.45)!important}.oaFrame .f2{border-color:" + AMBER + "!important}" +
@@ -17,7 +18,7 @@
     "#oaRes,#oaCert{position:relative;isolation:isolate}#oaRes::before,#oaCert::before{content:'';position:absolute;z-index:-1;inset:-30px 0;pointer-events:none;background:radial-gradient(52% 40% at 50% 34%,rgba(255,106,0,.26),transparent 72%),radial-gradient(40% 30% at 18% 78%,rgba(224,20,15,.2),transparent 72%)}" +
     "#oaRes .tr,#oaCert .tr{-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}" +
     "#oaRes .rc{" + glass + "}" +
-    "#oaFaq>div,#contact a[href^='tel:'],#contact a[href*='wa.me'],.lx-glass,.ln-card,.fl-row,.vd-card,.fl-card{" + glass + "}" +
+    "#oaFaq>div,#contact a.lx-card,.lx-glass,.ln-card,.fl-row,.vd-card,.fl-card{" + glass + "}" +
     /* new blocks */
     ".lx{box-sizing:border-box;max-width:520px;margin:30px auto 6px;text-align:center}.lx *{box-sizing:border-box}" +
     ".lx-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}" +
@@ -34,7 +35,7 @@
     ".lx-in ul{list-style:none;margin:0 0 14px;padding:0;text-align:start}.lx-in li{display:flex;gap:12px;align-items:center;padding:11px 0;border-top:1px solid rgba(255,255,255,.07);font-size:14px;font-weight:800;color:#efebe6}.lx-in li span{font-size:21px}.lx-in li em{margin-inline-start:auto;font-style:normal;opacity:.55}" +
     ".lx-in button{width:100%;border:0;border-radius:14px;padding:14px;font-family:inherit;font-size:15px;font-weight:900;color:#fff;cursor:pointer;background:linear-gradient(100deg," + RED + "," + ORANGE + " 60%," + AMBER + ")}" +
     (coaching ? ".ln-hero{position:relative;isolation:isolate}.ln-hero::before{content:'';position:absolute;z-index:-1;left:50%;top:-30px;width:320px;height:240px;margin-left:-160px;pointer-events:none;background:radial-gradient(40% 40% at 42% 42%,rgba(224,20,15,.42),transparent 70%),radial-gradient(44% 44% at 60% 58%,rgba(255,176,0,.3),transparent 70%);animation:lxBreathe 7s ease-in-out infinite alternate}" : "") +
-    (calm ? ".oaFrame::before,.ln-hero::before{animation:none!important}.lx-steps::before{scale:1 1}" : "");
+    (calm ? ".lx-photo::before,.oaFrame::before,.ln-hero::before{animation:none!important}.lx-steps::before{scale:1 1}" : "");
 
   function el(tag, cls, html) { var e = document.createElement(tag); e.className = cls; e.innerHTML = html; return e; }
 
@@ -80,10 +81,14 @@
       if (wrap && !wrap.querySelector(".lx-in")) wrap.appendChild(inside());
       return;
     }
+    [].forEach.call(document.querySelectorAll("#contact a h3"), function (h) { h.closest("a").classList.add("lx-card"); });
+    /* light behind the home photo, which has its own frame */
+    var pic = home && document.querySelector("#about img");
+    if (pic && pic.parentElement.parentElement) pic.parentElement.parentElement.classList.add("lx-photo");
     /* stats close the "about" text */
     var frame = document.querySelector(".oaFrame"), up = frame;
     while (up && up !== document.body && !up.querySelector("h2")) up = up.parentElement;
-    var h2 = up && up !== document.body && up.querySelector("h2");
+    var h2 = document.querySelector("#about h2") || (up && up !== document.body && up.querySelector("h2"));
     if (h2 && !document.querySelector(".lx-stats")) { var s = stats(); h2.parentElement.appendChild(s); watch(s); }
     var res = document.getElementById("oaRes");
     if (res && !document.querySelector(".lx-res")) res.parentNode.insertBefore(el("p", "lx-sub lx-res", "دكاترة ومهندسين وطلبة وأصحاب شغل. ظروف مختلفة، وكل واحد ليه خطته."), res);
