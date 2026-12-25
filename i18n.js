@@ -17,6 +17,9 @@
     [/^معدل حرقك الأساسي$/, "Your basal metabolic rate"], [/^وإجمالي حرقك$/, "and total daily burn"], [/^سعر\. الأرقام تقديرية وبتتظبط حسب نتيجتك\.$/, "kcal. These are estimates, adjusted to your results."]
   ];
   Object.assign(D, {"سنوات خبرة": "Years of experience", "شهادات معتمدة": "Certifications", "الطريق معايا ٣ خطوات": "Three steps to get started", "نتعرف على بعض": "We get to know each other", "تكلمني على الواتس، أعرف هدفك ويومك ماشي إزاي.": "Message me on WhatsApp so I learn your goal and how your day goes.", "خطتك على مقاسك": "A plan made for you", "برنامج تدريب وتغذية متفصل على ظروفك إنت، مش نسخة من حد تاني.": "A training and nutrition program built around your life, not a copy of someone else's.", "معاك خطوة بخطوة": "With you every step", "متابعة مستمرة، ورقمي معاك لحد ما توصل لهدفك.": "Ongoing follow-up, and you have my number until you reach your goal.", "جوه حسابك مستنيك إيه؟": "What's waiting inside your account?", "كل حاجة تخص رحلتك في مكان واحد على موبايلك.": "Everything about your journey, in one place on your phone.", "برنامج تمرينك بالفيديوهات": "Your workout program, with videos", "نظامك الغذائي وبدايله": "Your meal plan and its swaps", "متابعة تقدمك أول بأول": "Your progress, tracked as you go", "سجّل دخولك": "Log in", "دكاترة ومهندسين وطلبة وأصحاب شغل. ظروف مختلفة، وكل واحد ليه خطته.": "Doctors, engineers, students and business owners. Different lives, and each with their own plan.", "عشان كل خطوة تاخدها تبقى مبنية على علم، مش على كلام جيم.": "So every step you take rests on science, not gym talk."});
+  Object.assign(D, {"حسّن صحتك": "Improve Your Health", "وغيّر جسمك": "and Transform Your Body", "إزاي تغيّر شكل جسمك وتحسّن صحتك": "How to Transform Your Body and Improve Your Health", "بخطة تناسب يومك": "with a Plan That Fits Your Day", "الخطوة اللي هتاخدها دلوقتي هي": "Your results start with", "بداية النتيجة": "the step you take today", "قبل ما": "Before You ", "مع بناء كتلة عضلية": "Plus muscle gain", "↻ صورة تانية": "↻ See another photo", "٤٣ سنة · تاجر (استيراد وتصدير)": "Age 43 · Import & export merchant", "٣٦ سنة · دكتور تغذية": "Age 36 · Nutritionist", "دكتور تغذية وشغال في عيادته كل يوم حوالي ١٥ ساعة، وعنده أولاد ومسئوليات. ومع ده عملنا خطة تدريب تناسب ظروفه، ووصلنا بيها للنتيجة اللي ترضيه.": "A nutritionist who works about 15 hours a day in his clinic, with children and responsibilities. We built a training plan around his life and got him a result he's happy with.", "٢٥ سنة · طبيب امتياز · من غزة": "Age 25 · Medical intern · from Gaza", "ك. بسام شبل": "Captain Bassam Shebl", "تمرينك الخاص": "Your personal workout"});
+  /* text that is already English on the page but out of date or misspelt */
+  var FIX = {"Transform Your":"Improve Your Health","Body & Mind":"and Transform Your Body","Latiss":"Lats","Gluteus":"Glutes"};
   function tr(s) {
     var k = norm(s); if (!k || !AR.test(k)) return null;
     if (D.hasOwnProperty(k)) return D[k];
@@ -37,6 +40,9 @@
   function text(n) {
     var p = n.parentElement; if (!p || /^(SCRIPT|STYLE|TEXTAREA)$/.test(p.tagName) || p.id === "oaLang") return;
     if (inForm(p)) return;
+    var w = n.nodeValue.trim();
+    if (FIX.hasOwnProperty(w)) { n.nodeValue = n.nodeValue.replace(w, FIX[w]); return; }
+    if (w === "←" && p.closest(".ln-top")) { n.nodeValue = "→"; return; }
     var t = tr(n.nodeValue); if (t === null) return;
     var v = n.nodeValue; n.nodeValue = (/^\s/.test(v) ? " " : "") + t + (/\s$/.test(v) ? " " : "");
     p.style.letterSpacing = "0"; p.style.textTransform = "none";
