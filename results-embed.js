@@ -445,7 +445,7 @@ main [class*="bg-secondary"]{background-color:#0a0a0a!important}
     "nav .oaMob .oaM a.oaTry{border:0;margin-top:12px;padding:14px}" +
     /* soft blur only behind the menu, fading out below it */
     "nav.oaOpen{height:100vh;height:100dvh;background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border-color:transparent!important;box-shadow:none!important}" +
-    "nav.oaOpen::before{content:'';position:absolute;left:0;right:0;top:0;height:450px;z-index:-1;pointer-events:none;background:linear-gradient(to bottom,rgba(10,10,10,.88) 0,rgba(10,10,10,.66) 65%,rgba(10,10,10,0) 100%);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);-webkit-mask-image:linear-gradient(to bottom,#000 70%,transparent);mask-image:linear-gradient(to bottom,#000 70%,transparent)}";
+    "#oaScrim{display:none;position:fixed;left:0;right:0;top:0;height:540px;z-index:45;pointer-events:none;background:linear-gradient(to bottom,rgba(10,10,10,.95) 0,rgba(10,10,10,.86) 64%,rgba(10,10,10,0) 100%);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);-webkit-mask-image:linear-gradient(to bottom,#000 72%,transparent);mask-image:linear-gradient(to bottom,#000 72%,transparent)}#oaScrim.on{display:block}";
   document.head.appendChild(st);
   function toggle() { return document.querySelector("nav button.md\\:hidden"); }
   function menu() {
@@ -466,6 +466,9 @@ main [class*="bg-secondary"]{background-color:#0a0a0a!important}
     var mob = nav.querySelector("div.md\\:hidden.border-t");
     if (mob && !mob.querySelector(".oaM")) { mob.classList.add("oaMob"); mob.appendChild(menu()); }
     if (nav.classList.contains("oaOpen") !== !!mob) nav.classList.toggle("oaOpen", !!mob);
+    var scrim = document.getElementById("oaScrim");
+    if (!scrim && document.body) { scrim = document.createElement("div"); scrim.id = "oaScrim"; document.body.appendChild(scrim); }
+    if (scrim && scrim.classList.contains("on") !== !!mob) scrim.classList.toggle("on", !!mob);
   }
   new MutationObserver(sync).observe(document.documentElement, { childList: true, subtree: true });
   sync();
