@@ -8,10 +8,9 @@
   var glass = "border:1px solid transparent!important;background:linear-gradient(168deg,#17161a,#0e0e11 70%) padding-box,linear-gradient(155deg,rgba(224,20,15,.75),rgba(255,176,0,.3) 34%,rgba(255,255,255,.07) 62%,rgba(255,106,0,.35)) border-box!important";
   var css =
     /* light behind the photo and the logo, in the two logo colours */
-    ".lx-photo,.oaFrame{position:relative;isolation:isolate}.lx-photo::before,.oaFrame::before{content:'';position:absolute;inset:0 -24px;z-index:-1;pointer-events:none;background:radial-gradient(closest-side,rgba(224,20,15,.42),transparent) 0 20%/80% 62% no-repeat,radial-gradient(closest-side,rgba(255,150,0,.34),transparent) 100% 80%/80% 62% no-repeat;animation:lxBreathe 7s ease-in-out infinite alternate}" +
-    ".lx-bare,.oaFrame .oaPh{border:0!important;box-shadow:none!important;outline:0!important;background:none!important;border-radius:0!important}" +
-    ".lx-off,.lx-bare::before,.lx-bare::after,.oaFrame .oaPh::after,.oaFrame>i{display:none!important}" +
-    ".lx-melt,.oaFrame .oaPh img{border:0!important;box-shadow:none!important;border-radius:0!important;-webkit-mask-image:radial-gradient(ellipse 50% 55% at 50% 47%,#000 34%,rgba(0,0,0,.86) 56%,rgba(0,0,0,.42) 78%,transparent 100%),linear-gradient(to bottom,transparent 1%,#000 24%,#000 58%,rgba(0,0,0,.55) 78%,transparent 97%)!important;mask-image:radial-gradient(ellipse 50% 55% at 50% 47%,#000 34%,rgba(0,0,0,.86) 56%,rgba(0,0,0,.42) 78%,transparent 100%),linear-gradient(to bottom,transparent 1%,#000 24%,#000 58%,rgba(0,0,0,.55) 78%,transparent 97%)!important;-webkit-mask-composite:source-in!important;mask-composite:intersect!important}" +
+    ".lx-bare{border:0!important;box-shadow:none!important;outline:0!important;background:none!important}" +
+    ".lx-off,.lx-bare::before,.lx-bare::after{display:none!important}" +
+    ".lx-melt{border:0!important;box-shadow:none!important;border-radius:16px!important}" +
     ".lx-logo{filter:none!important;box-shadow:none!important}.lx-top{position:relative;isolation:isolate}.lx-top::before{content:'';position:absolute;z-index:-1;left:50%;top:-20px;width:320px;height:240px;margin-left:-160px;pointer-events:none;background:radial-gradient(closest-side,rgba(255,150,0,.26),transparent)}" +
     "nav:not(.oaOpen){border-color:transparent!important;box-shadow:none!important}" +
     "@keyframes lxBreathe{from{opacity:.65;scale:.96}to{opacity:1;scale:1.05}}" +
@@ -35,7 +34,7 @@
     ".lx-in ul{list-style:none;margin:0 0 14px;padding:0;text-align:start}.lx-in li{display:flex;gap:12px;align-items:center;padding:11px 0;border-top:1px solid rgba(255,255,255,.07);font-size:14px;font-weight:800;color:#efebe6}.lx-in li span{font-size:21px}.lx-in li em{margin-inline-start:auto;font-style:normal;opacity:.55}" +
     ".lx-in button{width:100%;border:0;border-radius:14px;padding:14px;font-family:inherit;font-size:15px;font-weight:900;color:#fff;cursor:pointer;background:linear-gradient(100deg," + RED + "," + ORANGE + " 60%," + AMBER + ")}" +
     (coaching ? ".ln-hero{position:relative;isolation:isolate}.ln-hero::before{content:'';position:absolute;z-index:-1;left:50%;top:-30px;width:320px;height:240px;margin-left:-160px;pointer-events:none;background:radial-gradient(closest-side,rgba(224,20,15,.4),transparent) 0 0/78% 90% no-repeat,radial-gradient(closest-side,rgba(255,176,0,.28),transparent) 100% 100%/78% 90% no-repeat;animation:lxBreathe 7s ease-in-out infinite alternate}" : "") +
-    (calm ? ".lx-photo::before,.oaFrame::before,.ln-hero::before{animation:none!important}.lx-steps::before{scale:1 1}" : "");
+    (calm ? ".ln-hero::before{animation:none!important}.lx-steps::before{scale:1 1}" : "");
 
   function el(tag, cls, html) { var e = document.createElement(tag); e.className = cls; e.innerHTML = html; return e; }
 
