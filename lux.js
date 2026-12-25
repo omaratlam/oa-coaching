@@ -10,7 +10,11 @@
     /* light behind the photo and the logo, in the two logo colours */
     ".lx-bare{border:0!important;box-shadow:none!important;outline:0!important;background:none!important}" +
     ".lx-off,.lx-bare::before,.lx-bare::after{display:none!important}" +
-    ".lx-melt{border:0!important;box-shadow:none!important;border-radius:16px!important}" +
+    /* his photo: only the outer rim dissolves, into a soft blur of its own colours */
+    ".lx-melt{border:0!important;box-shadow:none!important;border-radius:0!important;-webkit-mask-image:linear-gradient(90deg,transparent,rgba(0,0,0,.55) 6%,#000 15%,#000 85%,rgba(0,0,0,.55) 94%,transparent),linear-gradient(180deg,transparent,rgba(0,0,0,.55) 5%,#000 14%,#000 87%,rgba(0,0,0,.55) 94%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,rgba(0,0,0,.55) 6%,#000 15%,#000 85%,rgba(0,0,0,.55) 94%,transparent),linear-gradient(180deg,transparent,rgba(0,0,0,.55) 5%,#000 14%,#000 87%,rgba(0,0,0,.55) 94%,transparent);mask-composite:intersect}" +
+    ".lx-photo{overflow:visible!important}" +
+    "#about::before,#about::after{content:none!important}" +
+    ".lx-halo{position:absolute;z-index:0;pointer-events:none;background-size:cover;background-position:center;border-radius:42px;filter:blur(30px) saturate(1.15);opacity:.72}" +
     ".lx-logo{filter:none!important;box-shadow:none!important}.lx-top{position:relative;isolation:isolate}.lx-top::before{content:'';position:absolute;z-index:-1;left:50%;top:-20px;width:320px;height:240px;margin-left:-160px;pointer-events:none;background:radial-gradient(closest-side,rgba(255,150,0,.26),transparent)}" +
     "nav:not(.oaOpen){border-color:transparent!important;box-shadow:none!important}" +
     "@keyframes lxBreathe{from{opacity:.65;scale:.96}to{opacity:1;scale:1.05}}" +
@@ -74,6 +78,23 @@
   }, { threshold: 0.4 }) : null;
   function watch(e) { if (seen) seen.observe(e); else e.classList.add("on"); }
 
+  function halo(box, img) {
+    if (box.__halo) return;
+    var h = box.__halo = el("div", "lx-halo", ""), up = box.parentElement;
+    if (getComputedStyle(up).position === "static") up.style.position = "relative";
+    if (getComputedStyle(box).position === "static") box.style.position = "relative";
+    box.style.zIndex = 1;
+    up.insertBefore(h, box);
+    function fit() {
+      h.style.backgroundImage = 'url("' + (img.currentSrc || img.src) + '")';
+      h.style.left = box.offsetLeft + "px"; h.style.top = box.offsetTop + "px";
+      h.style.width = box.offsetWidth + "px"; h.style.height = box.offsetHeight + "px";
+    }
+    img.addEventListener("load", fit); addEventListener("resize", fit);
+    if (window.ResizeObserver) { var ro = new ResizeObserver(fit); ro.observe(box); ro.observe(up); }
+    fit();
+  }
+
   function mount() {
     if (coaching) {
       var wrap = document.querySelector("#p-home .ln-wrap");
@@ -90,8 +111,10 @@
         [].forEach.call(n.parentElement.children, function (c) { if (c !== n) c.classList.add("lx-off"); });
         n = n.parentElement; n.classList.add("lx-bare");
       }
-      n.classList.add("lx-photo");
+      n.classList.add("lx-photo"); halo(n, pic);
     }
+    var hero = vsl && document.querySelector('img[src*="omar-hero"]');
+    if (hero) { hero.classList.add("lx-melt"); halo(hero, hero); }
     var h1 = home && document.querySelector("h1"), logo = h1 && h1.parentElement.querySelector("img");
     if (logo) { logo.classList.add("lx-logo"); h1.parentElement.classList.add("lx-top"); }
     /* stats close the "about" text */
