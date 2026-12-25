@@ -95,8 +95,10 @@
     var h1 = home && document.querySelector("h1"), logo = h1 && h1.parentElement.querySelector("img");
     if (logo) { logo.classList.add("lx-logo"); h1.parentElement.classList.add("lx-top"); }
     /* stats close the "about" text */
-    var h2 = document.querySelector("#about h2,.about h2");
-    if (h2 && !document.querySelector(".lx-stats")) { var s = stats(); h2.parentElement.appendChild(s); watch(s); }
+    var h2 = document.querySelector("#about h2,.about h2"), box = h2 && h2.parentElement;
+    /* on /vsl the heading sits outside .about: take the first block around the photo that holds it */
+    if (!box && vsl) { box = document.querySelector('img[src*="omar-hero"]'); while (box && !box.querySelector("h2")) box = box.parentElement; }
+    if (box && !document.querySelector(".lx-stats")) { var s = stats(); box.appendChild(s); watch(s); }
     var contact = home && document.getElementById("contact");
     if (contact && !document.querySelector(".lx-way")) { var w = way(); contact.parentNode.insertBefore(w, contact); watch(w.querySelector("ol")); }
     if (vsl) [].forEach.call(document.querySelectorAll("h3"), function (h) { var p = h.parentElement; if (p.querySelector("ul") && !p.closest("#oaRes")) p.classList.add("lx-glass"); });
