@@ -23,7 +23,6 @@
     ".lx{box-sizing:border-box;max-width:520px;margin:30px auto 6px;text-align:center}.lx *{box-sizing:border-box}" +
     ".lx-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}" +
     ".lx-stat{border-radius:18px;padding:16px 6px 13px;" + glass + "}.lx-stat b{display:block;font-size:34px;line-height:1.15;font-weight:900;font-variant-numeric:tabular-nums;direction:ltr;background:linear-gradient(100deg," + RED + "," + ORANGE + " 50%," + AMBER + ");-webkit-background-clip:text;background-clip:text;color:transparent}.lx-stat span{display:block;margin-top:3px;font-size:12.5px;line-height:1.5;font-weight:700;color:#d9d5d0}" +
-    ".lx-sub{max-width:420px;margin:2px auto 14px!important;padding:0 16px;text-align:center;font-size:14.5px;line-height:1.9;color:#bdb8b2}" +
     ".lx-h{font-size:27px;font-weight:900;color:#fff;margin:0 0 20px;line-height:1.5}" +
     ".lx-way{padding:0 18px;margin-top:56px;margin-bottom:40px}" +
     ".lx-steps{position:relative;list-style:none;margin:0;padding:0;text-align:start}" +
@@ -90,10 +89,6 @@
     while (up && up !== document.body && !up.querySelector("h2")) up = up.parentElement;
     var h2 = document.querySelector("#about h2") || (up && up !== document.body && up.querySelector("h2"));
     if (h2 && !document.querySelector(".lx-stats")) { var s = stats(); h2.parentElement.appendChild(s); watch(s); }
-    var res = document.getElementById("oaRes");
-    if (res && !document.querySelector(".lx-res")) res.parentNode.insertBefore(el("p", "lx-sub lx-res", "دكاترة ومهندسين وطلبة وأصحاب شغل. ظروف مختلفة، وكل واحد ليه خطته."), res);
-    var ct = document.querySelector("#oaCert h2");
-    if (ct && !document.querySelector(".lx-cert")) ct.parentNode.insertBefore(el("p", "lx-sub lx-cert", "عشان كل خطوة تاخدها تبقى مبنية على علم، مش على كلام جيم."), ct.nextSibling);
     var contact = home && document.getElementById("contact");
     if (contact && !document.querySelector(".lx-way")) { var w = way(); contact.parentNode.insertBefore(w, contact); watch(w.querySelector("ol")); }
     if (vsl) [].forEach.call(document.querySelectorAll("h3"), function (h) { var p = h.parentElement; if (p.querySelector("ul") && !p.closest("#oaRes")) p.classList.add("lx-glass"); });
