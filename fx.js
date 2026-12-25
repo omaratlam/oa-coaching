@@ -40,18 +40,42 @@
     var bar = document.createElement("div"); bar.id = "oaBar";
     document.body.appendChild(glow); document.body.appendChild(bar);
 
-    /* held at its first frame until it scrolls into view, then played once and released */
-    var waiting = new WeakMap(), done = new WeakSet();
-    var io = new IntersectionObserver(function (list) {
-      list.filter(function (x) { return x.isIntersecting; })
-        .sort(function (a, b) { return a.boundingClientRect.top - b.boundingClientRect.top || (rtl() ? -1 : 1) * (a.boundingClientRect.left - b.boundingClientRect.left); })
-        .forEach(function (x, i) {
-          var el = x.target, a = waiting.get(el); io.unobserve(el); if (!a) return; waiting.delete(el);
-          a.effect.updateTiming({ delay: Math.min(i * 90, 720) }); a.play();
-          a.onfinish = function () { a.cancel(); };
-          if (el.classList.contains("oaRule")) el.classList.add("oaDrawn");
-        });
-    }, { threshold: 0 });
+    /* everything fades in when it enters the screen and fades back out when it leaves, in both scroll directions */
+    var waiting = new WeakSet(), done = new WeakSet(), items = [], queuedCheck = 0;
+    function pinned(el) { for (var e = el; e && e !== document.body; e = e.parentElement) { var p = getComputedStyle(e).position; if (p === "fixed" || p === "sticky") return true; } return false; }
+    function scroller(el) { return el.closest(".ln-body") || document.scrollingElement || document.documentElement; }
+    function show(it, delay) {
+      var el = it.el, was = it.a; it.on = true;
+      var a = el.animate(it.K.f(), { duration: it.K.d, delay: delay, easing: it.K.e, fill: "backwards" });
+      if (was) was.cancel(); it.a = a; a.onfinish = function () { a.cancel(); };
+      if (el.classList.contains("oaRule")) el.classList.add("oaDrawn");
+    }
+    function hide(it) {
+      var was = it.a; it.on = false;
+      it.a = it.el.animate(it.K.f().reverse(), { duration: 550, easing: "ease", fill: "forwards" });
+      if (was) was.cancel();
+      it.el.classList.remove("oaDrawn");
+    }
+    function check() {
+      queuedCheck = 0;
+      var H = window.innerHeight, lo = H * .9, hi = H * .08, coming = [], going = [];
+      items = items.filter(function (it) { return it.el.isConnected || it.on === false; });
+      items.forEach(function (it) {
+        var el = it.el; if (!el.isConnected || !el.offsetWidth || !el.offsetHeight) return;
+        var r = el.getBoundingClientRect(), sc = scroller(el), atTop = sc.scrollTop < 4, atEnd = sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 4;
+        if (it.on === true) {
+          if (!it.once && ((r.top > lo && !atEnd) || (r.bottom < hi && !atTop))) going.push(it);
+        } else if ((r.top < (atEnd ? H : lo)) && (r.bottom > (atTop ? 0 : hi + 60))) coming.push({ it: it, r: r });
+        else if (it.on === null) { it.on = false; it.a = el.animate(it.K.f(), { duration: it.K.d, fill: "both" }); it.a.pause(); it.a.currentTime = 0; }
+      });
+      going.forEach(hide);
+      coming.sort(function (a, b) { return a.r.top - b.r.top || (rtl() ? -1 : 1) * (a.r.left - b.r.left); })
+        .forEach(function (x, i) { show(x.it, Math.min(i * 70, 490)); });
+    }
+    function later() { if (!queuedCheck) queuedCheck = requestAnimationFrame(check); }
+    document.addEventListener("scroll", later, { capture: true, passive: true });
+    window.addEventListener("resize", later);
+    setInterval(later, 400);
     function prep(el, K) {
       if (done.has(el)) return; if (el.closest(SKIP)) return;
       if (!el.offsetWidth || !el.offsetHeight) return;
@@ -59,8 +83,9 @@
       /* one movement per block: nothing inside an arriving card moves on its own, except list lines */
       if (K.k === "text" && el.tagName !== "LI" && el.parentElement.closest(".lx-stat,.lx-step,.lx-in,.ln-card,.ln-cover,.fl-card,.fl-row,.vd-card,.ln-ex,.ln-fd,.ln-story,#contact a,a[href^='tel:']")) return;
       if (K.k === "head" && el.tagName === "H2" && !el.closest("a,.ln-card") && getComputedStyle(el).textAlign === "center") el.classList.add("oaRule");
-      var a = el.animate(K.f(), { duration: K.d, easing: K.e, fill: "backwards" });
-      a.pause(); a.currentTime = 0; waiting.set(el, a); io.observe(el);
+      /* fixed bars and form labels arrive once and stay */
+      items.push({ el: el, K: K, on: null, a: null, once: el.tagName === "LABEL" || !!el.closest(".ln-nav,.ln-top") || pinned(el) });
+      waiting.add(el); later();
     }
     var late = performance.now() > 5000; /* slow connection: never re-hide what is already being read */
     var first = true;
@@ -117,7 +142,7 @@
       setTimeout(function () {
         var n = 0;
         [].forEach.call(document.querySelectorAll(".ln-card,.ln-cover,.ln-h,.fl-card,.fl-row,.vd-card,.ln-ex,.ln-fd,.ln-ov"), function (el) {
-          var r = el.getBoundingClientRect(); if (!r.height || r.top > window.innerHeight || r.bottom < 0 || waiting.has(el)) return;
+          var r = el.getBoundingClientRect(); if (!r.height || r.top > window.innerHeight || r.bottom < 0 || !done.has(el)) return;
           el.animate([{ translate: "0 32px", scale: ".96", opacity: 0 }, { translate: "0 0", scale: "1", opacity: 1 }], { duration: 600, delay: Math.min(n++ * 70, 500), easing: OUT, fill: "backwards" });
         });
       }, 30);
