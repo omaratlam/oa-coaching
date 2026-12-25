@@ -35,7 +35,7 @@
   function el(tag, cls, html) { var e = document.createElement(tag); e.className = cls; e.innerHTML = html; return e; }
 
   function stats() {
-    return el("div", "lx lx-stats", [["6", "+", "سنوات خبرة"], ["8", "", "شهادات معتمدة"]].map(function (s) {
+    return el("div", "lx lx-stats", [["6", "+", "سنوات خبرة"], ["9", "", "شهادات معتمدة"]].map(function (s) {
       return '<div class="lx-stat"><b data-n="' + s[0] + '" data-s="' + s[1] + '">' + s[0] + s[1] + "</b><span>" + s[2] + "</span></div>";
     }).join(""));
   }

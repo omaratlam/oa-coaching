@@ -206,9 +206,12 @@
     if (h && !document.getElementById("oaAbout")) {
       var sec = h.parentElement, box = document.createElement("div"); box.id = "oaAbout"; box.dir = "auto";
       box.style.cssText = "max-width:560px;margin:0 auto;text-align:center";
-      var T = ["أنا عمر عتلم، مدرب لياقة بدنية معتمد بخبرة أكتر من 6 سنوات. حاصل على شهادات تدريب وتغذية عالمية معتمدة زي NASM (National Academy of Sports Medicine) وAACME (American Association of Continuing Medical Education)، وشغلي كله قائم على أسس علمية وخطط متصممة حسب احتياج كل شخص.", "اشتغلت مع ناس كتير، وساعدتهم يغيّروا شكل جسمهم ويحسّنوا صحتهم ببرامج تدريب وتغذية عملية، قابلة للتنفيذ، ونتائجها حقيقية.", "تركيزي دايمًا إنك تلتزم، وتفهم اللي بتعمله، وتمشي بخطة واضحة توصّلك لهدفك."];
+      var T = ["أنا عمر عتلم، مدرب لياقة بدنية معتمد بخبرة أكتر من 6 سنوات. حاصل على شهادات تدريب وتغذية عالمية معتمدة زي:", "اشتغلت مع ناس كتير، وساعدتهم يغيّروا شكل جسمهم ويحسّنوا صحتهم ببرامج تدريب وتغذية عملية، قابلة للتنفيذ، ونتائجها حقيقية.", "تركيزي دايمًا إنك تلتزم، وتفهم اللي بتعمله، وتمشي بخطة واضحة توصّلك لهدفك."];
       var html = vsl ? "" : '<h2 style="color:#fff;font-size:26px;font-weight:900;margin:0 0 14px">مين عمر عتلم؟</h2>';
-      box.innerHTML = html + T.map(function (t) { return '<p style="color:#cbd5e1;font-size:15px;line-height:1.9;margin:0 0 10px">' + t + "</p>"; }).join("");
+      var P = function (t) { return '<p style="color:#cbd5e1;font-size:15px;line-height:1.9;margin:0 0 10px;text-wrap:balance">' + t + "</p>"; };
+      /* each academy on its own: short name, then the full name on one line */
+      var ORG = function (a, b) { return '<div dir="ltr" style="margin:0 0 10px;text-align:center;white-space:nowrap;line-height:1.6"><strong style="display:block;color:#fff;font-size:17px">' + a + '</strong><span style="display:block;color:#cbd5e1;font-size:min(13px,3.3vw)">' + b + "</span></div>"; };
+      box.innerHTML = html + P(T[0]) + ORG("NASM", "National Academy of Sports Medicine") + ORG("AACME", "American Association of Continuing Medical Education") + P("وشغلي كله قائم على أسس علمية وخطط متصممة حسب احتياج كل شخص.") + T.slice(1).map(P).join("");
       [].forEach.call(sec.querySelectorAll("p"), function (p) {
         var out = !vsl && /^(\+6)$/.test(p.textContent.trim()) ? p.parentElement : p;
         out.style.setProperty("display", "none", "important");
