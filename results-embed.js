@@ -361,7 +361,7 @@ main [class*="bg-secondary"]{background-color:#0a0a0a!important}
 /* Certificates section (both pages), after the results section */
 (function () {
   var BASE = ((document.currentScript && document.currentScript.src) || "").replace(/[^\/]*$/, "") || "https://omaratlam.github.io/oa-coaching/";
-  var N = 8, tries = 0;
+  var N = 9, tries = 0;
   var CSS = "#oaCert{direction:rtl;max-width:560px;margin:28px auto 8px;padding:0 4px;text-align:center}#oaCert h2{font-size:26px;font-weight:900;color:#fff;margin:0 0 14px}#oaCert h2 span{color:#facc15}" +
     "#oaCert .tr{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;padding:6px 7% 14px;scrollbar-width:none}#oaCert .tr::-webkit-scrollbar{display:none}" +
     "#oaCert .cc{flex:0 0 86%;scroll-snap-align:center;background:#fff;border:1px solid #262a38;border-top:3px solid #dc1010;border-radius:16px;overflow:hidden;display:flex;align-items:center;justify-content:center;aspect-ratio:4/3;box-shadow:0 0 14px rgba(220,16,16,.18),0 12px 30px rgba(0,0,0,.5)}#oaCert .cc img{display:block;width:100%;height:100%;object-fit:contain;margin:0;max-width:none;border:0;border-radius:0}" +
