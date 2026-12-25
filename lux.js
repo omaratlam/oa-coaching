@@ -11,10 +11,10 @@
     ".lx-bare{border:0!important;box-shadow:none!important;outline:0!important;background:none!important}" +
     ".lx-off,.lx-bare::before,.lx-bare::after{display:none!important}" +
     /* his photo: only the outer rim dissolves, into a soft blur of its own colours */
-    ".lx-melt{border:0!important;box-shadow:none!important;border-radius:0!important;-webkit-mask-image:linear-gradient(90deg,transparent,rgba(0,0,0,.55) 6%,#000 15%,#000 85%,rgba(0,0,0,.55) 94%,transparent),linear-gradient(180deg,transparent,rgba(0,0,0,.55) 5%,#000 14%,#000 87%,rgba(0,0,0,.55) 94%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,rgba(0,0,0,.55) 6%,#000 15%,#000 85%,rgba(0,0,0,.55) 94%,transparent),linear-gradient(180deg,transparent,rgba(0,0,0,.55) 5%,#000 14%,#000 87%,rgba(0,0,0,.55) 94%,transparent);mask-composite:intersect}" +
+    ".lx-melt{border:0!important;box-shadow:none!important;border-radius:0!important;-webkit-mask-image:linear-gradient(90deg,transparent,rgba(0,0,0,.55) 6%,#000 15%,#000 85%,rgba(0,0,0,.55) 94%,transparent),linear-gradient(180deg,transparent,rgba(0,0,0,.55) 5%,#000 17%,#000 76%,rgba(0,0,0,.5) 90%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,rgba(0,0,0,.55) 6%,#000 15%,#000 85%,rgba(0,0,0,.55) 94%,transparent),linear-gradient(180deg,transparent,rgba(0,0,0,.55) 5%,#000 17%,#000 76%,rgba(0,0,0,.5) 90%,transparent);mask-composite:intersect}" +
     ".lx-photo{overflow:visible!important}" +
     "#about::before,#about::after{content:none!important}" +
-    ".lx-halo{position:absolute;z-index:0;pointer-events:none;background-size:cover;background-position:center;border-radius:42px;filter:blur(30px) saturate(1.15);opacity:.72}" +
+    ".lx-halo{position:absolute;z-index:-1;pointer-events:none}" +
     ".lx-logo{filter:none!important;box-shadow:none!important}.lx-top{position:relative;isolation:isolate}.lx-top::before{content:'';position:absolute;z-index:-1;left:50%;top:-20px;width:320px;height:240px;margin-left:-160px;pointer-events:none;background:radial-gradient(closest-side,rgba(255,150,0,.26),transparent)}" +
     "nav:not(.oaOpen){border-color:transparent!important;box-shadow:none!important}" +
     "@keyframes lxBreathe{from{opacity:.65;scale:.96}to{opacity:1;scale:1.05}}" +
@@ -82,13 +82,21 @@
     if (box.__halo) return;
     var h = box.__halo = el("div", "lx-halo", ""), up = box.parentElement;
     if (getComputedStyle(up).position === "static") up.style.position = "relative";
-    if (getComputedStyle(box).position === "static") box.style.position = "relative";
-    box.style.zIndex = 1;
+    up.style.isolation = "isolate";
+    box.style.setProperty("margin-bottom", "58px", "important");
     up.insertBefore(h, box);
+    /* the photo's own backdrop carries on to the screen edges: yellow, then orange and the shirt's red */
     function fit() {
-      h.style.backgroundImage = 'url("' + (img.currentSrc || img.src) + '")';
-      h.style.left = box.offsetLeft + "px"; h.style.top = box.offsetTop + "px";
-      h.style.width = box.offsetWidth + "px"; h.style.height = box.offsetHeight + "px";
+      var vw = document.documentElement.clientWidth, H = box.offsetHeight, w = Math.min(vw, Math.round(box.offsetWidth * 1.9));
+      var left = 0, n = box; while (n) { left += n.offsetLeft; n = n.offsetParent; }
+      var x = w < vw ? (w - box.offsetWidth) / 2 : left;
+      h.style.left = (box.offsetLeft - x) + "px"; h.style.top = (box.offsetTop - 30) + "px";
+      h.style.width = w + "px"; h.style.height = (H + 130) + "px";
+      var Y = "rgba(253,176,0,", at = function (n) { return Math.round(n) + "px"; };
+      h.style.background = "linear-gradient(180deg,rgba(190,40,8,0) 0,rgba(196,48,6,.4) 20px,rgba(232,92,0,.82) 40px,#fa9200 60px," + Y + "1) 92px," + Y + "1) " + at(H * .72) +
+        ",#fc9a00 " + at(H * .86) + ",#f67205 " + at(H * .96) + ",rgba(234,70,8,.85) " + at(H + 40) + ",rgba(214,34,14,.55) " + at(H + 68) + ",rgba(190,20,14,.22) " + at(H + 100) + ",rgba(180,16,14,0) 100%)";
+      var side = w < vw ? "linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent)" : "none";
+      h.style.webkitMaskImage = side; h.style.maskImage = side;
     }
     img.addEventListener("load", fit); addEventListener("resize", fit);
     if (window.ResizeObserver) { var ro = new ResizeObserver(fit); ro.observe(box); ro.observe(up); }
