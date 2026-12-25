@@ -7,14 +7,6 @@
 
   var glass = "border:1px solid transparent!important;background:linear-gradient(168deg,#17161a,#0e0e11 70%) padding-box,linear-gradient(155deg,rgba(224,20,15,.75),rgba(255,176,0,.3) 34%,rgba(255,255,255,.07) 62%,rgba(255,106,0,.35)) border-box!important";
   var css =
-    /* light behind the photo and the logo, in the two logo colours */
-    ".lx-bare{border:0!important;box-shadow:none!important;outline:0!important;background:none!important}" +
-    ".lx-off,.lx-bare::before,.lx-bare::after{display:none!important}" +
-    /* his photo: only the outer rim dissolves, into a soft blur of its own colours */
-    ".lx-melt{border:0!important;box-shadow:none!important;border-radius:0!important;-webkit-mask-image:linear-gradient(90deg,transparent,rgba(0,0,0,.55) 6%,#000 15%,#000 85%,rgba(0,0,0,.55) 94%,transparent),linear-gradient(180deg,transparent,rgba(0,0,0,.55) 5%,#000 17%,#000 76%,rgba(0,0,0,.5) 90%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,rgba(0,0,0,.55) 6%,#000 15%,#000 85%,rgba(0,0,0,.55) 94%,transparent),linear-gradient(180deg,transparent,rgba(0,0,0,.55) 5%,#000 17%,#000 76%,rgba(0,0,0,.5) 90%,transparent);mask-composite:intersect}" +
-    ".lx-photo{overflow:visible!important}" +
-    "#about::before,#about::after{content:none!important}" +
-    ".lx-halo{position:absolute;z-index:-1;pointer-events:none}" +
     ".lx-logo{filter:none!important;box-shadow:none!important}.lx-top{position:relative;isolation:isolate}.lx-top::before{content:'';position:absolute;z-index:-1;left:50%;top:-20px;width:320px;height:240px;margin-left:-160px;pointer-events:none;background:radial-gradient(closest-side,rgba(255,150,0,.26),transparent)}" +
     "nav:not(.oaOpen){border-color:transparent!important;box-shadow:none!important}" +
     "@keyframes lxBreathe{from{opacity:.65;scale:.96}to{opacity:1;scale:1.05}}" +
@@ -78,31 +70,6 @@
   }, { threshold: 0.4 }) : null;
   function watch(e) { if (seen) seen.observe(e); else e.classList.add("on"); }
 
-  function halo(box, img) {
-    if (box.__halo) return;
-    var h = box.__halo = el("div", "lx-halo", ""), up = box.parentElement;
-    if (getComputedStyle(up).position === "static") up.style.position = "relative";
-    up.style.isolation = "isolate";
-    box.style.setProperty("margin-bottom", "58px", "important");
-    up.insertBefore(h, box);
-    /* the photo's own backdrop carries on to the screen edges: yellow, then orange and the shirt's red */
-    function fit() {
-      var vw = document.documentElement.clientWidth, H = box.offsetHeight, w = Math.min(vw, Math.round(box.offsetWidth * 1.9));
-      var left = 0, n = box; while (n) { left += n.offsetLeft; n = n.offsetParent; }
-      var x = w < vw ? (w - box.offsetWidth) / 2 : left;
-      h.style.left = (box.offsetLeft - x) + "px"; h.style.top = (box.offsetTop - 30) + "px";
-      h.style.width = w + "px"; h.style.height = (H + 130) + "px";
-      var Y = "rgba(253,176,0,", at = function (n) { return Math.round(n) + "px"; };
-      h.style.background = "linear-gradient(180deg,rgba(190,40,8,0) 0,rgba(196,48,6,.4) 20px,rgba(232,92,0,.82) 40px,#fa9200 60px," + Y + "1) 92px," + Y + "1) " + at(H * .72) +
-        ",#fc9a00 " + at(H * .86) + ",#f67205 " + at(H * .96) + ",rgba(234,70,8,.85) " + at(H + 40) + ",rgba(214,34,14,.55) " + at(H + 68) + ",rgba(190,20,14,.22) " + at(H + 100) + ",rgba(180,16,14,0) 100%)";
-      var side = w < vw ? "linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent)" : "none";
-      h.style.webkitMaskImage = side; h.style.maskImage = side;
-    }
-    img.addEventListener("load", fit); addEventListener("resize", fit);
-    if (window.ResizeObserver) { var ro = new ResizeObserver(fit); ro.observe(box); ro.observe(up); }
-    fit();
-  }
-
   function mount() {
     if (coaching) {
       var wrap = document.querySelector("#p-home .ln-wrap");
@@ -110,19 +77,6 @@
       return;
     }
     [].forEach.call(document.querySelectorAll("#contact a h3"), function (h) { h.closest("a").classList.add("lx-card"); });
-    /* home photo: drop its frame and decorations so it melts into the page */
-    var pic = home && document.querySelector("#about img");
-    if (pic) {
-      pic.classList.add("lx-melt");
-      var n = pic;
-      while (n.parentElement && n.parentElement.id !== "about" && !n.parentElement.textContent.trim() && n.parentElement.querySelectorAll("img").length === 1) {
-        [].forEach.call(n.parentElement.children, function (c) { if (c !== n) c.classList.add("lx-off"); });
-        n = n.parentElement; n.classList.add("lx-bare");
-      }
-      n.classList.add("lx-photo"); halo(n, pic);
-    }
-    var hero = vsl && document.querySelector('img[src*="omar-hero"]');
-    if (hero) { hero.classList.add("lx-melt"); halo(hero, hero); }
     var h1 = home && document.querySelector("h1"), logo = h1 && h1.parentElement.querySelector("img");
     if (logo) { logo.classList.add("lx-logo"); h1.parentElement.classList.add("lx-top"); }
     /* stats close the "about" text */

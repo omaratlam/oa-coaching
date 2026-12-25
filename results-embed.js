@@ -525,6 +525,29 @@ main [class*="bg-secondary"]{background-color:#0a0a0a!important}
   }
   window.addEventListener("scroll", place, { passive: true }); setInterval(place, 600);
 })();
+/* /vsl photo: same frame as the home page photo */
+(function () {
+  if (!/\/vsl/.test(location.pathname)) return;
+  var st = document.createElement("style");
+  st.textContent = ".oaFrame{position:relative;isolation:isolate;margin:16px 6px 34px}" +
+    ".oaFrame .oaPh{position:relative;z-index:1;aspect-ratio:4/5;border-radius:16px;overflow:hidden;box-shadow:0 25px 50px -12px rgba(236,19,19,.2)}" +
+    ".oaFrame .oaPh img{display:block;width:100%!important;height:100%!important;max-width:none!important;margin:0!important;border:0!important;border-radius:0!important;object-fit:cover}" +
+    ".oaFrame .oaPh::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,rgba(10,10,10,.6),transparent 50%)}" +
+    ".oaFrame>i{position:absolute;z-index:0;pointer-events:none}" +
+    ".oaFrame .f1{left:24px;top:24px;width:100%;height:100%;box-sizing:border-box;border:2px solid rgba(236,19,19,.5);border-radius:16px}" +
+    ".oaFrame .f2{left:-16px;top:-16px;width:96px;height:96px;box-sizing:border-box;border:2px solid #ec1313;border-radius:50%;opacity:.5}" +
+    ".oaFrame .f3{left:-32px;bottom:40px;width:64px;height:64px;border-radius:50%;background:rgba(236,19,19,.2);filter:blur(24px);z-index:2}";
+  document.head.appendChild(st);
+  function frame() {
+    var img = document.querySelector('.about img[src*="omar-hero"]');
+    if (!img || img.closest(".oaFrame")) return;
+    var box = document.createElement("div"); box.className = "oaFrame";
+    var ph = document.createElement("div"); ph.className = "oaPh";
+    img.parentNode.insertBefore(box, img); ph.appendChild(img); box.appendChild(ph);
+    ["f1", "f2", "f3"].forEach(function (c) { var i = document.createElement("i"); i.className = c; box.appendChild(i); });
+  }
+  frame(); var n = 0, t = setInterval(function () { frame(); if (++n > 20) clearInterval(t); }, 500);
+})();
 /* brand finish and the extra blocks */
 (function () {
   if (/coaching/.test(location.pathname)) return;
