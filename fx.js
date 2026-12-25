@@ -14,7 +14,7 @@
     { k: "head", s: "h1,h2,.ln-h", d: 900, e: OUT, f: function () { return [{ clipPath: rtl() ? "inset(-20% 0 -20% 100%)" : "inset(-20% 100% -20% 0)", translate: "0 14px", opacity: .2 }, { clipPath: "inset(-20% 0 -20% 0)", translate: "0 0", opacity: 1 }]; } },
     { k: "photo", s: ".oaFrame,.ln-hero img", d: 1100, e: OUT, f: function () { return [{ clipPath: "inset(18% 10% 18% 10% round 28px)", scale: "1.08", opacity: 0 }, { clipPath: "inset(-8% -8% -8% -8% round 0px)", scale: "1", opacity: 1 }]; } },
     { k: "icon", s: SOC.split(",").map(function (x) { return "a" + x; }).join(",") + ",.ln-tab,.ln-nav button,.fl-ic", d: 650, e: POP, f: function () { return [{ scale: ".3", translate: "0 18px", opacity: 0 }, { scale: "1", translate: "0 0", opacity: 1 }]; } },
-    { k: "card", s: ".plan,.offer,.cta-box,#oaFaq>div,.ln-card,.ln-cover,.fl-card,.fl-row,.vd-card,.ln-ex,.ln-fd,.ln-story,a[href^='tel:'],#contact a[href*='wa.me'],h3~div[dir=ltr]", d: 800, e: OUT, f: function () { return [{ translate: "0 44px", scale: ".94", opacity: 0 }, { translate: "0 0", scale: "1", opacity: 1 }]; } },
+    { k: "card", s: ".plan,.offer,.cta-box,#oaFaq>div,.ln-card,.ln-cover,.lx-stat,.lx-step,.lx-in,.fl-card,.fl-row,.vd-card,.ln-ex,.ln-fd,.ln-story,a[href^='tel:'],#contact a[href*='wa.me'],h3~div[dir=ltr]", d: 800, e: OUT, f: function () { return [{ translate: "0 44px", scale: ".94", opacity: 0 }, { translate: "0 0", scale: "1", opacity: 1 }]; } },
     { k: "side", s: "#oaRes,#oaCert .tr", d: 1000, e: OUT, f: function () { return [{ translate: (rtl() ? "-70px" : "70px") + " 0", opacity: 0 }, { translate: "0 0", opacity: 1 }]; } },
     { k: "text", s: "p,li,label,.ln-l", d: 800, e: OUT, f: function () { return [{ translate: "0 22px", filter: "blur(7px)", opacity: 0 }, { translate: "0 0", filter: "blur(0px)", opacity: 1 }]; } }
   ];
@@ -57,7 +57,7 @@
       if (!el.offsetWidth || !el.offsetHeight) return;
       done.add(el);
       /* one movement per block: nothing inside an arriving card moves on its own, except list lines */
-      if (K.k === "text" && el.tagName !== "LI" && el.parentElement.closest(".ln-card,.ln-cover,.fl-card,.fl-row,.vd-card,.ln-ex,.ln-fd,.ln-story,#contact a,a[href^='tel:']")) return;
+      if (K.k === "text" && el.tagName !== "LI" && el.parentElement.closest(".lx-stat,.lx-step,.lx-in,.ln-card,.ln-cover,.fl-card,.fl-row,.vd-card,.ln-ex,.ln-fd,.ln-story,#contact a,a[href^='tel:']")) return;
       if (K.k === "head" && el.tagName === "H2" && !el.closest("a,.ln-card") && getComputedStyle(el).textAlign === "center") el.classList.add("oaRule");
       var a = el.animate(K.f(), { duration: K.d, easing: K.e, fill: "backwards" });
       a.pause(); a.currentTime = 0; waiting.set(el, a); io.observe(el);
