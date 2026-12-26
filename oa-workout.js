@@ -2,7 +2,7 @@
 (function(){
 if (typeof window.renderWorkout !== 'function' || window.__oaw) return;
 window.__oaw = 1;
-var BASE = 'https://omaratlam.github.io/oa-coaching/files/workout/';
+var LOGO_URL = 'https://omaratlam.github.io/oa-coaching/oa-logo.png';
 var VIEW = 'grid';
 var old = window.renderWorkout;
 
@@ -28,14 +28,26 @@ function kind(day){
   if (total) for (var x in g) if (g[x] / total >= 0.6) return x;
   return 'general';
 }
-/* until a cover picture is in place the card shows the brand gradient behind it */
-function img(k){ return '<img src="' + BASE + k + '.jpg" alt="" onerror="this.style.visibility=\'hidden\'">'; }
+/* cover = his logo with the day's name under it, so any day in any program gets one */
+var NAMES = [['anterior|انتيريور|أنتيريور','Anterior'],['posterior|بوستيريور','Posterior'],['push|بوش|دفع','Push'],['pull|بول(?![ي])|سحب','Pull'],
+  ['upper|أبر|ابر|علوي','Upper'],['lower|لوور|سفلي','Lower'],['full ?body|فل ?بودي','Full Body'],['leg|ليج|رجل','Leg'],['chest|صدر','Chest'],
+  ['back|ضهر|ظهر','Back'],['shoulder|كتف','Shoulders'],['arm|دراع|ذراع','Arms'],['core|abs|بطن','Core'],['cardio|كارديو','Cardio']];
+var KIND = { push:'Push Day', pull:'Pull Day', legs:'Leg Day' };
+function label(day){
+  var texts = [day.titleEn, day.title, day.subtitle];
+  for (var i = 0; i < texts.length; i++) {
+    var t = String(texts[i] || '').toLowerCase(), hit = [];
+    NAMES.forEach(function(n){ var m = t.match(new RegExp(n[0])); if (m) hit.push([m.index, n[1]]); });
+    if (hit.length) return hit.sort(function(a, b){ return a[0] - b[0]; }).slice(0, 2).map(function(h){ return h[1]; }).join(' & ') + ' Day';
+  }
+  return KIND[kind(day)] || title(day);
+}
+function cover(text){ return '<i class="oaw-art"><img src="' + LOGO_URL + '" alt="OA"><b dir="auto">' + esc(text) + '</b></i>'; }
 
 function grid(days){
-  return '<div class="oaw-hero">' + img('general') + '<h2>' + L('برنامج التمرين','Workout Program') + '</h2></div>' +
+  return '<div class="oaw-hero">' + cover('Workout Days') + '</div>' +
     '<div class="oaw-grid">' + days.map(function(d, i){
-      return '<button type="button" class="oaw-tile" onclick="oawDay(' + i + ')">' + img(kind(d)) + '<span>' + esc(title(d)) +
-        '<small>' + (d.subtitle ? esc(d.subtitle) + ' | ' : '') + (d.exercises || []).length + ' ' + L('تمارين','exercises') + '</small></span></button>';
+      return '<button type="button" class="oaw-tile" onclick="oawDay(' + i + ')">' + cover(label(d)) + '<small><bdi>' + esc(title(d)) + '</bdi> | ' + (d.exercises || []).length + ' ' + L('تمارين','exercises') + '</small></button>';
     }).join('') + '</div>';
 }
 function dayView(days){
@@ -46,7 +58,7 @@ function dayView(days){
   var head = box.content.querySelector('.bpd'), acts = head && head.querySelector('.bpb');
   if (acts) { acts.style.margin = '0 0 10px'; head.replaceWith(acts); }
   return '<button type="button" class="oaw-back" onclick="oawGrid()">' + L('→ كل الأيام','← All days') + '</button>' +
-    '<div class="oaw-hero" style="border-radius:24px">' + img(kind(day)) + '<h2>' + esc(title(day)) + '</h2></div>' + box.innerHTML;
+    '<div class="oaw-hero" style="border-radius:24px">' + cover(label(day)) + '</div>' + box.innerHTML;
 }
 window.renderWorkout = function(){
   var days = (DATA.training && DATA.training.days) ? DATA.training.days : [];
@@ -60,19 +72,18 @@ window.oawGrid = function(){ VIEW = 'grid'; render(); top(); };
 /* a tap on the bottom bar always starts from the day cards */
 document.addEventListener('click', function(e){ if (e.target && e.target.closest && e.target.closest('.bnav')) VIEW = 'grid'; }, true);
 
-var g = 'background:radial-gradient(120% 90% at 50% 15%,#ff7a1a 0,#c4161c 38%,#141416 75%)';
+var g = 'background:repeating-radial-gradient(circle at 50% 36%,transparent 0 27px,rgba(255,255,255,.045) 27px 28px),radial-gradient(90% 75% at 50% 30%,#4a0d10 0,#1a0a0c 55%,#09090a 100%)';
 var st = document.createElement('style');
 st.textContent =
-'.oaw-hero{position:relative;border-radius:0 0 30px 30px;overflow:hidden;margin:0 0 14px;' + g + ';aspect-ratio:16/10}' +
-'.oaw-hero img{width:100%;height:100%;object-fit:cover;object-position:50% 20%;display:block}' +
-'.oaw-hero:after,.oaw-tile:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 45%,rgba(0,0,0,.88))}' +
-'.oaw-hero h2{position:absolute;z-index:1;inset-inline:18px;bottom:14px;margin:0;color:#fff;font-size:28px;font-weight:900}' +
+'.oaw-hero{border-radius:0 0 30px 30px;overflow:hidden;margin:0 0 14px;height:190px;' + g + '}' +
 '.oaw-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}' +
-'.oaw-tile{position:relative;border:0;padding:0;border-radius:24px;overflow:hidden;aspect-ratio:1;' + g + ';cursor:pointer;transition:transform .15s}' +
+'.oaw-tile{display:flex;flex-direction:column;min-width:0;border:1px solid rgba(225,29,29,.35);padding:0 8px 10px;border-radius:24px;overflow:hidden;min-height:168px;color:#fff;font-family:inherit;' + g + ';cursor:pointer;transition:transform .15s}' +
 '.oaw-tile:active{transform:scale(.96)}' +
-'.oaw-tile img{width:100%;height:100%;object-fit:cover;display:block}' +
-'.oaw-tile span{position:absolute;z-index:1;inset-inline:13px;bottom:11px;color:#fff;font-weight:900;font-size:17px;text-align:start;line-height:1.25}' +
-'.oaw-tile small{display:block;font-size:11px;font-weight:600;opacity:.75}' +
+'.oaw-art{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;font-style:normal;color:#fff;height:100%;padding:14px 4px 8px;box-sizing:border-box}' +
+'.oaw-art img{width:64px;height:auto;display:block}' +
+'.oaw-art b{font-size:18px;font-weight:900;line-height:1.2;text-align:center}' +
+'.oaw-hero .oaw-art img{width:108px}.oaw-hero .oaw-art b{font-size:28px}' +
+'.oaw-tile small{display:block;font-size:11px;font-weight:600;opacity:.65;text-align:center;line-height:1.4}' +
 '.oaw-back{background:none;border:0;color:inherit;font:inherit;font-weight:800;padding:4px 0 10px;cursor:pointer}' +
 '.bpv .pl{background:#e11d1d;color:#fff;box-shadow:0 4px 20px rgba(225,29,29,.45)}';
 document.head.appendChild(st);
