@@ -902,7 +902,7 @@ const DRAFT_FIELDS = {
   pkg:["الباقة",""], start:["بداية الاشتراك",""], end:["نهاية الاشتراك",""], freeze:["الفريز",0], paid:["المبلغ المدفوع",""], cur:["العملة","EGP"], reqForm:["الفورم المطلوب",""],
   msg:["رسالة الكوتش",""], notes:["الملاحظات",""], cal:["السعرات",{ adj:0, act:1.4, goal:"Loss Weight", delta:350, prot:2.2, fat:0.9 }],
   dayNames:["أسماء الأيام",["","","","","",""]], days:["التمارين",EMPTY6],
-  mealSubs:["أسماء الوجبات",["(قبل التمرين)","(الفطار)","(سناك)","(الغداء)","(سناك)","(العشاء)"]], oneMeals:["Diet Plan",EMPTY6], meals:["دايت High Carb",EMPTY6], modMeals:["دايت Mod Carb",EMPTY6], restMeals:["دايت Low Carb",EMPTY6]
+  mealSubs:["أسماء الوجبات",["(قبل التمرين)","(الفطار)","(سناك)","(الغداء)","(سناك)","(العشاء)"]], oneMeals:["Diet Plan",EMPTY6], meals:["دايت High Carb",EMPTY6], modMeals:["دايت Mod Carb",EMPTY6], restMeals:["دايت Low Carb",EMPTY6], art:["الصور",{}]
 };
 const SERVER = {};  // اللي العميل شايفه دلوقتي: code -> { field: json }
 const SYNCED = {};  // آخر حالة متفق عليها مع الشيت (المنشور + المسودة)
@@ -1595,6 +1595,103 @@ function bindVolCard(c, vol) {
   });
 }
 
+// ---------- صور التمرين والدايت ----------
+const ART_BASE = "https://omaratlam.github.io/oa-coaching/files/art/";
+const ART_FILES = ["push","pull","leg-day","upper-body","upper-limb","full-body","anterior","posterior","chest","back","shoulder","full-arm","chest-back","chest-tri","chest-bi","back-bi","back-tri","bi-tri","leg-core","shoulder-core","core-cardio","workout-plan","high-carb","mod-carb","low-carb","diet-plan","stronger","focus"];
+const ART_DIET = { one:"diet-plan", training:"high-carb", mod:"mod-carb", rest:"low-carb" };
+const ART_KEY = { one:"one", training:"high", mod:"mod", rest:"low" };
+let ART_MINE = null;  // الصور اللي رفعها الكوتش: [{id, data}]
+const artOk = v => /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(v || "");
+function artSrc(v) {
+  if (/^[a-z0-9-]+$/.test(v || "")) return ART_BASE + v + ".jpg";
+  const m = (ART_MINE || []).find(x => x.id === v);
+  return m && artOk(m.data) ? m.data : "";
+}
+async function loadArt() {
+  if (ART_MINE || !state.isLive) return;
+  const r = await apiPost("artList", {});
+  ART_MINE = (r && r.items) || [];
+}
+function artRowHtml(c, key, autoFile, title) {
+  const v = (c.art || {})[key], src = v ? artSrc(v) : (autoFile ? ART_BASE + autoFile + ".jpg" : "");
+  return `<div class="subcard row-between art-row" data-key="${key}" style="gap:10px;flex-wrap:nowrap">
+    <div class="row-start" style="min-width:0;gap:10px">
+      <span style="width:64px;height:64px;flex:0 0 64px;border-radius:12px;overflow:hidden;background:#111;color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800">${src ? `<img src="${src}" alt="" style="width:100%;height:100%;object-fit:cover">` : (v ? "…" : "تلقائي")}</span>
+      <div style="min-width:0"><div style="font-weight:800">${title}</div><div class="sub-muted" style="font-size:12px">${v ? "إنت اللي مختارها" : "تلقائي"}</div></div>
+    </div>
+    <button type="button" class="btn art-pick">تغيير الصورة</button>
+  </div>`;
+}
+function bindArtRow(c, box, rerender) {
+  const row = box.querySelector(".art-row"); if (!row) return;
+  const key = row.dataset.key;
+  row.querySelector(".art-pick").addEventListener("click", () => openArtPicker(c, key, rerender));
+  const v = (c.art || {})[key];
+  if (v && !artSrc(v) && !ART_MINE && state.isLive) loadArt().then(() => { if (row.isConnected) rerender(); }).catch(() => {});
+}
+function setArt(c, key, v, rerender) {
+  pushUndo("تغيير صورة");
+  const a = Object.assign({}, c.art);
+  if (v) a[key] = v; else delete a[key];
+  c.art = a; markDirty(); rerender();
+}
+// بنصغّر صورة الموبايل قبل ما تترفع
+function shrinkImage(file) {
+  return new Promise((ok, no) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onload = () => {
+      let size = 900, q = .85, out = "";
+      for (let i = 0; i < 12; i++) {
+        const k = Math.min(1, size / Math.max(img.width, img.height));
+        const cv = document.createElement("canvas");
+        cv.width = Math.round(img.width * k); cv.height = Math.round(img.height * k);
+        const g = cv.getContext("2d"); g.fillStyle = "#000"; g.fillRect(0, 0, cv.width, cv.height); g.drawImage(img, 0, 0, cv.width, cv.height);
+        out = cv.toDataURL("image/jpeg", q);
+        if (out.length <= 170000) break;
+        if (q > .6) q -= .1; else size = Math.round(size * .85);
+      }
+      URL.revokeObjectURL(url); out.length <= 170000 ? ok(out) : no(new Error("big"));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); no(new Error("type")); };
+    img.src = url;
+  });
+}
+function openArtPicker(c, key, rerender) {
+  const m = document.createElement("div");
+  m.className = "modal-bg"; m.setAttribute("role", "dialog"); m.setAttribute("aria-modal", "true");
+  const tile = (v, inner) => `<button type="button" data-v="${v}" style="aspect-ratio:1;padding:0;border-radius:12px;overflow:hidden;cursor:pointer;background:#111;color:#fff;font-family:inherit;font-weight:800;border:2px solid ${((c.art || {})[key] || "") === v ? "var(--gold)" : "transparent"}">${inner}</button>`;
+  const img = src => `<img loading="lazy" src="${src}" alt="" style="width:100%;height:100%;object-fit:cover;display:block">`;
+  const close = () => m.remove();
+  const draw = () => {
+    m.innerHTML = `<div class="modal-box stack" style="gap:10px;max-height:85vh;overflow:auto">
+      <div class="row-between" style="flex-wrap:nowrap"><strong>اختار الصورة</strong><button type="button" class="btn art-x" aria-label="قفل">✕</button></div>
+      <label class="btn btn-gold" style="text-align:center;cursor:pointer">📷 ارفع صورة من الموبايل<input type="file" accept="image/*" hidden></label>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
+        ${tile("", "تلقائي")}
+        ${(ART_MINE || []).slice().reverse().filter(x => artOk(x.data)).map(x => tile(esc(x.id), img(x.data))).join("")}
+        ${ART_FILES.map(f => tile(f, img(ART_BASE + f + ".jpg"))).join("")}
+      </div></div>`;
+    m.querySelector(".art-x").addEventListener("click", close);
+    m.querySelectorAll("[data-v]").forEach(b => b.addEventListener("click", () => { close(); setArt(c, key, b.dataset.v, rerender); }));
+    m.querySelector("input").addEventListener("change", async e => {
+      const file = e.target.files[0]; if (!file) return;
+      if (!state.isLive) { toast("الرفع محتاج تكون داخل بكود الأدمن"); return; }
+      toast("بيرفع الصورة...");
+      try {
+        const data = await shrinkImage(file);
+        const r = await apiPost("artUpload", { data });
+        if (!r || !r.id) throw new Error("upload");
+        (ART_MINE = ART_MINE || []).push({ id: r.id, data });
+        if (!m.isConnected) return;
+        close(); setArt(c, key, r.id, rerender); toast("✅ اترفعت الصورة");
+      } catch (err) { toast("الصورة ماترفعتش، جرب تاني"); }
+    });
+  };
+  m.addEventListener("click", e => { if (e.target === m) close(); });
+  document.body.appendChild(m); draw();
+  if (!ART_MINE && state.isLive) loadArt().then(() => { if (m.isConnected) draw(); }).catch(() => {});
+}
+
 // ---------- TAB 3: WORKOUT ----------
 function renderTabWorkout(c, box) {
   if (!c.days) c.days = {"1":[],"2":[],"3":[],"4":[],"5":[],"6":[]};
@@ -1618,6 +1715,7 @@ function renderTabWorkout(c, box) {
         <input id="dayNameInp" type="text" value="${esc(c.dayNames[dIdx]||"")}" placeholder="اسم اليوم (مثال: Push / Pull / Legs)" />
         <button id="addExBtn" class="btn btn-gold">+ إضافة تمرين</button>
       </div>
+      ${artRowHtml(c, "d" + state.activeDay, "", `صورة يوم ${state.activeDay}`)}
       <div class="toolbar">
         <button id="wUse" class="btn">${IC.open}يوم جاهز</button><button id="wSave" class="btn">${IC.save}احفظ اليوم كقالب</button><button id="wCopy" class="btn">${IC.copy}انسخ اليوم</button><button id="wpUse" class="btn">${IC.layers}برنامج جاهز</button><button id="wpSave" class="btn">${IC.save}احفظ البرنامج كقالب</button>
       </div>
@@ -1667,6 +1765,7 @@ function renderTabWorkout(c, box) {
     </div>
   `;
   bindVolCard(c, vol);
+  bindArtRow(c, box, () => renderTabWorkout(c, box));
   box.querySelectorAll(".ex-thumb").forEach(b => b.addEventListener("click", () => openVideo(b.dataset.n, b.dataset.v)));
   box.querySelectorAll(".day-pill").forEach(b => b.addEventListener("click", () => { state.activeDay = b.dataset.day; renderTabWorkout(c, box); }));
   document.getElementById("dayNameInp").addEventListener("change", e => { pushUndo(`اسم يوم ${state.activeDay}`); c.dayNames[dIdx] = e.target.value; markDirty(); renderTabWorkout(c, box); });
@@ -1869,6 +1968,7 @@ function renderTabDiet(c, box) {
       ${NUTRI_UI.open ? (NUTRI ? `<div class="nu-wrap">${nutriPanelHtml(dayNu, "all")}</div>` : `<div class="sub-muted">${NUTRI_LOADING ? "بحمّل الفيتامينات والمعادن..." : "الفيتامينات والمعادن مش متاحة"}</div>`) : ""}
     </div>
     ${state.dietMode === "one" ? `<div class="sub-muted">دايت يوم واحد عادي. لو مليته، العميل هيشوفه هو بس من غير High وMod وLow.</div>` : countRows(c.oneMeals) ? `<div class="sub-muted">العميل دلوقتي شايف «Diet Plan» بس، لأنه مليان.</div>` : ""}
+    ${artRowHtml(c, ART_KEY[state.dietMode] || "high", ART_DIET[state.dietMode] || "high-carb", "صورة الدايت ده")}
     <div class="toolbar">
       <button id="dUse" class="btn">${IC.layers}دايت جاهز</button><button id="dSave" class="btn">${IC.save}احفظ الدايت كقالب</button>${state.dietMode !== "training" ? `<button id="dCopy" class="btn">${IC.copy}انسخ دايت High Carb هنا</button>` : ""}
     </div>
@@ -2919,6 +3019,7 @@ function workoutTools(c, box) {
 }
 function dietKey() { return state.dietMode === "one" ? "oneMeals" : state.dietMode === "mod" ? "modMeals" : state.dietMode === "rest" ? "restMeals" : "meals"; }
 function dietTools(c, box, mealsObj) {
+  bindArtRow(c, box, () => renderTabDiet(c, box));
   const key = dietKey(), done = msg => { markDirty(); renderTabDiet(c, box); toast(msg); };
   const on = (id, fn) => { const b = $(id); if (b) b.addEventListener("click", fn); }, total = () => { const n = countRows(c[key]); return n ? n + " صنف" : 0; };
   on("dUse", () => openTplPicker("diet", async (d, n) => { if (!await okReplace(total(), "الدايت")) return; pushUndo("استخدام دايت جاهز"); c[key] = Object.assign(clone(EMPTY6), d.meals); done(`✅ اتحط «${n}»`); }));

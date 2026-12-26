@@ -46,6 +46,13 @@ function label(day){
 var PIC = { mod:'mod-carb', low:'low-carb', focus:'focus', stronger:'stronger', shoulder:'shoulder', chestbi:'chest-bi', chesttri:'chest-tri', chestback:'chest-back', backtri:'back-tri', backbi:'back-bi', bitri:'bi-tri', push:'push', plan:'workout-plan', pull:'pull', legcore:'leg-core', corecardio:'core-cardio', shouldercore:'shoulder-core', diet:'diet-plan', arm:'full-arm', full:'full-body', chest:'chest', back:'back', legs:'leg-day', anterior:'anterior', posterior:'posterior', upper:'upper-body', limb:'upper-limb', high:'high-carb' };
 function src(k){ return 'https://omaratlam.github.io/oa-coaching/files/art/' + PIC[k] + '.jpg'; }
 function pic(k){ return '<img class="oaw-pic" src="' + src(k) + '" alt="">'; }
+/* a picture the coach chose in the admin panel wins over the automatic one */
+function chosen(key){
+  var v = DATA && DATA.art && DATA.art[key];
+  if (!v) return '';
+  if (/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(v)) return v;
+  return /^[a-z0-9-]+$/.test(v) ? 'https://omaratlam.github.io/oa-coaching/files/art/' + v + '.jpg' : '';
+}
 /* which picture fits a day: its own words first, then the muscles it trains */
 function picKey(day){
   var t = [day.titleEn, day.title, day.subtitle].join(' ').toLowerCase();
@@ -68,21 +75,23 @@ function picKey(day){
   var k = kind(day); return PIC[k] ? k : 'plan';
 }
 /* if a picture cannot load, the logo card takes its place */
-function art(day){ return '<span class="oaw-ph">' + cover(label(day)) + '<img class="oaw-pic" src="' + src(picKey(day)) + '" alt="' + esc(label(day)) + '" onerror="this.remove()"></span>'; }
+function art(day){ return '<span class="oaw-ph">' + cover(label(day)) + '<img class="oaw-pic" src="' + (chosen('d' + day.dayNum) || src(picKey(day))) + '" alt="' + esc(label(day)) + '" onerror="this.remove()"></span>'; }
 
 /* banners on the client's home and food tabs */
 function banner(){
   var nav = document.querySelector('.bnav .nbtn.act'), main = document.querySelector('#app .wrap');
   if (!nav || !main || main.querySelector('.oaw-ban')) return;
-  var n = nav.textContent, keys = [];
+  var n = nav.textContent, keys = [], mine = '';
   if (/الرئيسية|Home/i.test(n)) keys = ['stronger','focus'];
   else if (/الأكل|Food|Diet|Nutrition/i.test(n)) {
     var view = typeof DIET_VIEW === 'string' ? DIET_VIEW : '';
-    keys = [view === 'training' ? 'high' : view === 'mod' ? 'mod' : view === 'rest' ? 'low' : 'diet'];
+    var one = !!(DATA && DATA.onePlan);
+    keys = [view === 'training' ? (one ? 'diet' : 'high') : view === 'mod' ? 'mod' : view === 'rest' ? 'low' : 'diet'];
+    mine = chosen(view === 'training' ? (one ? 'one' : 'high') : view === 'mod' ? 'mod' : view === 'rest' ? 'low' : '');
   }
   if (!keys.length) return;
   var box = document.createElement('div'); box.className = 'oaw-ban' + (keys.length > 1 ? ' two' : '');
-  box.innerHTML = keys.map(pic).join('');
+  box.innerHTML = mine ? '<img class="oaw-pic" src="' + mine + '" alt="">' : keys.map(pic).join('');
   [].forEach.call(box.querySelectorAll('img'), function(i){ i.onerror = function(){ i.remove(); }; });
   main.insertBefore(box, main.firstChild);
 }
@@ -217,7 +226,12 @@ window.T = function(k){
   return text.apply(this, arguments);
 };
 
-function pic(p){ return '<img src="https://omaratlam.github.io/oa-coaching/files/art/' + p.img + '.jpg" alt="" onerror="this.remove()">'; }
+function pic(p){
+  var single = one() && p.mode === 'training', v = DATA && DATA.art && DATA.art[single ? 'one' : p.mode === 'training' ? 'high' : p.mode === 'mod' ? 'mod' : 'low'];
+  var base = 'https://omaratlam.github.io/oa-coaching/files/art/';
+  var url = /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(v || '') ? v : base + (/^[a-z0-9-]+$/.test(v || '') ? v : single ? 'diet-plan' : p.img) + '.jpg';
+  return '<img src="' + url + '" alt="" onerror="this.remove()">';
+}
 function card(p){
   var d = window.getEffectiveDiet(p.mode), t = d.totals || EMPTY.totals;
   return '<button type="button" class="oad-card" style="--c:' + p.color + '" onclick="openDietView(\'' + p.mode + '\')">' +
