@@ -1333,6 +1333,90 @@ function assCard(c) {
   return `<div class="card stack">${head}<div>${items}</div></div>`;
 }
 
+
+// ---------- سجل الاشتراك (زي BePrime: تجديد / تمديد / ترقية + التاريخ) ----------
+const SUB_TYPES = [["renew","🔄 تجديد"],["extend","⏩ تمديد"],["upgrade","⬆️ ترقية"],["freeze","🧊 فريز"],["note","📝 ملاحظة"]];
+const SUB_TYPE_NAME = { start:"🟢 بداية الاشتراك", renew:"🔄 تجديد", extend:"⏩ تمديد", upgrade:"⬆️ ترقية", freeze:"🧊 فريز", note:"📝 ملاحظة" };
+function subLogOf(c) { PREFS.subLog = PREFS.subLog || {}; return Array.isArray(PREFS.subLog[c.code]) ? PREFS.subLog[c.code] : []; }
+function subNow() { const d = new Date(), z = n => String(n).padStart(2, "0"); return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`; }
+function renderSubLog(c) {
+  const host = document.getElementById("subLogBox"); if (!host) return;
+  const log = subLogOf(c).slice().reverse();
+  const shown = log.length ? log : (c.start ? [{ ts: c.start, type: "start", pkg: c.pkg, start: c.start, end: c.end, paid: c.paid, cur: c.cur, virt: 1 }] : []);
+  const rows = shown.map(e => {
+    const bits = [e.pkg ? `الباقة: ${esc(e.pkg)}` : "", e.start ? `من ${esc(e.start)}` : "", e.end ? `لحد ${esc(e.end)}` : "", (e.days ? `+${esc(e.days)} يوم` : ""), (e.paid ? `دفع ${esc(e.paid)} ${esc(e.cur || "")}` : ""), e.pm ? esc(e.pm) : ""].filter(Boolean).join(" • ");
+    return `<div class="subcard" style="display:grid;gap:3px"><div class="row-between"><strong>${SUB_TYPE_NAME[e.type] || esc(e.type)}</strong><bdi class="mono sub-muted" style="font-size:12px">${esc(e.ts)}</bdi></div>${bits ? `<div style="font-size:13px">${bits}</div>` : ""}${e.note ? `<div class="sub-muted" dir="auto" style="font-size:12px">${esc(e.note)}</div>` : ""}</div>`;
+  }).join("") || `<div class="sub-muted">مفيش أحداث لسه.</div>`;
+  host.innerHTML = `<div class="card stack"><div class="row-between"><strong>🧾 سجل الاشتراك</strong><button type="button" class="btn btn-gold" id="subAdd">➕ تجديد / تمديد / ترقية</button></div><div class="stack" style="gap:8px">${rows}</div></div>`;
+  document.getElementById("subAdd").addEventListener("click", () => openSubEvent(c));
+}
+function openSubEvent(c) {
+  const old = document.getElementById("subEvM"); if (old) old.remove();
+  const g = document.createElement("div"); g.className = "modal-bg"; g.id = "subEvM"; g.style.display = "flex";
+  const pk = ["1 Month","2 Months","3 Months","6 Months"];
+  g.innerHTML = `<div class="modal-box" style="max-width:520px;width:94vw;max-height:90vh;overflow:auto"><div class="row-between"><strong>➕ حدث اشتراك — ${esc(c.name || "")}</strong><button class="btn btn-icon" data-x aria-label="إغلاق">✕</button></div><div class="stack" style="gap:10px">
+    <div><label class="lbl">النوع</label><select id="seT">${SUB_TYPES.map(([v,n]) => `<option value="${v}">${n}</option>`).join("")}</select></div>
+    <div class="grid-2"><div><label class="lbl">الباقة</label><select id="seP"><option value="">— زي ما هي —</option>${pk.map(x => `<option ${x === c.pkg ? "selected" : ""}>${x}</option>`).join("")}</select></div>
+    <div><label class="lbl">بداية الفترة الجديدة</label><input id="seS" type="date" value="${esc(c.end || todayStr())}"></div></div>
+    <div class="grid-2"><div><label class="lbl">أيام زيادة (تمديد/فريز)</label><input id="seD" type="number" min="0" value="0"></div><div><label class="lbl">دفع كام</label><input id="seM" type="number" min="0" step="any" dir="ltr"></div></div>
+    <div><label class="lbl">ملاحظة</label><input id="seN" type="text" placeholder="اختياري"></div>
+    <div class="sub-muted" style="font-size:12px">«تجديد/ترقية» بتبدأ فترة جديدة بالباقة والتاريخ. «تمديد/فريز» بتزوّد أيام على الاشتراك الحالي. بعد الحفظ اضغط «ابعت للعميل».</div>
+    <button class="btn btn-gold" id="seOk">حفظ في السجل</button></div></div>`;
+  document.body.appendChild(g);
+  g.addEventListener("click", e => { if (e.target === g || e.target.closest("[data-x]")) g.remove(); });
+  g.querySelector("#seOk").addEventListener("click", () => {
+    const type = g.querySelector("#seT").value, pkg = g.querySelector("#seP").value, st = g.querySelector("#seS").value;
+    const days = Number(g.querySelector("#seD").value) || 0, paid = g.querySelector("#seM").value.trim(), note = g.querySelector("#seN").value.trim();
+    pushUndo("حدث اشتراك");
+    const prevEnd = c.end || "";
+    if (type === "renew" || type === "upgrade") { if (pkg) c.pkg = pkg; if (st) c.start = st; c.freeze = 0; if (paid) c.paid = paid; }
+    else if (type === "extend" || type === "freeze") { c.freeze = (Number(c.freeze) || 0) + days; if (paid) c.paid = paid; }
+    c.end = calcEndDate(c.start, c.pkg, c.freeze) || c.end;
+    PREFS.subLog = PREFS.subLog || {}; const arr = subLogOf(c).slice();
+    if (!arr.length && prevEnd && type !== "note") arr.push({ ts: c.start || todayStr(), type: "start", pkg: c.pkg, start: c.start, end: prevEnd, paid: "", cur: c.cur });
+    arr.push({ ts: subNow(), type, pkg: c.pkg, start: c.start, end: c.end, days: days || "", paid, cur: c.cur || "EGP", pm: (PREFS.pm && PREFS.pm[c.code]) || "", note });
+    PREFS.subLog[c.code] = arr; savePrefs();
+    markDirty(); renderProfileHeader(); g.remove(); toast("✅ اتسجّل في سجل الاشتراك");
+    if (state.activeTab === "overview") renderTabOverview(c, document.getElementById("tabBox") || document.querySelector("#tabBox"));
+  });
+}
+
+// ---------- سجل الفورمات (كل فورم العميل ملاه: تاريخ + ساعة + كل الإجابات) ----------
+const FORM_RESP = {};
+function formRespLoad(key) { return FORM_RESP[key] || (FORM_RESP[key] = apiGet("formResp", { form: key }).catch(e => { delete FORM_RESP[key]; throw e; })); }
+function fhDigits(v) { return String(v || "").replace(/\D/g, "").slice(-9); }
+function fhNorm(v) { return String(v || "").toLowerCase().replace(/\s+/g, " ").trim(); }
+async function renderFormHist(c) {
+  const host = document.getElementById("formHistBox"); if (!host) return;
+  host.innerHTML = `<div class="card stack"><strong>📋 سجل الفورمات والـ Assessment</strong><div class="sub-muted">بحمّل...</div></div>`;
+  const FORMS = [["application", "فورم البيانات"], ["assessment", "Assessment"]];
+  const out = [];
+  try {
+    const res = await Promise.all(FORMS.map(([k]) => formRespLoad(k)));
+    const mail = fhNorm(c.email), tel = fhDigits(c.phone), nm = fhNorm(c.name);
+    res.forEach((r, fi) => {
+      const H = r.headers || [], rows = r.rows || [];
+      const ix = re => H.findIndex(h => re.test(h));
+      const iM = ix(/email|إيميل|ايميل/i), iN = ix(/الاسم|name/i), iT = ix(/تليفون|هاتف|phone|واتس/i), iTs = ix(/timestamp/i);
+      rows.forEach((x, ri) => {
+        const ok = (mail && iM >= 0 && fhNorm(x[iM]) === mail) || (tel.length >= 8 && iT >= 0 && fhDigits(x[iT]) === tel) || (nm && iN >= 0 && fhNorm(x[iN]) === nm);
+        if (!ok) return;
+        const ts = iTs >= 0 ? String(x[iTs] || "") : "";
+        const t = new Date(ts).getTime();
+        out.push({ form: FORMS[fi][1], key: FORMS[fi][0], ts, t: isFinite(t) ? t : 0, ord: ri, H, x });
+      });
+    });
+  } catch (e) { host.innerHTML = `<div class="card stack"><strong>📋 سجل الفورمات والـ Assessment</strong><div class="sub-muted">❌ ${esc(e.message)}</div></div>`; return; }
+  out.sort((a, b) => (b.t - a.t) || (b.ord - a.ord));
+  const link = v => /^https?:\/\//.test(v) ? v.split(/\s*,\s*/).map((u, j) => `<a href="${esc(u)}" target="_blank" rel="noopener" class="badge badge-gold">🔗 ${j + 1}</a>`).join(" ") : esc(v).replace(/\n/g, "<br>");
+  const fmt = ts => { const d = new Date(ts); if (!ts || isNaN(d)) return ts || "—"; const hasTime = /\d:\d/.test(ts); return d.toLocaleDateString("ar-EG", { year: "numeric", month: "long", day: "numeric" }) + (hasTime ? " • " + d.toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" }) : ""); };
+  const cards = out.map(e => {
+    const qa = e.H.map((h, k) => e.x[k] ? `<div style="padding:6px 0;border-top:1px solid var(--border)"><div class="sub-muted" dir="auto" style="font-size:11px">${esc(h)}</div><div dir="auto" style="font-size:13px">${link(String(e.x[k]))}</div></div>` : "").join("");
+    return `<details class="card"><summary style="cursor:pointer;display:flex;justify-content:space-between;gap:8px;align-items:center"><strong>${esc(fmt(e.ts))}</strong><span class="badge ${e.key === "assessment" ? "badge-green" : "badge-gold"}">${esc(e.form)}</span></summary>${qa}</details>`;
+  }).join("") || `<div class="sub-muted">العميل لسه ما ملاش أي فورم.</div>`;
+  host.innerHTML = `<div class="card stack"><div class="row-between"><strong>📋 سجل الفورمات والـ Assessment</strong><span class="badge badge-green">${out.length}</span></div><div class="stack" style="gap:8px">${cards}</div></div>`;
+}
+
 // ---------- TAB 1: OVERVIEW ----------
 function renderTabOverview(c, box) {
   const m = c.measures || {};
@@ -1357,25 +1441,13 @@ function renderTabOverview(c, box) {
         <div><label class="lbl">ملاحظاتك الداخلية</label><input id="ovNotes" type="text" value="${esc(c.notes)}" placeholder="ملاحظات خاصة بك..." /></div>
       </div>
     </div>
-    <div class="card stack">
-      <div class="row-between"><strong>القياسات والـ Assessment</strong>${m.inbody ? `<a href="${esc(m.inbody)}" target="_blank" rel="noopener" class="badge badge-gold">📄 فتح InBody ↗</a>` : `<span class="sub-muted">InBody غير مرفوع</span>`}</div>
-      <div class="grid-6" style="text-align:center">
-        ${[["الوزن",c.weight?c.weight+" كجم":"—"],["الطول",c.height?c.height+" سم":"—"],["BMI",bmi],["الوسط",m.waist||"—"],["الأرداف",m.hip||"—"],["WHR",whr],["الرقبة",m.neck||"—"],["ذراع يمين",m.rArm||"—"],["ذراع شمال",m.lArm||"—"],["فخذ يمين",m.rThigh||"—"],["فخذ شمال",m.lThigh||"—"],["سمانة",m.rCalf||"—"]].map(([k,v])=>`<div class="subcard"><div class="sub-muted" style="font-size:11px">${k}</div><div class="num" style="font-weight:800;margin-top:2px">${esc(v)}</div></div>`).join("")}
-      </div>
-    </div>
-    ${assCard(c)}
-    <div class="card stack">
-      <div class="row-between"><strong>إجابات الاستبيان (Questionnaire)</strong>${(c.qa||[]).length?`<button class="btn btn-gold" id="qaOpen">📋 كل الإجابات (${(c.qa||[]).filter(x=>x[1]).length}/${(c.qa||[]).length})</button>`:""}</div>
-      <div class="grid-2">
-        ${[["الهدف",c.goal||"—"],["أيام ووقت التمرين",`${c.trainDays||"—"} ${c.workoutTime?"• "+c.workoutTime:""}`],["الوجبات والميزان",`${c.mealsPref||"—"} • ميزان: ${c.hasScale||"—"}`],["طبيعة اليوم / الشغل",`${c.dayNature||"—"} ${c.work?"• "+c.work:""}`],["النوم",c.sleep||"—"],["التواصل والمصدر",`${c.phone||"—"} • ${c.source||"—"}`]].map(([k,v])=>`<div class="subcard"><div class="sub-muted" style="font-size:11px">${k}</div><div style="font-weight:600;margin-top:2px">${esc(v)}</div></div>`).join("")}
-      </div>
-    </div>
+    <div id="subLogBox"></div>
+    <div id="formHistBox"></div>
   `;
   bindAccountCard(c);
-  const qo = document.getElementById("qaOpen");
-  if (qo) qo.addEventListener("click", () => openQaPanel(c));
+  renderSubLog(c); renderFormHist(c);
   setTimeout(() => assMarkSeen(c), 4000);
-  const aq = document.getElementById("assReq");
+  const aq = null;
   if (aq) aq.addEventListener("click", () => {
     const sel = document.getElementById("ovForm"), cur = String(sel.value || "").toUpperCase();
     sel.value = cur === "APPLICATION" ? "BOTH" : "ASSESSMENT";
@@ -2262,6 +2334,22 @@ function showCreds(c, pass) {
   $("crCopy").onclick = () => { const t = decodeURIComponent(waLink(c).split("text=")[1]); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast("✅ اتنسخت الرسالة"), () => toast("المتصفح منع النسخ، انسخهم بإيدك")); };
   $("crModal").classList.remove("hidden");
 }
+async function openClientPhone(c) {
+  const old = document.getElementById("cphM"); if (old) old.remove();
+  const g = document.createElement("div"); g.id = "cphM"; g.className = "modal-bg"; g.style.cssText = "display:flex;align-items:center;justify-content:center;z-index:9999";
+  g.innerHTML = `<div style="display:flex;flex-direction:column;gap:8px;align-items:center;max-height:98vh"><div style="display:flex;gap:8px;align-items:center;width:100%;justify-content:space-between"><strong style="color:#fff">📱 ${esc(c.name || "")} — زي ما العميل شايف</strong><span><a id="cphOpen" class="btn" target="_blank" rel="noopener" href="#">↗ تبويب</a> <button class="btn" id="cphX">✕</button></span></div><div style="width:min(390px,94vw);height:min(844px,88vh);border:10px solid #111;border-radius:38px;overflow:hidden;background:#000;box-shadow:0 20px 60px rgba(0,0,0,.6)"><div id="cphL" style="color:#fff;padding:30px;text-align:center">بحمّل...</div><iframe id="cphF" style="display:none;width:100%;height:100%;border:0;background:#fff" allow="clipboard-write"></iframe></div></div>`;
+  document.body.appendChild(g);
+  const close = () => g.remove();
+  g.querySelector("#cphX").addEventListener("click", close);
+  g.addEventListener("click", e => { if (e.target === g) close(); });
+  let token = c.code;
+  try { token = (await apiPost("previewToken", { clientCode: c.code })).token; }
+  catch (e) { g.querySelector("#cphL").textContent = "❌ " + e.message; return; }
+  const url = CLIENT_APP_URL + "?code=" + encodeURIComponent(token);
+  g.querySelector("#cphOpen").href = url;
+  const f = g.querySelector("#cphF"); f.src = url;
+  f.addEventListener("load", () => { g.querySelector("#cphL").style.display = "none"; f.style.display = "block"; });
+}
 async function openAsClient(c, w) {
   let token = c.code;
   try { token = (await apiPost("previewToken", { clientCode:c.code })).token; }
@@ -3086,7 +3174,7 @@ function renderNavCounts() { document.querySelectorAll('[data-nav="overview"] .c
   $("ncGen").addEventListener("click", () => { $("ncPass").value = genPass(); });
   $("viewAsBtn").addEventListener("click", e => {
     const c = getClient(); if (!c || !c.hasAccount) return;
-    e.preventDefault(); const w = window.open("", "_blank"); if (w) w.opener = null; openAsClient(c, w);
+    e.preventDefault(); openClientPhone(c);
   });
   $("homeAdd").addEventListener("click", () => $("addClientBtn").click());
   $("palInput").addEventListener("input", () => { palSel = 0; drawPalette(); });
