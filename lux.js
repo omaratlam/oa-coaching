@@ -1,7 +1,7 @@
 /* brand finish for the three public pages: logo-coloured light, glass cards, and a few short blocks. Text here must also be in i18n.js. */
 (function () {
-  if (window.__oaLux || window !== window.top) return; window.__oaLux = 1;
-  var path = location.pathname, coaching = /coaching/.test(path), vsl = /\/vsl/.test(path), home = !coaching && !vsl;
+  if (window.__oaLux || (window !== window.top && !window.OA_INTRO)) return; window.__oaLux = 1;
+  var path = location.pathname, coaching = !window.OA_INTRO && /coaching/.test(path), vsl = /\/vsl/.test(path), home = !coaching && !vsl;
   var RED = "#e0140f", ORANGE = "#ff6a00", AMBER = "#ffb000";
   var calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -96,5 +96,6 @@
     new MutationObserver(function () { if (queued) return; queued = 1; setTimeout(function () { queued = 0; mount(); }, 120); })
       .observe(document.body, { childList: true, subtree: true });
   }
+  if (window.OA_INTRO) { var sty = document.createElement("style"); sty.textContent = css; document.head.appendChild(sty); window.OA_LUX = { stats: stats, way: way, watch: watch }; return; }
   if (document.body) start(); else document.addEventListener("DOMContentLoaded", start);
 })();

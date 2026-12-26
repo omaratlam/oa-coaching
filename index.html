@@ -445,6 +445,9 @@ var EMB=new URLSearchParams(location.search).get('embed')||'';
 var RECIPES_URL='';
 (function boot(){
   if(EMB){document.documentElement.classList.add('emb');showLanding();['cal','vid','files'].forEach(function(t){var e=document.getElementById('t-'+t);if(e)e.style.display=(t===EMB)?'block':'none';});
+    if(EMB==='intro'){var box=document.createElement('div');box.id='oaIntro';document.querySelector('#p-home .ln-wrap').appendChild(box);window.OA_INTRO=box;
+      var add=function(n,next){var s=document.createElement('script');s.src=n+'?t='+Date.now();s.onload=next||null;document.body.appendChild(s);};
+      add('lux.js',function(){add('results-embed.js');});}
     function rh(){try{parent.postMessage({oaH:Math.ceil(document.documentElement.scrollHeight),p:EMB},'*');}catch(e){}}
     window.addEventListener('load',rh);setInterval(rh,500);
     window.addEventListener('message',function(e){var d=e.data||{};if(d.oaSub&&d.oaSub.recipes){RECIPES_URL=d.oaSub.recipes;var c=document.getElementById('flLock');if(c){c.classList.remove('fl-lock');var ov=c.querySelector('.fl-ov');if(ov)ov.style.display='none';var im=c.querySelector('.fl-lb>img');if(im)im.style.cssText='filter:none;transform:none';var sp=c.querySelector('.fl-tx span');if(sp)sp.textContent='PDF · مجاني لك كعميل · اضغط للفتح';var bn=c.querySelector('.fl-ban');if(bn&&!bn.querySelector('em')){var em=document.createElement('em');em.textContent='🎁 ليك';bn.appendChild(em);}}}});

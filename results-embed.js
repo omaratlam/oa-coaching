@@ -37,6 +37,17 @@
     }, { passive: true });
     return box;
   }
+  /* the client app's "about me" box: same text, results and certificates as the two public pages */
+  function intro() {
+    var c = window.OA_INTRO, L = window.OA_LUX;
+    c.style.cssText = "background:#0a0a0b;border-radius:16px;padding:4px 6px 14px";
+    var head = function (t) { var h = document.createElement("h2"); h.textContent = t; h.style.cssText = "color:#fff;font-size:24px;font-weight:900;text-align:center;margin:30px 0 12px"; return h; };
+    var me = document.createElement("div"); me.innerHTML = window.OA_aboutHTML(true); me.style.cssText = "text-align:center"; c.appendChild(me);
+    if (L) { var st = L.stats(); c.appendChild(st); L.watch(st); }
+    c.appendChild(window.OA_certBox());
+    if (DATA.length) { c.appendChild(head("بعض نتائج عملائي")); c.appendChild(build()); }
+    if (L) { var w = L.way(); c.appendChild(w); L.watch(w.querySelector("ol")); }
+  }
   function hideOld() {
     var h = [].find.call(document.querySelectorAll("h2"), function (e) { return /نتا[يئ]ج عملا/.test(e.textContent); });
     if (!h) return;
@@ -62,7 +73,7 @@
     var t = setInterval(function () { tries++; if (mount() || tries > 60) clearInterval(t); }, 250);
     if (window.MutationObserver) { var busy = 0; obs = new MutationObserver(function () { if (busy) return; busy = 1; setTimeout(function () { busy = 0; if (document.getElementById("oaRes")) hideOld(); else mount(); }, 150); }); obs.observe(document.body, { childList: true, subtree: true }); }
   }
-  var s = document.createElement("script"); s.src = BASE + "results-data.js?v=" + Date.now(); s.onload = function () { DATA = []; (window.OA_RESULTS || []).forEach(function (x) { var p = DATA.filter(function (y) { return y.n === x.n; })[0]; if (p) p.img2 = x.img; else DATA.push(Object.assign({}, x)); }); if (DATA && DATA.length) start(); }; document.head.appendChild(s);
+  var s = document.createElement("script"); s.src = BASE + "results-data.js?v=" + Date.now(); s.onload = function () { DATA = []; (window.OA_RESULTS || []).forEach(function (x) { var p = DATA.filter(function (y) { return y.n === x.n; })[0]; if (p) p.img2 = x.img; else DATA.push(Object.assign({}, x)); }); if (window.OA_INTRO) intro(); else if (DATA && DATA.length) start(); }; document.head.appendChild(s);
 })();
 /* Text fixes, packages on the home page, no discount wording */
 (function () {
@@ -201,17 +212,20 @@
       }
     });
   }
+  window.OA_aboutHTML = function (title) {
+      var T = ["أنا عمر عتلم، مدرب لياقة بدنية معتمد بخبرة أكتر من 6 سنوات. حاصل على شهادات تدريب وتغذية معتمدة عالمياً زي:", "اشتغلت مع ناس كتير، وساعدتهم يغيّروا شكل جسمهم ويحسّنوا صحتهم ببرامج تدريب وتغذية عملية، قابلة للتنفيذ، ونتائجها حقيقية.", "تركيزي دايمًا إنك تلتزم، وتفهم اللي بتعمله، وتمشي بخطة واضحة توصّلك لهدفك."];
+      var html = !title ? "" : '<h2 style="color:#fff;font-size:26px;font-weight:900;margin:0 0 14px">مين عمر عتلم؟</h2>';
+      var P = function (t) { return '<p style="color:#cbd5e1;font-size:15px;line-height:1.9;margin:0 0 10px;text-wrap:balance">' + t + "</p>"; };
+      /* each academy on its own: short name, then the full name on one line */
+      var ORG = function (a, b) { return '<div dir="ltr" style="margin:0 0 10px;text-align:center;white-space:nowrap;line-height:1.6"><strong style="display:block;color:#fff;font-size:17px">' + a + '</strong><span style="display:block;color:#cbd5e1;font-size:min(13px,3.3vw)">' + b + "</span></div>"; };
+      return html + P(T[0]) + ORG("NASM", "National Academy of Sports Medicine") + ORG("AACME", "American Association of Continuing Medical Education") + P("وشغلي كله قائم على أسس علمية وخطط متصممة حسب احتياج كل شخص.") + T.slice(1).map(P).join("");
+  };
   function about() {
     var h = [].find.call(document.querySelectorAll("h2"), function (e) { return !e.closest("#oaAbout") && (vsl ? /مين عمر/ : /مدربك|YOUR COACH/).test(e.textContent); });
     if (h && !document.getElementById("oaAbout")) {
       var sec = h.parentElement, box = document.createElement("div"); box.id = "oaAbout"; box.dir = "auto";
       box.style.cssText = "max-width:560px;margin:0 auto;text-align:center";
-      var T = ["أنا عمر عتلم، مدرب لياقة بدنية معتمد بخبرة أكتر من 6 سنوات. حاصل على شهادات تدريب وتغذية معتمدة عالمياً زي:", "اشتغلت مع ناس كتير، وساعدتهم يغيّروا شكل جسمهم ويحسّنوا صحتهم ببرامج تدريب وتغذية عملية، قابلة للتنفيذ، ونتائجها حقيقية.", "تركيزي دايمًا إنك تلتزم، وتفهم اللي بتعمله، وتمشي بخطة واضحة توصّلك لهدفك."];
-      var html = vsl ? "" : '<h2 style="color:#fff;font-size:26px;font-weight:900;margin:0 0 14px">مين عمر عتلم؟</h2>';
-      var P = function (t) { return '<p style="color:#cbd5e1;font-size:15px;line-height:1.9;margin:0 0 10px;text-wrap:balance">' + t + "</p>"; };
-      /* each academy on its own: short name, then the full name on one line */
-      var ORG = function (a, b) { return '<div dir="ltr" style="margin:0 0 10px;text-align:center;white-space:nowrap;line-height:1.6"><strong style="display:block;color:#fff;font-size:17px">' + a + '</strong><span style="display:block;color:#cbd5e1;font-size:min(13px,3.3vw)">' + b + "</span></div>"; };
-      box.innerHTML = html + P(T[0]) + ORG("NASM", "National Academy of Sports Medicine") + ORG("AACME", "American Association of Continuing Medical Education") + P("وشغلي كله قائم على أسس علمية وخطط متصممة حسب احتياج كل شخص.") + T.slice(1).map(P).join("");
+      box.innerHTML = window.OA_aboutHTML(!vsl);
       [].forEach.call(sec.querySelectorAll("p"), function (p) {
         var out = !vsl && /^(\+6)$/.test(p.textContent.trim()) ? p.parentElement : p;
         out.style.setProperty("display", "none", "important");
@@ -271,13 +285,14 @@ main [class*="bg-secondary"]{background-color:#0a0a0a!important}
     document.head.appendChild(st);
   }
   function run() { if (!document.body) return; fixText(); about(); homeOnly(); socials(); tighten(); smooth(); waLinks(); hero(); faq(); order(); }
+  if (window.OA_INTRO) return;
   var busy = 0;
   new MutationObserver(function () { if (busy) return; busy = 1; setTimeout(function () { busy = 0; run(); }, 60); }).observe(document.documentElement, { childList: true, subtree: true });
   run(); setTimeout(run, 1500);
 })();
 /* Language toggle: Arabic default, English optional (home page only) */
 (function () {
-  if (/\/vsl/.test(location.pathname)) return;
+  if (/\/vsl/.test(location.pathname) || window.OA_INTRO) return;
   var EN2AR = {
     "About": "عن عمر", "Services": "الخدمات", "Contact": "تواصل معايا", "Get Started": "ابدأ دلوقتي",
     "Personal Training & Coaching": "تدريب شخصي وكوتشينج", "Transform Your": "حسّن صحتك", "Body & Mind": "وغيّر جسمك",
@@ -369,19 +384,25 @@ main [class*="bg-secondary"]{background-color:#0a0a0a!important}
     "#oaCert .tr{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;padding:6px 7% 14px;scrollbar-width:none}#oaCert .tr::-webkit-scrollbar{display:none}" +
     "#oaCert .cc{flex:0 0 86%;scroll-snap-align:center;background:#fff;border:1px solid #262a38;border-top:3px solid #dc1010;border-radius:16px;overflow:hidden;display:flex;align-items:center;justify-content:center;aspect-ratio:4/3;box-shadow:0 0 14px rgba(220,16,16,.18),0 12px 30px rgba(0,0,0,.5)}#oaCert .cc img{display:block;width:100%;height:100%;object-fit:contain;margin:0;max-width:none;border:0;border-radius:0}" +
     "#oaCert .dots{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}#oaCert .dots i{width:7px;height:7px;border-radius:9px;background:#3a3f50;transition:all .2s}#oaCert .dots i.on{width:22px;background:#dc1010}";
-  function mount() {
-    if (document.getElementById("oaCert")) return true;
-    var r = document.getElementById("oaRes"); if (!r) return false;
-    var h = [].find.call(document.querySelectorAll("h2"), function (e) { return /نتا[يئ]ج عملا/.test(e.textContent); }); if (!h) return false;
-    var sec = h.parentElement; while (sec && !sec.contains(r)) sec = sec.parentElement; if (!sec || !sec.parentElement || sec === document.body) return false;
+  function certBox() {
     var box = document.createElement("div"); box.id = "oaCert";
     var cards = "", dots = "";
     for (var i = 1; i <= N; i++) { cards += '<div class="cc"><img loading="lazy" alt="شهادة ' + i + '" src="' + BASE + 'files/cert-' + ORDER[i - 1] + '.jpg"></div>'; dots += "<i" + (i === 1 ? ' class="on"' : "") + "></i>"; }
     box.innerHTML = "<style>" + CSS + '</style><h2>شهاداتي <span>المعتمدة</span></h2><div class="tr">' + cards + '</div><div class="dots">' + dots + "</div>";
     var tr = box.querySelector(".tr"), ds = box.querySelectorAll(".dots i");
     tr.addEventListener("scroll", function () { var mid = tr.getBoundingClientRect().left + tr.clientWidth / 2, best = 0, bd = 1e9; [].forEach.call(tr.children, function (c, i) { var b = c.getBoundingClientRect(), d = Math.abs(b.left + b.width / 2 - mid); if (d < bd) { bd = d; best = i; } }); [].forEach.call(ds, function (d, i) { d.className = i === best ? "on" : ""; }); }, { passive: true });
+    return box;
+  }
+  window.OA_certBox = certBox;
+  function mount() {
+    if (document.getElementById("oaCert")) return true;
+    var r = document.getElementById("oaRes"); if (!r) return false;
+    var h = [].find.call(document.querySelectorAll("h2"), function (e) { return /نتا[يئ]ج عملا/.test(e.textContent); }); if (!h) return false;
+    var sec = h.parentElement; while (sec && !sec.contains(r)) sec = sec.parentElement; if (!sec || !sec.parentElement || sec === document.body) return false;
+    var box = certBox();
     sec.parentElement.insertBefore(box, sec.nextSibling); return true;
   }
+  if (window.OA_INTRO) return;
   var t = setInterval(function () { tries++; if (mount() || tries > 120) clearInterval(t); }, 300);
 })();
 /* Carousels (results + certificates): zoom the centred card, soften its neighbours, flip two-photo results */
