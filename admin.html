@@ -358,6 +358,22 @@ input:focus,select:focus,textarea:focus{box-shadow:0 0 0 3px var(--gold-bg)}
   #logoutBtn{padding:0 10px;font-size:12px}
 }
 html.acc .btn-gold{background:var(--gold);border-color:var(--gold);color:var(--gold-fg)}
+/* مقاسات الموبايل: النوتش، ومفيش كارت يخرج برا الشاشة */
+.topbar{padding-top:calc(10px + env(safe-area-inset-top,0px))}
+@media(max-width:959px){.topbar{padding-top:calc(8px + env(safe-area-inset-top,0px))}}
+.grid-clients,.grid-2{grid-template-columns:minmax(0,1fr)}
+@media(min-width:640px){.grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:680px){.grid-clients{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1024px){.grid-clients{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.home-cols{grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.home-cols{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pad,.stack>*,.card,.subcard,.client-card,.row-start{min-width:0}
+.client-card,.card,.subcard,.modal-box{overflow-wrap:anywhere}
+.modal-box{max-height:min(88vh,calc(100dvh - env(safe-area-inset-top,0px) - 12px));padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}
+@media(max-width:639px){.fd-row .actions{margin-inline-start:0;width:100%;min-width:0;justify-content:flex-end;flex-wrap:wrap}.fd-row input{min-width:0}}
+.diet-sum.stick{top:var(--top-h,0px)}
+.diet-sum .row-between>.actions:first-child{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%;gap:5px}
+.diet-sum .row-between>.actions:first-child .tab-btn{padding-inline:2px;font-size:12px;white-space:nowrap}
 </style>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap">
@@ -3860,6 +3876,9 @@ function vEditText(n) {
   if (v.trim() === "" || v.trim() === key) delete PREFS.texts[key]; else PREFS.texts[key] = v.trim();
   savePrefs(); mo.disconnect(); applyTexts(); vChips(); mo.observe(document.body, { childList: true, subtree: true, characterData: true });
 }
+
+// الكارت اللي بيثبت فوق لازم يقف تحت الشريط العلوي مش وراه
+(function(){const t=document.querySelector(".topbar"); if(!t)return; const set=()=>document.documentElement.style.setProperty("--top-h",t.offsetHeight+"px"); set(); if(window.ResizeObserver)new ResizeObserver(set).observe(t); else window.addEventListener("resize",set);})();
 
 // ==================== BOOT ====================
 (async function boot() {
