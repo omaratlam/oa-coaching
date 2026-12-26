@@ -77,8 +77,8 @@ function banner(){
   var n = nav.textContent, keys = [];
   if (/الرئيسية|Home/i.test(n)) keys = ['stronger','focus'];
   else if (/الأكل|Food|Diet|Nutrition/i.test(n)) {
-    var on = [].map.call(main.querySelectorAll('.on,.act,.active'), function(e){ return e.textContent; }).join(' ');
-    keys = [/high ?carb|هاي ?كارب/i.test(on) ? 'high' : /low ?carb|لو ?كارب/i.test(on) ? 'low' : /mod[a-z]* ?carb|مود/i.test(on) ? 'mod' : 'diet'];
+    var view = typeof DIET_VIEW === 'string' ? DIET_VIEW : '';
+    keys = [view === 'training' ? 'high' : view === 'mod' ? 'mod' : view === 'rest' ? 'low' : 'diet'];
   }
   if (!keys.length) return;
   var box = document.createElement('div'); box.className = 'oaw-ban' + (keys.length > 1 ? ' two' : '');
@@ -139,5 +139,118 @@ st.textContent =
 '.oaw-tile small{display:block;font-size:12px;font-weight:700;opacity:.8;text-align:center;line-height:1.4;padding:8px 6px}' +
 '.oaw-back{background:none;border:0;color:inherit;font:inherit;font-weight:800;padding:4px 0 10px;cursor:pointer}' +
 '.bpv .pl{background:#e11d1d;color:#fff;box-shadow:0 4px 20px rgba(225,29,29,.45)}';
+document.head.appendChild(st);
+})();
+
+/* Diet plan by carbs: High Carb (the old training-day diet), Mod Carb (new), Low Carb (the old rest-day diet). */
+(function(){
+var need = ['getEffectiveDiet','renderDiet','openDietView','renderDietMealsHtml','dietSuffix','dayKey','T','render5BoxMacros'];
+if (window.__oad || need.some(function(n){ return typeof window[n] !== 'function'; })) return;
+window.__oad = 1;
+var PLANS = [
+  { mode:'training', name:'High Carb', img:'high-carb', color:'#e11d1d' },
+  { mode:'mod', name:'Mod Carb', img:'mod-carb', color:'#f59e0b' },
+  { mode:'rest', name:'Low Carb', img:'low-carb', color:'#38bdf8' }
+];
+function L(ar, en){ return LANG === 'en' ? en : ar; }
+function raw(m){ return DATA && (m === 'mod' ? DATA.modDiet : m === 'rest' ? DATA.restDiet : DATA.diet); }
+function filled(m){ var d = raw(m); return !!(d && d.meals && d.meals.length); }
+var EMPTY = { meals:[], totals:{ kcal:0, p:0, c:0, f:0 }, micros:{}, microDefs:[] };
+
+/* run one of the app's own functions on the Mod plan, with its own saved ticks and swaps */
+function asMod(fn){
+  var diet = DATA.diet, key = window.dayKey;
+  DATA.diet = DATA.modDiet || EMPTY;
+  window.dayKey = function(s){ return key(s === 'swaps' || s === 'meals' ? s + '_mod' : s); };
+  try { return fn(); } finally { DATA.diet = diet; window.dayKey = key; }
+}
+
+var eff = window.getEffectiveDiet;
+window.getEffectiveDiet = function(o){
+  var m = o || DIET_MODE;
+  if (m !== 'mod') return eff(m);
+  return asMod(function(){ return eff('training'); });
+};
+window.dietSuffix = function(base){ return DIET_MODE === 'rest' ? base + '_rest' : DIET_MODE === 'mod' ? base + '_mod' : base; };
+
+var open = window.openDietView;
+window.openDietView = function(m){ if (m === 'mod') DIET_MODE = 'mod'; return open(m); };
+
+var meals = window.renderDietMealsHtml;
+window.renderDietMealsHtml = function(diet, m){
+  if (m !== 'mod') return meals(diet, m);
+  var key = window.dayKey;
+  window.dayKey = function(s){ return key(s === 'meals' ? 'meals_mod' : s); };
+  try { return meals(diet, m); } finally { window.dayKey = key; }
+};
+
+/* the alternatives window looks up the original food in DATA.diet */
+var swapModal = window.renderSmartSwapModal;
+if (typeof swapModal === 'function') window.renderSmartSwapModal = function(){
+  if (DIET_MODE !== 'mod') return swapModal.apply(this, arguments);
+  var diet = DATA.diet; DATA.diet = DATA.modDiet || EMPTY;
+  try { return swapModal.apply(this, arguments); } finally { DATA.diet = diet; }
+};
+
+/* meals ticked on the Mod plan count in the daily totals */
+var summary = window.getDayNutritionSummary;
+if (typeof summary === 'function') window.getDayNutritionSummary = function(date){
+  var r = summary(date);
+  if (!filled('mod')) return r;
+  var done = lsGet(dayKeyFor(date || TODAY_KEY, 'meals_mod'), {});
+  (window.getEffectiveDiet('mod').meals || []).forEach(function(m, i){
+    if (!done[i]) return;
+    r.kcal = Math.round(r.kcal + m.totals.kcal);
+    ['p','c','f'].forEach(function(k){ r[k] = Math.round((r[k] + m.totals[k]) * 10) / 10; });
+    r.count++;
+  });
+  return r;
+};
+
+var text = window.T;
+window.T = function(k){
+  if (k === 'trainDayDiet') return 'High Carb';
+  if (k === 'restDayDiet') return 'Low Carb';
+  if (k === 'noRestDiet') return L('لسه مفيش خطة Low Carb', 'No Low Carb plan yet');
+  return text.apply(this, arguments);
+};
+
+function pic(p){ return '<img src="https://omaratlam.github.io/oa-coaching/files/art/' + p.img + '.jpg" alt="" onerror="this.remove()">'; }
+function card(p){
+  var d = window.getEffectiveDiet(p.mode), t = d.totals || EMPTY.totals;
+  return '<button type="button" class="oad-card" style="--c:' + p.color + '" onclick="openDietView(\'' + p.mode + '\')">' +
+    '<span class="oad-img">' + pic(p) + '</span>' +
+    '<span class="oad-txt"><b dir="ltr">' + p.name + '</b>' +
+    '<small>' + d.meals.length + ' ' + L('وجبات','meals') + ' | ' + Math.round(t.kcal) + ' ' + L('سعر','kcal') + '</small>' +
+    '<small dir="ltr">P ' + Math.round(t.p) + ' · C ' + Math.round(t.c) + ' · F ' + Math.round(t.f) + '</small></span></button>';
+}
+function detail(p){
+  DIET_MODE = p.mode;
+  var d = window.getEffectiveDiet(p.mode);
+  return '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px">' +
+      '<button type="button" class="btn btn-dark btn-sm" onclick="openDietView(\'hub\')">' + L('→ رجوع','← Back') + '</button>' +
+      '<span class="pill pill-gold" style="font-size:12px;padding:5px 12px">' + p.name + '</span>' +
+      '<button type="button" class="ibtn" onclick="downloadPdf()">📄 ' + T('pdf') + '</button></div>' +
+    '<div class="card"><div class="card-h"><h3 class="card-t">' + p.name + '</h3></div>' + render5BoxMacros(d.totals, 'openFullNutrition()') + '</div>' +
+    '<div class="mtabs">' + d.meals.map(function(m, i){
+      return '<button type="button" onclick="var e=document.getElementById(\'oaMeal' + i + '\');if(e)e.scrollIntoView({behavior:\'smooth\',block:\'start\'})">' + esc(LANG === 'ar' ? m.title : (m.titleEn || m.title)) + '</button>';
+    }).join('') + '</div>' + window.renderDietMealsHtml(d, p.mode);
+}
+window.renderDiet = function(){
+  var now = PLANS.filter(function(p){ return p.mode === DIET_VIEW; })[0];
+  if (now) return detail(now);
+  var list = PLANS.filter(function(p, i){ return i === 0 || filled(p.mode); });
+  return '<div style="font-size:12px;font-weight:900;color:var(--gold);margin:2px 4px 10px">🥗 ' + L('خطة التغذية — اختار الخطة','Nutrition plan — choose a plan') + '</div>' + list.map(card).join('');
+};
+
+var st = document.createElement('style');
+st.textContent =
+'.oad-card{display:flex;align-items:center;gap:13px;width:100%;margin:0 0 12px;padding:10px;border-radius:20px;border:1.5px solid var(--c);background:var(--card);color:inherit;font-family:inherit;text-align:start;cursor:pointer;box-shadow:var(--shadow);transition:transform .15s}' +
+'.oad-card:active{transform:scale(.98)}' +
+'.oad-img{flex:0 0 104px;height:104px;border-radius:14px;overflow:hidden;background:#111}' +
+'.oad-img img{width:100%;height:100%;object-fit:cover;display:block}' +
+'.oad-txt{display:flex;flex-direction:column;gap:5px;min-width:0}' +
+'.oad-txt b{font-size:19px;font-weight:900;color:var(--c);text-align:start}' +
+'.oad-txt small{font-size:12px;font-weight:700;opacity:.85}';
 document.head.appendChild(st);
 })();
