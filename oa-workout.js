@@ -151,7 +151,8 @@ st.textContent =
 '.oaw-tile{display:block;min-width:0;border:1px solid rgba(255,180,0,.28);padding:0;border-radius:20px;overflow:hidden;background:#111319;color:#fff;font-family:inherit;cursor:pointer;transition:transform .15s}' +
 '.oaw-tile:active{transform:scale(.96)}' +
 '.oaw-ban{margin:0 0 12px;border-radius:22px;overflow:hidden}' +
-'.oaw-ban.two{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:0}' +
+'.oaw-ban.two{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:0;scrollbar-width:none;-webkit-overflow-scrolling:touch}' +
+'.oaw-ban.two::-webkit-scrollbar{display:none}' +
 '.oaw-ban.two img{flex:0 0 86%;width:86%;border-radius:22px;scroll-snap-align:center}' +
 '.oaw-art{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;font-style:normal;color:#fff;height:100%;padding:14px 4px 8px;box-sizing:border-box}' +
 '.oaw-art img{width:64px;height:auto;display:block}' +
