@@ -318,7 +318,7 @@ iframe{height:var(--appH,100%)}
   <button type="button" id="oaInstallClose" onclick="dismissOaInstall()">✕</button>
 </div>
 
-<script src="body.js?v=12"></script>
+<script src="body.js?v=13"></script>
 <script src="results-data.js?v=6"></script>
 <script>
 var APP='https://script.google.com/macros/s/AKfycbzAN-anuhFNSsF2MR3YVmNGTY-BiDOHmfamnxE_EcMD2kpB__MWl9ei4lP3L_11-4U/exec';
@@ -528,7 +528,7 @@ function showLanding(){
 
 
 (function(){
-  var $=function(i){return document.getElementById(i);},LIB=null,PG=60,exN=PG,foN=PG,exM='الكل',foC='الكل';
+  var $=function(i){return document.getElementById(i);},LIB=null,PG=60,exN=PG,foN=PG,exS=[],foC='الكل';
   var esc=function(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
   var yt=function(u){var m=String(u||'').match(/(?:youtu\.be\/|shorts\/|embed\/|v=)([A-Za-z0-9_-]{11})/);return m?m[1]:'';};
   var goLogin=function(){$('lnLogin').click();};
@@ -540,11 +540,12 @@ function showLanding(){
     if((b.dataset.p==='work'||b.dataset.p==='food')&&!LIB)loadLib();
   });});
   function chips(id,list,cur,fn){
-    $(id).innerHTML=['الكل'].concat(list).map(function(k){return '<button type="button" class="'+(k===cur?'on':'')+'" data-k="'+esc(k)+'">'+esc(k)+'</button>';}).join('');
+    $(id).innerHTML=['الكل'].concat(list).map(function(k){var on=Array.isArray(cur)?(cur.length?cur.indexOf(k)>=0:k==='الكل'):k===cur;return '<button type="button" class="'+(on?'on':'')+'" data-k="'+esc(k)+'">'+esc(k)+'</button>';}).join('');
     $(id).querySelectorAll('button').forEach(function(b){b.addEventListener('click',function(){fn(b.dataset.k);});});
   }
   function renderEx(){
-    var q=$('exQ').value.trim().toLowerCase(),l=LIB.ex.filter(function(x){return (exM==='الكل'||x[1]===exM)&&(!q||x[0].toLowerCase().indexOf(q)>=0||x[1].toLowerCase().indexOf(q)>=0);});
+    var q=$('exQ').value.trim().toLowerCase(),l=LIB.ex.filter(function(x){return (!exS.length||exS.indexOf(x[1])>=0)&&(!q||x[0].toLowerCase().indexOf(q)>=0||x[1].toLowerCase().indexOf(q)>=0);});
+    if(exS.length>1)l.sort(function(a,b){return exS.indexOf(a[1])-exS.indexOf(b[1]);});
     $('exCount').textContent='('+l.length+')';
     $('exList').innerHTML=l.slice(0,exN).map(function(x){var id=yt(x[2]);return '<button type="button" class="ln-ex" data-v="'+id+'" data-n="'+esc(x[0])+'"><div class="th">'+(id?'<img loading="lazy" alt="" src="https://i.ytimg.com/vi/'+id+'/hqdefault.jpg"><i>▶</i>':'')+'</div><div class="t"><b dir="auto">'+esc(x[0])+'</b><small>'+esc(x[1])+'</small></div></button>';}).join('')||'<div class="ln-note" style="grid-column:1/-1">مفيش نتائج</div>';
     $('exMore').style.display=l.length>exN?'block':'none';
@@ -560,9 +561,9 @@ function showLanding(){
     fetch('lib.json?v='+Date.now()).then(function(r){return r.json();}).then(function(d){
       LIB=d;
       var exK=Array.from(new Set(d.ex.map(function(x){return x[1];}).filter(Boolean))),foK=Array.from(new Set(d.food.map(function(x){return x[1];}).filter(Boolean)));
-      var exF=function(k){exM=k;exN=PG;chips('exChips',exK,exM,exF);if(window.__oaBM)window.__oaBM.set(k==='الكل'?'':k);renderEx();},foF=function(k){foC=k;foN=PG;chips('foChips',foK,foC,foF);renderFo();};
-      exK=exK.filter(function(k){return k==='Cardio';});if(window.OABody&&$('exBody')){window.__oaBM=OABody.mount($('exBody'),function(n){exF(n||'الكل');});}
-      chips('exChips',exK,exM,exF);chips('foChips',foK,foC,foF);
+      var exShow=function(){exN=PG;chips('exChips',exK,exS,exF);renderEx();},exF=function(k){if(k==='الكل')exS=[];else{var i=exS.indexOf(k);if(i<0)exS.push(k);else exS.splice(i,1);}if(window.__oaBM)window.__oaBM.set(exS);exShow();},foF=function(k){foC=k;foN=PG;chips('foChips',foK,foC,foF);renderFo();};
+      exK=exK.filter(function(k){return k==='Cardio';});if(window.OABody&&$('exBody')){window.__oaBM=OABody.mount($('exBody'),function(n){exS=n;exShow();},{multi:true});}
+      chips('exChips',exK,exS,exF);chips('foChips',foK,foC,foF);
       renderEx();renderFo();
     }).catch(function(){$('exList').innerHTML='<div class="ln-note" style="grid-column:1/-1">مشكلة في التحميل، جرّب تاني</div>';});
   }

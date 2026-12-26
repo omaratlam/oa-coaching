@@ -38,17 +38,18 @@ function fig(list,id){
 }
 var CSS='<style>.om{fill:#1b2030;stroke:#3b4258;stroke-width:1;cursor:pointer;transition:fill .15s}.om:hover{fill:#2d3550}.om.hv{fill:#3a1c28}.om.hv2{fill:#5e1f2c}.om.hv3{fill:#85202e}.om.on{fill:#e11d1d;stroke:#ff6b6b;filter:drop-shadow(0 0 5px #e11d1d)}</style>';
 function mount(el,cb,opt){
- opt=opt||{};var cur='';
+ opt=opt||{};var cur='',multi=!!opt.multi,sel=[];
+ function en(){try{return localStorage.getItem('oa_lang')==='en';}catch(e){return false;}}
  el.innerHTML='<div class="obw" style="display:flex;justify-content:center;gap:4px;direction:ltr"><svg viewBox="0 0 400 436" style="width:100%;max-width:420px;height:auto;touch-action:manipulation">'+CSS+
  '<g>'+fig(F,'fF')+'</g><g transform="translate(200,0)">'+fig(B,'fB')+'</g>'+
  '<text x="100" y="434" text-anchor="middle" fill="#94a3b8" font-size="12" font-family="inherit">أمام</text><text x="300" y="434" text-anchor="middle" fill="#94a3b8" font-size="12" font-family="inherit">خلف</text></svg></div>'+
  '<div class="obl" style="text-align:center;min-height:22px;margin:4px 0 6px;font-weight:800;font-size:14px;color:#fff"></div>';
  var lb=el.querySelector('.obl'),vol=opt.vol||{};
  el.querySelectorAll('.om').forEach(function(p){var n=vol[p.getAttribute('data-m')]||0;if(n>0)p.classList.add(n>=14?'hv3':n>=8?'hv2':'hv');});
- var colr=opt.colors||{};function paint(){el.querySelectorAll('.om').forEach(function(p){var n=p.getAttribute('data-m'),on=n===cur;p.classList.toggle('on',on);if(colr[n]&&!on){p.style.fill=colr[n];p.style.fillOpacity='.8';p.style.stroke=colr[n];}else{p.style.fill='';p.style.fillOpacity='';p.style.stroke='';}});lb.textContent=cur?(AR[cur]||cur)+' · '+cur:'';}
- function pick(n,silent){cur=(n===cur&&!silent)?'':n;paint();if(cb)cb(cur);}
+ var colr=opt.colors||{};function paint(){el.querySelectorAll('.om').forEach(function(p){var n=p.getAttribute('data-m'),on=multi?sel.indexOf(n)>=0:n===cur;p.classList.toggle('on',on);if(colr[n]&&!on){p.style.fill=colr[n];p.style.fillOpacity='.8';p.style.stroke=colr[n];}else{p.style.fill='';p.style.fillOpacity='';p.style.stroke='';}});lb.textContent=multi?(sel.length?sel.map(function(n){return en()?n:(AR[n]||n);}).join(' + '):(en()?'Tap one or more muscles':'دوس على العضلة، وتقدر تختار أكتر من واحدة')):cur?(AR[cur]||cur)+' · '+cur:'';}
+ function pick(n,silent){if(multi){var i=sel.indexOf(n);if(i<0)sel.push(n);else sel.splice(i,1);paint();if(cb)cb(sel.slice());return;}cur=(n===cur&&!silent)?'':n;paint();if(cb)cb(cur);}
  el.querySelector('svg').addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('.om');if(t)pick(t.getAttribute('data-m'));});
- paint();return{set:function(n){cur=n||'';paint();},get:function(){return cur;}};
+ paint();return{set:function(n){if(multi)sel=[].concat(n||[]);else cur=n||'';paint();},get:function(){return multi?sel.slice():cur;}};
 }
 window.OABody={mount:mount,AR:AR};
 })();
