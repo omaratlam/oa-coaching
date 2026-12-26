@@ -194,6 +194,10 @@ html{color-scheme:dark}::selection{background:#ec2d13;color:#fff}
 .ln-login{box-shadow:0 6px 20px rgba(236,45,19,.28);padding:11px 16px;font-size:14.5px}
 .ln-go,.ln-tab,.ln-login{transition:transform .15s ease,filter .2s ease}.ln-go:active,.ln-tab:active,.ln-login:active{transform:scale(.97)}
 .ln-f input:focus,.ln-f select:focus{border-color:#ff8a00;outline:none}
+/* iPhone home-screen app: fill the whole screen, including the strip under the home indicator */
+html,body{height:var(--appH,100%);overscroll-behavior:none}
+iframe{height:var(--appH,100%)}
+#oaLanding,#oaLoginShell{bottom:auto;height:var(--appH,100%)}
 </style>
 <script>
 (function(){
@@ -376,6 +380,23 @@ function login(u,p){
 }
 
 function oaDeep(w,msg,d){try{w.postMessage(msg,'*');}catch(x){}if(d>4)return;try{for(var i=0;i<w.frames.length;i++)oaDeep(w.frames[i],msg,d+1);}catch(x){}}
+/* iOS standalone with a translucent status bar reports a viewport that is one status bar short */
+(function(){
+  if(window.navigator.standalone!==true)return;
+  var last=null,root=document.documentElement;
+  function fit(){
+    var el=document.getElementById('oaSafe'); if(!el)return;
+    var top=parseFloat(getComputedStyle(el).paddingTop)||0;
+    var land=window.matchMedia('(orientation: landscape)').matches;
+    var full=land?Math.min(screen.width,screen.height):Math.max(screen.width,screen.height);
+    var d=full-window.innerHeight;
+    if(last!==null&&land!==last)root.style.removeProperty('--appH');
+    last=land;
+    if(top>0&&d>=0&&d<=top+2)root.style.setProperty('--appH',full+'px');
+  }
+  fit();
+  ['resize','orientationchange','pageshow','load'].forEach(function(e){window.addEventListener(e,function(){fit();setTimeout(fit,350);});});
+})();
 function sendInset(){
   try{
     var cs=getComputedStyle(document.getElementById('oaSafe'));
