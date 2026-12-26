@@ -154,6 +154,8 @@ var PLANS = [
 ];
 function L(ar, en){ return LANG === 'en' ? en : ar; }
 function raw(m){ return DATA && (m === 'mod' ? DATA.modDiet : m === 'rest' ? DATA.restDiet : DATA.diet); }
+function one(){ return !!(DATA && DATA.onePlan); }
+function nameOf(p){ return one() && p.mode === 'training' ? 'Diet Plan' : p.name; }
 function filled(m){ var d = raw(m); return !!(d && d.meals && d.meals.length); }
 var EMPTY = { meals:[], totals:{ kcal:0, p:0, c:0, f:0 }, micros:{}, microDefs:[] };
 
@@ -209,7 +211,7 @@ if (typeof summary === 'function') window.getDayNutritionSummary = function(date
 
 var text = window.T;
 window.T = function(k){
-  if (k === 'trainDayDiet') return 'High Carb';
+  if (k === 'trainDayDiet') return one() ? 'Diet Plan' : 'High Carb';
   if (k === 'restDayDiet') return 'Low Carb';
   if (k === 'noRestDiet') return L('لسه مفيش خطة Low Carb', 'No Low Carb plan yet');
   return text.apply(this, arguments);
@@ -220,7 +222,7 @@ function card(p){
   var d = window.getEffectiveDiet(p.mode), t = d.totals || EMPTY.totals;
   return '<button type="button" class="oad-card" style="--c:' + p.color + '" onclick="openDietView(\'' + p.mode + '\')">' +
     '<span class="oad-img">' + pic(p) + '</span>' +
-    '<span class="oad-txt"><b dir="ltr">' + p.name + '</b>' +
+    '<span class="oad-txt"><b dir="ltr">' + nameOf(p) + '</b>' +
     '<small>' + d.meals.length + ' ' + L('وجبات','meals') + ' | ' + Math.round(t.kcal) + ' ' + L('سعر','kcal') + '</small>' +
     '<small dir="ltr">P ' + Math.round(t.p) + ' · C ' + Math.round(t.c) + ' · F ' + Math.round(t.f) + '</small></span></button>';
 }
@@ -229,9 +231,9 @@ function detail(p){
   var d = window.getEffectiveDiet(p.mode);
   return '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px">' +
       '<button type="button" class="btn btn-dark btn-sm" onclick="openDietView(\'hub\')">' + L('→ رجوع','← Back') + '</button>' +
-      '<span class="pill pill-gold" style="font-size:12px;padding:5px 12px">' + p.name + '</span>' +
+      '<span class="pill pill-gold" style="font-size:12px;padding:5px 12px">' + nameOf(p) + '</span>' +
       '<button type="button" class="ibtn" onclick="downloadPdf()">📄 ' + T('pdf') + '</button></div>' +
-    '<div class="card"><div class="card-h"><h3 class="card-t">' + p.name + '</h3></div>' + render5BoxMacros(d.totals, 'openFullNutrition()') + '</div>' +
+    '<div class="card"><div class="card-h"><h3 class="card-t">' + nameOf(p) + '</h3></div>' + render5BoxMacros(d.totals, 'openFullNutrition()') + '</div>' +
     '<div class="mtabs">' + d.meals.map(function(m, i){
       return '<button type="button" onclick="var e=document.getElementById(\'oaMeal' + i + '\');if(e)e.scrollIntoView({behavior:\'smooth\',block:\'start\'})">' + esc(LANG === 'ar' ? m.title : (m.titleEn || m.title)) + '</button>';
     }).join('') + '</div>' + window.renderDietMealsHtml(d, p.mode);
@@ -239,7 +241,7 @@ function detail(p){
 window.renderDiet = function(){
   var now = PLANS.filter(function(p){ return p.mode === DIET_VIEW; })[0];
   if (now) return detail(now);
-  var list = PLANS.filter(function(p, i){ return i === 0 || filled(p.mode); });
+  var list = PLANS.filter(function(p, i){ return i === 0 || (!one() && filled(p.mode)); });
   return '<div style="font-size:12px;font-weight:900;color:var(--gold);margin:2px 4px 10px">🥗 ' + L('خطة التغذية — اختار الخطة','Nutrition plan — choose a plan') + '</div>' + list.map(card).join('');
 };
 

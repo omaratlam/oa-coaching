@@ -902,7 +902,7 @@ const DRAFT_FIELDS = {
   pkg:["الباقة",""], start:["بداية الاشتراك",""], end:["نهاية الاشتراك",""], freeze:["الفريز",0], paid:["المبلغ المدفوع",""], cur:["العملة","EGP"], reqForm:["الفورم المطلوب",""],
   msg:["رسالة الكوتش",""], notes:["الملاحظات",""], cal:["السعرات",{ adj:0, act:1.4, goal:"Loss Weight", delta:350, prot:2.2, fat:0.9 }],
   dayNames:["أسماء الأيام",["","","","","",""]], days:["التمارين",EMPTY6],
-  mealSubs:["أسماء الوجبات",["(قبل التمرين)","(الفطار)","(سناك)","(الغداء)","(سناك)","(العشاء)"]], meals:["دايت High Carb",EMPTY6], modMeals:["دايت Mod Carb",EMPTY6], restMeals:["دايت Low Carb",EMPTY6]
+  mealSubs:["أسماء الوجبات",["(قبل التمرين)","(الفطار)","(سناك)","(الغداء)","(سناك)","(العشاء)"]], oneMeals:["Diet Plan",EMPTY6], meals:["دايت High Carb",EMPTY6], modMeals:["دايت Mod Carb",EMPTY6], restMeals:["دايت Low Carb",EMPTY6]
 };
 const SERVER = {};  // اللي العميل شايفه دلوقتي: code -> { field: json }
 const SYNCED = {};  // آخر حالة متفق عليها مع الشيت (المنشور + المسودة)
@@ -1843,6 +1843,7 @@ function nutriInit(c, box) {
   }
 }
 function renderTabDiet(c, box) {
+  if (!c.oneMeals) c.oneMeals = {"1":[],"2":[],"3":[],"4":[],"5":[],"6":[]};
   if (!c.meals) c.meals = {"1":[],"2":[],"3":[],"4":[],"5":[],"6":[]};
   if (!c.restMeals) c.restMeals = {"1":[],"2":[],"3":[],"4":[],"5":[],"6":[]};
   if (!c.modMeals) c.modMeals = {"1":[],"2":[],"3":[],"4":[],"5":[],"6":[]};
@@ -1855,6 +1856,7 @@ function renderTabDiet(c, box) {
     <div class="card stack diet-sum ${NUTRI_UI.open ? "" : "stick"}" style="gap:10px">
       <div class="row-between">
         <div class="actions">
+          <button id="dOne" class="tab-btn ${state.dietMode==='one'?'active':''}">Diet Plan</button>
           <button id="dTrain" class="tab-btn ${state.dietMode==='training'?'active':''}">High Carb</button>
           <button id="dMod" class="tab-btn ${state.dietMode==='mod'?'active':''}">Mod Carb</button>
           <button id="dRest" class="tab-btn ${state.dietMode==='rest'?'active':''}">Low Carb</button>
@@ -1866,6 +1868,7 @@ function renderTabDiet(c, box) {
       <div class="sub-muted num" style="font-size:11px" dir="ltr">Target: ${target.target||"—"} cal • P ${target.p}g • C ${target.c}g • F ${target.f}g</div>
       ${NUTRI_UI.open ? (NUTRI ? `<div class="nu-wrap">${nutriPanelHtml(dayNu, "all")}</div>` : `<div class="sub-muted">${NUTRI_LOADING ? "بحمّل الفيتامينات والمعادن..." : "الفيتامينات والمعادن مش متاحة"}</div>`) : ""}
     </div>
+    ${state.dietMode === "one" ? `<div class="sub-muted">دايت يوم واحد عادي. لو مليته، العميل هيشوفه هو بس من غير High وMod وLow.</div>` : countRows(c.oneMeals) ? `<div class="sub-muted">العميل دلوقتي شايف «Diet Plan» بس، لأنه مليان.</div>` : ""}
     <div class="toolbar">
       <button id="dUse" class="btn">${IC.layers}دايت جاهز</button><button id="dSave" class="btn">${IC.save}احفظ الدايت كقالب</button>${state.dietMode !== "training" ? `<button id="dCopy" class="btn">${IC.copy}انسخ دايت High Carb هنا</button>` : ""}
     </div>
@@ -1915,6 +1918,7 @@ function renderTabDiet(c, box) {
   `;
   dietTools(c, box, mealsObj);
   nutriInit(c, box);
+  document.getElementById("dOne").addEventListener("click", () => { state.dietMode="one"; renderTabDiet(c, box); });
   document.getElementById("dTrain").addEventListener("click", () => { state.dietMode="training"; renderTabDiet(c, box); });
   document.getElementById("dMod").addEventListener("click", () => { state.dietMode="mod"; renderTabDiet(c, box); });
   document.getElementById("dRest").addEventListener("click", () => { state.dietMode="rest"; renderTabDiet(c, box); });
@@ -2154,7 +2158,7 @@ state.view = "home"; state.libTab = "ex"; state.libCat = "الكل"; state.libQ 
 
 function initials(n) { return String(n || "").trim().split(/\s+/).slice(0, 2).map(w => w[0] || "").join(""); }
 const countRows = o => Object.values(o || {}).reduce((a, r) => a + r.length, 0);
-const hasWorkout = c => countRows(c.days) > 0, hasDiet = c => countRows(c.meals) > 0;
+const hasWorkout = c => countRows(c.days) > 0, hasDiet = c => countRows(c.meals) > 0 || countRows(c.oneMeals || {}) > 0;
 const isCurrent = c => getStatus(c).key !== "expired";
 
 
@@ -2883,7 +2887,7 @@ function openTplPicker(kind, onPick) {
     const P = f => JSON.parse(SERVER[c.code][f]);
     if (kind === "day") { const D = P("days"), N = P("dayNames"); return Object.keys(D).filter(d => D[d].length).map(d => ({ name:`${c.name} • ${N[d-1] || "يوم " + d}`, data:{ name:N[d-1] || "", rows:D[d] } })); }
     if (kind === "program") { const D = P("days"); return countRows(D) ? [{ name:c.name, data:{ days:D, dayNames:P("dayNames") } }] : []; }
-    const sets = [["High Carb", P("meals")], ["Mod Carb", P("modMeals") || {}], ["Low Carb", P("restMeals")]].filter(x => countRows(x[1]));
+    const sets = [["Diet Plan", P("oneMeals") || {}], ["High Carb", P("meals")], ["Mod Carb", P("modMeals") || {}], ["Low Carb", P("restMeals")]].filter(x => countRows(x[1]));
     if (kind === "diet") return sets.map(([n, m]) => ({ name:`${c.name} • دايت ${n}`, data:{ meals:m } }));
     return sets.flatMap(([n, m]) => Object.keys(m).filter(k => m[k].length).map(k => ({ name:`${c.name} • وجبة ${k} (${n})`, data:{ items:m[k] } })));
   });
@@ -2913,13 +2917,13 @@ function workoutTools(c, box) {
   on("wpUse", () => openTplPicker("program", async (d, n) => { const k = countRows(c.days); if (!await okReplace(k ? k + " تمرين" : 0, "البرنامج")) return; pushUndo("استخدام برنامج جاهز"); c.days = Object.assign(clone(EMPTY6), d.days); c.dayNames = d.dayNames; done(`✅ اتحط برنامج «${n}»`); }));
   on("wpSave", () => countRows(c.days) ? saveTpl("program", { days:clone(c.days), dayNames:clone(c.dayNames) }, "") : toast("البرنامج فاضي"));
 }
-function dietKey() { return state.dietMode === "mod" ? "modMeals" : state.dietMode === "rest" ? "restMeals" : "meals"; }
+function dietKey() { return state.dietMode === "one" ? "oneMeals" : state.dietMode === "mod" ? "modMeals" : state.dietMode === "rest" ? "restMeals" : "meals"; }
 function dietTools(c, box, mealsObj) {
   const key = dietKey(), done = msg => { markDirty(); renderTabDiet(c, box); toast(msg); };
   const on = (id, fn) => { const b = $(id); if (b) b.addEventListener("click", fn); }, total = () => { const n = countRows(c[key]); return n ? n + " صنف" : 0; };
   on("dUse", () => openTplPicker("diet", async (d, n) => { if (!await okReplace(total(), "الدايت")) return; pushUndo("استخدام دايت جاهز"); c[key] = Object.assign(clone(EMPTY6), d.meals); done(`✅ اتحط «${n}»`); }));
   on("dSave", () => countRows(mealsObj) ? saveTpl("diet", { meals:clone(mealsObj) }, "") : toast("الدايت فاضي"));
-  on("dCopy", async () => { const label = state.dietMode === "mod" ? "Mod Carb" : "Low Carb"; if (!countRows(c.meals)) { toast("دايت High Carb فاضي"); return; } if (!await okReplace(total(), "دايت " + label)) return; pushUndo("نسخ دايت High Carb إلى " + label); c[key] = clone(c.meals); done(`✅ اتنسخ دايت High Carb في ${label}`); });
+  on("dCopy", async () => { const label = state.dietMode === "one" ? "Diet Plan" : state.dietMode === "mod" ? "Mod Carb" : "Low Carb"; if (!countRows(c.meals)) { toast("دايت High Carb فاضي"); return; } if (!await okReplace(total(), "دايت " + label)) return; pushUndo("نسخ دايت High Carb إلى " + label); c[key] = clone(c.meals); done(`✅ اتنسخ دايت High Carb في ${label}`); });
   box.querySelectorAll("[data-muse]").forEach(b => b.addEventListener("click", () => openTplPicker("meal", async (d, n) => { const m = b.dataset.muse, k = (mealsObj[m] || []).length; if (!await okReplace(k ? k + " أصناف" : 0, "الوجبة")) return; pushUndo(`استخدام وجبة جاهزة ${m}`); mealsObj[m] = d.items; done(`✅ اتحطت «${n}»`); })));
   box.querySelectorAll("[data-msave]").forEach(b => b.addEventListener("click", () => { const it = mealsObj[b.dataset.msave] || []; it.length ? saveTpl("meal", { items:clone(it) }, "") : toast("الوجبة فاضية"); }));
   box.querySelectorAll(".meal-sub").forEach(inp => inp.addEventListener("change", () => { pushUndo("اسم الوجبة"); const v = inp.value.trim().replace(/^\(|\)$/g, ""); c.mealSubs[Number(inp.dataset.m) - 1] = v ? `(${v})` : ""; markDirty(); }));
@@ -2930,7 +2934,7 @@ function dietTools(c, box, mealsObj) {
     const a = String(m), b = String(m + d); if (m + d < 1 || m + d > 6) return;
     pushUndo(`ترتيب الوجبة ${m}`);
     const t = mealsObj[a]; mealsObj[a] = mealsObj[b]; mealsObj[b] = t;
-    if (state.dietMode === "training") { const s = c.mealSubs[m - 1]; c.mealSubs[m - 1] = c.mealSubs[m + d - 1]; c.mealSubs[m + d - 1] = s; }
+    if (state.dietMode === "training" || state.dietMode === "one") { const s = c.mealSubs[m - 1]; c.mealSubs[m - 1] = c.mealSubs[m + d - 1]; c.mealSubs[m + d - 1] = s; }
     markDirty(); renderTabDiet(c, box); toast(`الوجبة اتحركت لرقم ${m + d}`);
   };
   box.querySelectorAll("[data-mup]").forEach(b => b.addEventListener("click", () => moveMeal(Number(b.dataset.mup), -1)));
@@ -3100,6 +3104,7 @@ document.getElementById("confirmAddBtn").addEventListener("click", async () => {
     dayNames:["","","","","",""], days:{"1":[],"2":[],"3":[],"4":[],"5":[],"6":[]},
     mealSubs:["(قبل التمرين)","(الفطار)","(سناك)","(الغداء)","(سناك)","(العشاء)"],
     meals:{"1":[],"2":[],"3":[],"4":[],"5":[],"6":[]}, restMeals:{"1":[],"2":[],"3":[],"4":[],"5":[],"6":[]}, modMeals:{"1":[],"2":[],"3":[],"4":[],"5":[],"6":[]},
+    oneMeals:{"1":[],"2":[],"3":[],"4":[],"5":[],"6":[]},
     checkins:[], photos:[]
   };
   if (state.isLive) {
