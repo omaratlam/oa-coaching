@@ -6,6 +6,17 @@ var LOGO_URL = 'https://omaratlam.github.io/oa-coaching/oa-logo.png';
 var VIEW = 'grid';
 var old = window.renderWorkout;
 
+/* the app carries an older muscle figure inline; swap in the detailed one (body.js) */
+(function(){
+  var s = document.createElement('script');
+  s.src = 'https://omaratlam.github.io/oa-coaching/body.js?v=15';
+  s.onload = function(){
+    var el = document.getElementById('oaBpB');
+    if (el && el.getAttribute('data-m') && typeof window.oaBpMount === 'function') { el.removeAttribute('data-m'); window.oaBpMount(); }
+  };
+  document.head.appendChild(s);
+})();
+
 /* trained muscles are marked red on the figure, the strip and the list */
 if (window.OA_MC) Object.keys(window.OA_MC).forEach(function(k){ window.OA_MC[k] = '#e11d1d'; });
 
