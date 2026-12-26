@@ -51,7 +51,9 @@ var PIC = { push:'4106-7ff0-9d41-3182abdae804', pull:'4106-7d6f-b136-89a5396ef6b
   backbi:'4106-7d31-a26e-197f857b0be7', bitri:'4106-718c-a5e4-4c9f940e5380', legcore:'4106-7aa8-b3b6-2e9cae7c4dbd', corecardio:'4106-7908-8c0e-a81d37e3169a',
   shouldercore:'4106-713b-93fe-315b7f61ccbf', plan:'4106-7f2f-b738-a05d6f90834c', diet:'4106-71f6-b6ed-129dd311bce3', high:'4106-7e69-90c8-2757fb676452',
   mod:'4106-78f7-b48b-498a2969c834', low:'4106-7fe5-812c-ceccf5dba9ba', focus:'4106-7c1e-8599-5f5155000e3a', stronger:'4106-7842-9579-5628398a494c' };
-function src(k){ return M + PIC[k] + '.webp'; }
+/* pictures already redone with the beard live in this repo */
+var NEW = { mod:'mod-carb', low:'low-carb', focus:'focus', stronger:'stronger' };
+function src(k){ return NEW[k] ? 'https://omaratlam.github.io/oa-coaching/files/art/' + NEW[k] + '.jpg' : M + PIC[k] + '.webp'; }
 function pic(k){ return '<img class="oaw-pic" src="' + src(k) + '" alt="" referrerpolicy="no-referrer">'; }
 /* which picture fits a day: its own words first, then the muscles it trains */
 function picKey(day){
