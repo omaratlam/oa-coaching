@@ -1413,7 +1413,6 @@ function labCalc(o) {
   else bmr = Math.round(10 * w + 6.25 * h - 5 * age + (o.male ? 5 : -161));
   bmr += Number(o.bmrAdj) || 0;
   const tdee = Math.round(bmr * act);
-  const water = labRound1(0.033 * w + (act <= 1.55 ? 0.5 : act <= 1.725 ? 0.7 : 1));
   const delta = Number(o.delta) || 0, kcal = tdee + delta;
   const deficit = delta < 0, surplus = delta > 0;
   const autoP = o.method === "katch" ? (deficit ? 2.4 : surplus ? 1.8 : 2.0) : (deficit ? 2.2 : surplus ? 1.6 : 1.8);
@@ -1425,7 +1424,7 @@ function labCalc(o) {
   const fiber = Math.round(kcal / 1000 * 14);
   const bmi = h ? labRound1(w / Math.pow(h / 100, 2)) : 0;
   const ideal = h ? [labRound1(18.5 * Math.pow(h / 100, 2)), labRound1(24.9 * Math.pow(h / 100, 2))] : null;
-  return { bmr, tdee, water, kcal, p, c, f, fiber, lbm, fm, bmi, ideal, delta, pPerKg, fatPct, pct: tdee ? Math.round(delta / tdee * 100) : 0 };
+  return { bmr, tdee, kcal, p, c, f, fiber, lbm, fm, bmi, ideal, delta, pPerKg, fatPct, pct: tdee ? Math.round(delta / tdee * 100) : 0 };
 }
 function labMeals(t) {
   return [2, 3, 4, 5, 6].map(n => ({ n, p: Math.round(t.p / n), c: Math.round(t.c / n), f: Math.round(t.f / n), fiber: Math.round(t.fiber / n) }));
@@ -2129,7 +2128,7 @@ function renderTabProgress(c, box) {
     c.checkins.push({ date: todayStr(), weight: w, note });
     renderTabProgress(c, box);
     if (state.isLive) {
-      try { await apiPost("addCheckin", { clientCode: c.code, clientName: c.name, weight: w, water: "", note }); toast("✅ تم حفظ الوزن في الشيتين"); }
+      try { await apiPost("addCheckin", { clientCode: c.code, clientName: c.name, weight: w, note }); toast("✅ تم حفظ الوزن في الشيتين"); }
       catch(e) { toast("⚠️ خطأ في الحفظ: " + e.message); }
     } else { markDirty(); toast("✅ تم تسجيل الوزن (معاينة)"); }
   });
