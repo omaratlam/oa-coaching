@@ -42,19 +42,10 @@ function label(day){
   }
   return KIND[kind(day)] || title(day);
 }
-/* his own cartoon artwork */
-var M = 'https://media.beprime.site/t/coach-omar-atlam_6a6a62f853056e964d1a4b5b/site/01a23678-';
-var PIC = { push:'4106-7ff0-9d41-3182abdae804', pull:'4106-7d6f-b136-89a5396ef6b3', legs:'4106-7c13-b0ba-11d4a729fb4e', anterior:'4106-7a41-8b6f-4d8f97d2cf95',
-  posterior:'4106-77e6-849a-7b02f3e847af', upper:'4106-79e3-a196-46913535217a', limb:'4106-7cbf-a0c6-021f30613d1e', arm:'4106-7bb2-86ba-48aed767a326',
-  full:'4106-791d-9287-0acadbb416d0', chest:'4106-7d56-acbc-18af8be8401e', back:'4106-7c61-b943-cc1633535547', shoulder:'4106-7de6-8d76-6b5804cb5c76',
-  chestbi:'4106-7c92-bf11-f3e8a27972c0', chesttri:'4106-7806-a811-a196dfce877e', chestback:'4106-7463-bd8a-a6817f69f0ec', backtri:'4106-72e0-8895-4da633e2243d',
-  backbi:'4106-7d31-a26e-197f857b0be7', bitri:'4106-718c-a5e4-4c9f940e5380', legcore:'4106-7aa8-b3b6-2e9cae7c4dbd', corecardio:'4106-7908-8c0e-a81d37e3169a',
-  shouldercore:'4106-713b-93fe-315b7f61ccbf', plan:'4106-7f2f-b738-a05d6f90834c', diet:'4106-71f6-b6ed-129dd311bce3', high:'4106-7e69-90c8-2757fb676452',
-  mod:'4106-78f7-b48b-498a2969c834', low:'4106-7fe5-812c-ceccf5dba9ba', focus:'4106-7c1e-8599-5f5155000e3a', stronger:'4106-7842-9579-5628398a494c' };
-/* pictures already redone with the beard live in this repo */
-var NEW = { mod:'mod-carb', low:'low-carb', focus:'focus', stronger:'stronger' };
-function src(k){ return NEW[k] ? 'https://omaratlam.github.io/oa-coaching/files/art/' + NEW[k] + '.jpg' : M + PIC[k] + '.webp'; }
-function pic(k){ return '<img class="oaw-pic" src="' + src(k) + '" alt="" referrerpolicy="no-referrer">'; }
+/* his own artwork, all hosted in this repo */
+var PIC = { mod:'mod-carb', low:'low-carb', focus:'focus', stronger:'stronger', shoulder:'shoulder', chestbi:'chest-bi', chesttri:'chest-tri', chestback:'chest-back', backtri:'back-tri', backbi:'back-bi', bitri:'bi-tri', push:'push', plan:'workout-plan', pull:'pull', legcore:'leg-core', corecardio:'core-cardio', shouldercore:'shoulder-core', diet:'diet-plan', arm:'full-arm', full:'full-body', chest:'chest', back:'back', legs:'leg-day', anterior:'anterior', posterior:'posterior', upper:'upper-body', limb:'upper-limb', high:'high-carb' };
+function src(k){ return 'https://omaratlam.github.io/oa-coaching/files/art/' + PIC[k] + '.jpg'; }
+function pic(k){ return '<img class="oaw-pic" src="' + src(k) + '" alt="">'; }
 /* which picture fits a day: its own words first, then the muscles it trains */
 function picKey(day){
   var t = [day.titleEn, day.title, day.subtitle].join(' ').toLowerCase();
@@ -77,7 +68,7 @@ function picKey(day){
   var k = kind(day); return PIC[k] ? k : 'plan';
 }
 /* if a picture cannot load, the logo card takes its place */
-function art(day){ return '<span class="oaw-ph">' + cover(label(day)) + '<img class="oaw-pic" src="' + src(picKey(day)) + '" alt="' + esc(label(day)) + '" referrerpolicy="no-referrer" onerror="this.remove()"></span>'; }
+function art(day){ return '<span class="oaw-ph">' + cover(label(day)) + '<img class="oaw-pic" src="' + src(picKey(day)) + '" alt="' + esc(label(day)) + '" onerror="this.remove()"></span>'; }
 
 /* banners on the client's home and food tabs */
 function banner(){
