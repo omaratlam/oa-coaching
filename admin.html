@@ -2345,7 +2345,7 @@ async function openClientPhone(c) {
   let token = c.code;
   try { token = (await apiPost("previewToken", { clientCode: c.code })).token; }
   catch (e) { g.querySelector("#cphL").textContent = "❌ " + e.message; return; }
-  const url = CLIENT_APP_URL + "?code=" + encodeURIComponent(token);
+  const url = "https://omaratlam.com/coaching/?code=" + encodeURIComponent(token);
   g.querySelector("#cphOpen").href = url;
   const f = g.querySelector("#cphF"); f.src = url;
   f.addEventListener("load", () => { g.querySelector("#cphL").style.display = "none"; f.style.display = "block"; });
@@ -3173,7 +3173,7 @@ function renderNavCounts() { document.querySelectorAll('[data-nav="overview"] .c
 (function wireConsole() {
   $("ncGen").addEventListener("click", () => { $("ncPass").value = genPass(); });
   $("viewAsBtn").addEventListener("click", e => {
-    const c = getClient(); if (!c || !c.hasAccount) return;
+    const c = getClient(); if (!c) return;
     e.preventDefault(); openClientPhone(c);
   });
   $("homeAdd").addEventListener("click", () => $("addClientBtn").click());
