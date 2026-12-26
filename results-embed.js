@@ -46,7 +46,6 @@
     if (L) { var st = L.stats(); c.appendChild(st); L.watch(st); }
     c.appendChild(window.OA_certBox());
     if (DATA.length) { c.appendChild(head("بعض نتائج عملائي")); c.appendChild(build()); }
-    if (L) { var w = L.way(); c.appendChild(w); L.watch(w.querySelector("ol")); }
   }
   function hideOld() {
     var h = [].find.call(document.querySelectorAll("h2"), function (e) { return /نتا[يئ]ج عملا/.test(e.textContent); });
