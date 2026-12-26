@@ -465,7 +465,7 @@ var RECIPES_URL='';
   var sid=ls(function(l){return l.getItem(SID)||'';});
 
   if(ok(q)){
-    if(!out){ openClientApp(q); } else if(ok(st)){ openClientApp(st,sid); } else { showLogin(); }
+    if(!out||/[?&]pv=1/.test(location.search)){ openClientApp(q); } else if(ok(st)){ openClientApp(st,sid); } else { showLogin(); }
     return;
   }
   if(savedAdmin){ goAdmin(); return; } /* the panel itself is rejected by the server if the code is wrong */

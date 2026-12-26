@@ -2345,7 +2345,7 @@ async function openClientPhone(c) {
   let token = c.code;
   try { token = (await apiPost("previewToken", { clientCode: c.code })).token; }
   catch (e) { g.querySelector("#cphL").textContent = "❌ " + e.message; return; }
-  const url = "https://omaratlam.com/coaching/?code=" + encodeURIComponent(token);
+  const url = "https://omaratlam.com/coaching/?pv=1&code=" + encodeURIComponent(token);
   g.querySelector("#cphOpen").href = url;
   const f = g.querySelector("#cphF"); f.src = url;
   f.addEventListener("load", () => { g.querySelector("#cphL").style.display = "none"; f.style.display = "block"; });
