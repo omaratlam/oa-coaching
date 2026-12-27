@@ -315,9 +315,9 @@ function chips(list, cls){
 function decorate(){
   load();
   if (!INFO) return;
-  var cards = document.querySelectorAll('.card.ex');
+  var cards = document.querySelectorAll('.card.ex, .bpc');
   for (var i = 0; i < cards.length; i++) {
-    var c = cards[i], nm = c.querySelector('.ex-name');
+    var c = cards[i], nm = c.querySelector('.ex-name, .bpch b');
     if (!nm) continue;
     var k = key(nm.textContent), sig = k;
     var f = INFO[k];
@@ -335,14 +335,27 @@ function decorate(){
       if (f.n) h += '<div class="oax-n"><b>📝 ' + L('ملاحظة الكوتش', 'Coach note') + '</b><span>' + esc(f.n) + '</span></div>';
       if (h) {
         var box = document.createElement('div'); box.className = 'oax'; box.innerHTML = h;
+        var bsr = c.querySelector('.bpsr');
         var stats = c.querySelector('.stats');
-        if (stats && stats.parentNode === c) c.insertBefore(box, stats); else { var hd = c.querySelector('.head'); if (hd && hd.parentNode === c) hd.after(box); else c.appendChild(box); }
+        if (bsr && bsr.parentNode === c) bsr.after(box);
+        else if (stats && stats.parentNode === c) c.insertBefore(box, stats); else { var hd = c.querySelector('.head'); if (hd && hd.parentNode === c) hd.after(box); else c.appendChild(box); }
       }
       var cls = c.className.replace(/\boax-t-\w+\b/g, '').trim();
       c.className = t ? cls + ' oax-t-' + t : cls;
       var tag = c.querySelector('.head .tag'); if (tag && f.m) { tag.style.display = 'none'; }
       var st = c.querySelectorAll('.stats .stat');
       if (st[1]) { var lb = st[1].querySelector('span'); if (lb && !lb.hasAttribute('data-o')) lb.setAttribute('data-o', lb.textContent); if (lb) lb.textContent = t === 'time' ? L('ثواني', 'Sec') : t === 'distance' ? L('مسافة', 'Dist') : lb.getAttribute('data-o'); }
+    }
+    var bl = c.querySelector('.bpl[id^="oaBpL"]');
+    if (bl && t && t !== 'weight') {
+      var ths = bl.querySelectorAll('table th');
+      if (ths[2]) {
+        var lab2 = t === 'time' ? L('الثواني', 'Seconds') : t === 'distance' ? L('المسافة', 'Distance') : L('العدات', 'Reps');
+        if (ths[2].textContent !== lab2) ths[2].textContent = lab2;
+      }
+      if (typeof window.oaBpState === 'function') {
+        try { window.oaBpState(bl.id.slice(6)).rows.forEach(function(r){ r.w = ''; }); } catch (e) {}
+      }
     }
     var hd2 = c.querySelector('.lg .lrow.hd');
     if (hd2 && t && t !== 'weight') {
@@ -376,6 +389,7 @@ st.textContent =
 '.oax-n{display:flex;flex-direction:column;gap:4px;padding:9px 11px;border-radius:12px;background:rgba(0,0,0,.18);border-inline-start:3px solid var(--gold,#ffb400);font-size:13px;line-height:1.55}' +
 '.oax-n b{font-size:12px;color:var(--gold,#ffb400)}' +
 '.oax-n span{white-space:pre-wrap;word-break:break-word}' +
+'.oax-t-reps .bpl .bpu,.oax-t-time .bpl .bpu,.oax-t-bodyweight .bpl .bpu,.oax-t-distance .bpl .bpu,.oax-t-reps .bpl tr>*:nth-child(2),.oax-t-time .bpl tr>*:nth-child(2),.oax-t-bodyweight .bpl tr>*:nth-child(2),.oax-t-distance .bpl tr>*:nth-child(2){display:none!important}' +
 '.oax-t-reps .lg .lrow>*:nth-child(2),.oax-t-time .lg .lrow>*:nth-child(2),.oax-t-bodyweight .lg .lrow>*:nth-child(2),.oax-t-distance .lg .lrow>*:nth-child(2){display:none!important}' +
 '.oax-t-reps .lg .lrow,.oax-t-time .lg .lrow,.oax-t-bodyweight .lg .lrow,.oax-t-distance .lg .lrow{grid-template-columns:1fr 1fr!important}';
 document.head.appendChild(st);
