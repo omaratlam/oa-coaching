@@ -423,7 +423,7 @@ function chk(el){if(!el||el.nodeType!==1||el.id==='oaVM'||el.classList.contains(
  if(el.classList.contains('top')||el.tagName==='HEADER'||el.tagName==='NAV')return;
  if(!el.firstElementChild||el.querySelector('input[type=file]')&&false)return;
  el.classList.add('oa-ov');}
-new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(function(n){chk(n);if(n.nodeType===1&&n.parentNode&&n.parentNode!==document.body)chk(n);});});}).observe(document.body,{childList:true,subtree:true});
+new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(function(n){chk(n);if(n.nodeType===1&&n.parentNode&&n.parentNode!==document.body)chk(n);});});}).observe(document.documentElement,{childList:true,subtree:true});
 }catch(e){}})();
 ;(function(){try{
 if(!document.getElementById('oa-diet-css')){var s=document.createElement('style');s.id='oa-diet-css';
@@ -444,7 +444,7 @@ function run(){
  }
  cards.forEach(function(c,i){if(c.getAttribute('data-oad'))return;var meal=/الوجبة|تم تناولها|قبل التمرين|بعد التمرين/.test(c.textContent.slice(0,140));c.setAttribute('data-oad','1');c.classList.add(meal||i>0?'oa-meal':'oa-day');});
 }
-var t;new MutationObserver(function(){clearTimeout(t);t=setTimeout(run,120);}).observe(document.body,{childList:true,subtree:true});run();
+var t;new MutationObserver(function(){clearTimeout(t);t=setTimeout(run,120);}).observe(document.documentElement,{childList:true,subtree:true});run();
 }catch(e){}})();
 ;(function(){try{
 var s=document.createElement('style');s.id='oa-smooth-css';
@@ -455,5 +455,5 @@ function run(){
  document.querySelectorAll('.bpd img,.bpc img,.card.ex img,.bpv img,.bpsum img').forEach(function(im){if(im.src===L||im.getAttribute('src')===L)im.classList.add('oa-nologo');});
  document.querySelectorAll('.bpv').forEach(function(v){if(!v.getAttribute('data-nl')){v.setAttribute('data-nl','1');v.style.background='#0b0d12';v.style.backgroundImage='none';}});
 }
-var t;new MutationObserver(function(){clearTimeout(t);t=setTimeout(run,60);}).observe(document.body,{childList:true,subtree:true});run();
+var t;new MutationObserver(function(){clearTimeout(t);t=setTimeout(run,60);}).observe(document.documentElement,{childList:true,subtree:true});run();
 }catch(e){}})();
