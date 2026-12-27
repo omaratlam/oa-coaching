@@ -2990,6 +2990,7 @@ function libEditEx(x) {
       <div><label class="lbl">لينك الفيديو (يوتيوب)</label><input id="leV" value="${esc(d[2] || "")}" dir="ltr"><img id="leP" style="margin-top:6px;max-height:110px;border-radius:10px;display:none"></div>
       <div><label class="lbl">العضلة الأساسية (المستهدفة)</label><select id="leMs"><option value="">— اختار العضلة —</option>${muscles.map(m => `<option value="${esc(m)}" ${m === curM ? "selected" : ""}>${esc(m)}</option>`).join("")}<option value="__new">➕ عضلة جديدة…</option></select><input id="leM" value="${esc(curM)}" placeholder="اكتب اسم العضلة" style="display:none;margin-top:6px"></div>
       <div><label class="lbl">العضلات الثانوية (اختياري)</label><div id="leSec" style="display:flex;flex-wrap:wrap;gap:6px">${muscles.filter(m => m !== "Cardio").map(m => `<button type="button" class="badge" data-sm="${esc(m)}" style="cursor:pointer;border:1px solid var(--border);background:${secSel.includes(m) ? "var(--y,#facc15)" : "transparent"};color:${secSel.includes(m) ? "#111" : "inherit"}">${esc(m)}</button>`).join("")}</div></div>
+      <div><label class="lbl">ملاحظات الكوتش (بتظهر لكل العملاء على التمرين)</label><textarea id="leNote" rows="3" style="width:100%;resize:vertical" placeholder="مثلاً: ثبّت الكوع، انزل ببطء 3 ثواني…">${esc((x && PREFS.exNote && PREFS.exNote[x[0]]) || "")}</textarea></div>
       <div><label class="lbl">بيتسجّل إزاي</label><select id="leT">${LOG_TYPES.map(([v, n]) => `<option value="${v}" ${(d[3] || "") === v ? "selected" : ""}>${n}</option>`).join("")}</select></div>
       ${isNew ? "" : '<div class="sub-muted">لو غيّرت الاسم، بيتغيّر في الشيتات وبرامج العملاء والمسودات والقوالب وسجلات العميل كلها.</div>'}
       <div class="sub-muted">بيتحفظ في شيت My Exercises.</div>
@@ -2999,7 +3000,7 @@ function libEditEx(x) {
   $("leSec").addEventListener("click", ev => { const b = ev.target.closest("[data-sm]"); if (!b) return; const m = b.dataset.sm, i = secSel.indexOf(m); if (i < 0) secSel.push(m); else secSel.splice(i, 1); const on = i < 0; b.style.background = on ? "var(--y,#facc15)" : "transparent"; b.style.color = on ? "#111" : "inherit"; });
   $("leMs").addEventListener("change", () => { const n = $("leMs").value === "__new"; $("leM").style.display = n ? "" : "none"; if (n) { $("leM").value = ""; $("leM").focus(); } else $("leM").value = $("leMs").value; });
   $("leS").onclick = async () => {
-    const v = { orig: isNew ? "" : d[0], name: $("leN").value.trim(), link: $("leV").value.trim(), muscle: $("leM").value.trim(), type: $("leT").value };
+    const v = { orig: isNew ? "" : d[0], name: $("leN").value.trim(), link: $("leV").value.trim(), muscle: $("leM").value.trim(), type: $("leT").value, note: $("leNote").value.trim() }; v.sec = secSel.filter(m => m !== v.muscle).join("|");
     if (!v.name) { toast("اكتب اسم التمرين"); return; }
     if (!isNew && v.name.toLowerCase() !== d[0].trim().toLowerCase() && !await ask({ title:"تغيير الاسم في كل مكان", text:`«${d[0]}» ← «${v.name}»\nهيتغيّر في الشيتات وبرامج العملاء وكل حتة.`, ok:"غيّره" })) return;
     $("leS").disabled = true; $("leS").textContent = "⏳ بيحفظ…";
@@ -3007,7 +3008,7 @@ function libEditEx(x) {
       const r = await apiPost("libExSave", v); if (r && r.ok === false) throw new Error(r.error || "فشل");
       const row = [v.name, v.muscle, v.link, v.type];
       PREFS.exSec = PREFS.exSec || {}; if (!isNew && d[0] !== v.name) delete PREFS.exSec[d[0]];
-      const sv = secSel.filter(m => m !== v.muscle); if (sv.length) PREFS.exSec[v.name] = sv; else delete PREFS.exSec[v.name]; savePrefs();
+      const sv = secSel.filter(m => m !== v.muscle); if (sv.length) PREFS.exSec[v.name] = sv; else delete PREFS.exSec[v.name]; PREFS.exNote = PREFS.exNote || {}; if (!isNew && d[0] !== v.name) delete PREFS.exNote[d[0]]; if (v.note) PREFS.exNote[v.name] = v.note; else delete PREFS.exNote[v.name]; savePrefs();
       libClose(); toast(r && r.renamed ? `✅ اتغيّر في ${r.renamed.cells} خانة` : "✅ اتحفظ في الشيت");
       if (r && r.renamed && state.isLive) { try { await loadWorkspace(); } catch (e) {} }
       const j = EXERCISES.findIndex(e => e[0] === (isNew ? v.name : d[0]) || e[0] === v.name);

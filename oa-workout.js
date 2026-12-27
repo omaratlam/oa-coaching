@@ -282,3 +282,101 @@ st.textContent =
 '.oad-txt small{font-size:12px;font-weight:700;opacity:.85}';
 document.head.appendChild(st);
 })();
+
+/* Exercise cards: coach-set muscles, logging style and notes (from the My Exercises sheet), shown on every card. */
+(function(){
+if (window.__oax) return;
+window.__oax = 1;
+var INFO = null, FETCHING = false, TMR = 0;
+function isEn(){ try { return LANG === 'en'; } catch (e) { return false; } }
+function L(ar, en){ return isEn() ? en : ar; }
+function key(s){ return String(s || '').trim().toLowerCase().replace(/\s+/g, ' '); }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"]/g, function(c){ return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]; }); }
+var TYPES = {
+  weight:     { ar: 'وزن × عدّات', en: 'Weight × reps', ic: '🏋️' },
+  bodyweight: { ar: 'وزن الجسم', en: 'Bodyweight', ic: '🤸' },
+  time:       { ar: 'وقت (ثواني)', en: 'Time (sec)', ic: '⏱' },
+  reps:       { ar: 'عدّات بس', en: 'Reps only', ic: '🔁' },
+  distance:   { ar: 'مسافة', en: 'Distance', ic: '📏' }
+};
+function load(){
+  if (INFO || FETCHING) return;
+  var code = ''; try { code = CODE; } catch (e) {}
+  if (!code || !window.google || !google.script || !google.script.run) return;
+  FETCHING = true;
+  google.script.run.withSuccessHandler(function(r){
+    FETCHING = false;
+    if (r && r.ok && r.info) { INFO = r.info; sched(); }
+  }).withFailureHandler(function(){ FETCHING = false; }).getExInfo(code);
+}
+function chips(list, cls){
+  return list.map(function(m){ return '<span class="oax-c ' + cls + '">' + esc(m) + '</span>'; }).join('');
+}
+function decorate(){
+  load();
+  if (!INFO) return;
+  var cards = document.querySelectorAll('.card.ex');
+  for (var i = 0; i < cards.length; i++) {
+    var c = cards[i], nm = c.querySelector('.ex-name');
+    if (!nm) continue;
+    var k = key(nm.textContent), sig = k;
+    var f = INFO[k];
+    if (!f) continue;
+    var t = TYPES[f.t] ? f.t : '';
+    var want = sig + '|' + (f.m || '') + '|' + (f.s || '') + '|' + (f.n || '') + '|' + t + '|' + (isEn() ? 'e' : 'a');
+    if (c.getAttribute('data-oax') !== want) {
+      c.setAttribute('data-oax', want);
+      var old = c.querySelector('.oax'); if (old) old.remove();
+      var sec = String(f.s || '').split(/[|,،]/).map(function(x){ return x.trim(); }).filter(Boolean);
+      var h = '';
+      if (f.m) h += '<div class="oax-r"><i>' + L('الأساسية', 'Primary') + '</i>' + chips([f.m], 'p') + '</div>';
+      if (sec.length) h += '<div class="oax-r"><i>' + L('الثانوية', 'Secondary') + '</i>' + chips(sec, 's') + '</div>';
+      if (t) h += '<div class="oax-r"><i>' + L('التسجيل', 'Logging') + '</i><span class="oax-c t">' + TYPES[t].ic + ' ' + esc(isEn() ? TYPES[t].en : TYPES[t].ar) + '</span></div>';
+      if (f.n) h += '<div class="oax-n"><b>📝 ' + L('ملاحظة الكوتش', 'Coach note') + '</b><span>' + esc(f.n) + '</span></div>';
+      if (h) {
+        var box = document.createElement('div'); box.className = 'oax'; box.innerHTML = h;
+        var stats = c.querySelector('.stats');
+        if (stats && stats.parentNode === c) c.insertBefore(box, stats); else { var hd = c.querySelector('.head'); if (hd && hd.parentNode === c) hd.after(box); else c.appendChild(box); }
+      }
+      var cls = c.className.replace(/\boax-t-\w+\b/g, '').trim();
+      c.className = t ? cls + ' oax-t-' + t : cls;
+      var tag = c.querySelector('.head .tag'); if (tag && f.m) { tag.style.display = 'none'; }
+      var st = c.querySelectorAll('.stats .stat');
+      if (st[1]) { var lb = st[1].querySelector('span'); if (lb && !lb.hasAttribute('data-o')) lb.setAttribute('data-o', lb.textContent); if (lb) lb.textContent = t === 'time' ? L('ثواني', 'Sec') : t === 'distance' ? L('مسافة', 'Dist') : lb.getAttribute('data-o'); }
+    }
+    var hd2 = c.querySelector('.lg .lrow.hd');
+    if (hd2 && t && t !== 'weight') {
+      var s3 = hd2.children[2];
+      if (s3) {
+        var lab = t === 'time' ? L('الثواني', 'Seconds') : t === 'distance' ? L('المسافة', 'Distance') : L('العدات', 'Reps');
+        if (s3.textContent !== lab) s3.textContent = lab;
+      }
+      var lg = c.querySelector('.lg'); if (lg) lg.classList.add('oax-lg');
+    }
+  }
+}
+function sched(){ clearTimeout(TMR); TMR = setTimeout(function(){ try { decorate(); } catch (e) {} }, 60); }
+var mo = new MutationObserver(sched);
+function start(){
+  var root = document.getElementById('app') || document.body;
+  mo.observe(root, { childList: true, subtree: true });
+  sched();
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+
+var st = document.createElement('style');
+st.textContent =
+'.oax{margin:2px 0 12px;padding:11px 12px;border-radius:16px;background:linear-gradient(180deg,rgba(255,180,0,.09),rgba(255,180,0,.03));border:1px solid rgba(255,180,0,.22);display:flex;flex-direction:column;gap:8px}' +
+'.oax-r{display:flex;align-items:center;flex-wrap:wrap;gap:6px}' +
+'.oax-r i{font-style:normal;font-size:11px;font-weight:800;opacity:.65;min-width:52px}' +
+'.oax-c{display:inline-block;font-size:12px;font-weight:800;line-height:1;padding:6px 10px;border-radius:999px;border:1px solid transparent}' +
+'.oax-c.p{background:#e11d1d;color:#fff;box-shadow:0 2px 10px rgba(225,29,29,.35)}' +
+'.oax-c.s{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18);color:inherit}' +
+'.oax-c.t{background:rgba(255,180,0,.16);border-color:rgba(255,180,0,.45);color:var(--gold,#ffb400)}' +
+'.oax-n{display:flex;flex-direction:column;gap:4px;padding:9px 11px;border-radius:12px;background:rgba(0,0,0,.18);border-inline-start:3px solid var(--gold,#ffb400);font-size:13px;line-height:1.55}' +
+'.oax-n b{font-size:12px;color:var(--gold,#ffb400)}' +
+'.oax-n span{white-space:pre-wrap;word-break:break-word}' +
+'.oax-t-reps .lg .lrow>*:nth-child(2),.oax-t-time .lg .lrow>*:nth-child(2),.oax-t-bodyweight .lg .lrow>*:nth-child(2),.oax-t-distance .lg .lrow>*:nth-child(2){display:none!important}' +
+'.oax-t-reps .lg .lrow,.oax-t-time .lg .lrow,.oax-t-bodyweight .lg .lrow,.oax-t-distance .lg .lrow{grid-template-columns:1fr 1fr!important}';
+document.head.appendChild(st);
+})();
