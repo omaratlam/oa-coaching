@@ -86,7 +86,7 @@ function picKey(day){
   var k = kind(day); return PIC[k] ? k : 'plan';
 }
 /* if a picture cannot load, the logo card takes its place */
-function art(day){ return '<span class="oaw-ph">' + cover(label(day)) + '<img class="oaw-pic" src="' + (chosen('d' + day.dayNum) || src(picKey(day))) + '" alt="' + esc(label(day)) + '" onerror="this.remove()"></span>'; }
+function art(day){ return '<span class="oaw-ph">' + cover(label(day)) + '<img class="oaw-pic" src="' + (chosen('d' + day.dayNum) || src(picKey(day))) + '" alt="' + esc(label(day)) + '" onerror="this.parentNode.classList.add(\'nopic\');this.remove()"></span>'; }
 
 /* banners on the client's home and food tabs */
 function banner(){
@@ -259,7 +259,7 @@ function detail(p){
       '<button type="button" class="btn btn-dark btn-sm" onclick="openDietView(\'hub\')">' + L('→ رجوع','← Back') + '</button>' +
       '<span class="pill pill-gold" style="font-size:12px;padding:5px 12px">' + nameOf(p) + '</span>' +
       '<button type="button" class="ibtn" onclick="downloadPdf()">📄 ' + T('pdf') + '</button></div>' +
-    '<div class="card"><div class="card-h"><h3 class="card-t">' + nameOf(p) + '</h3></div>' + render5BoxMacros(d.totals, 'openFullNutrition()') + '</div>' +
+    '<div class="card oa-day"><div class="card-h"><h3 class="card-t">' + nameOf(p) + '</h3></div>' + render5BoxMacros(d.totals, 'openFullNutrition()') + '</div>' +
     '<div class="mtabs">' + d.meals.map(function(m, i){
       return '<button type="button" onclick="var e=document.getElementById(\'oaMeal' + i + '\');if(e)e.scrollIntoView({behavior:\'smooth\',block:\'start\'})">' + esc(LANG === 'ar' ? m.title : (m.titleEn || m.title)) + '</button>';
     }).join('') + '</div>' + window.renderDietMealsHtml(d, p.mode);
@@ -457,3 +457,5 @@ function run(){
 }
 var t;new MutationObserver(function(){clearTimeout(t);t=setTimeout(run,60);}).observe(document.documentElement,{childList:true,subtree:true});run();
 }catch(e){}})();
+
+;(function(){try{var s=document.createElement('style');s.id='oa-v3';s.textContent='.oaw-ph:not(.nopic) .oaw-art{visibility:hidden}.oa-day{border:2px solid #facc15!important;background:linear-gradient(160deg,rgba(250,204,21,.22),rgba(225,29,29,.14) 60%,#0d0d10)!important;box-shadow:0 16px 44px rgba(250,204,21,.22)!important;padding:40px 14px 18px!important;border-radius:26px!important;position:relative!important}.oa-day::before{content:"إجمالي اليوم كله";position:absolute;top:0;inset-inline-start:20px;background:#facc15;color:#111;font-weight:900;font-size:13px;padding:6px 16px;border-radius:0 0 14px 14px}.oa-day .card-t{font-size:26px!important;font-weight:900!important;color:#facc15!important}.oa-day .oa-row{zoom:1.12!important}.oa-meal{border-color:rgba(255,255,255,.08)!important;background:rgba(255,255,255,.025)!important}';document.head.appendChild(s);}catch(e){}})();
