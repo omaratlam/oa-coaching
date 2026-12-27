@@ -431,15 +431,15 @@ s.textContent='.oa-day{position:relative;border:1.5px solid rgba(250,204,21,.65)
 document.head.appendChild(s);}
 function run(){
  if(!document.body||document.body.textContent.indexOf('kcal')<0)return;
- var it=document.evaluate("//*[text()='kcal']",document,null,XPathResult.ORDERED_NODE_SNAPSHOT_TYPE,null);
+ var it=document.evaluate("//*[normalize-space(text())='kcal']",document,null,XPathResult.ORDERED_NODE_SNAPSHOT_TYPE,null);
  var seen=[],cards=[];
  for(var i=0;i<it.snapshotLength;i++){
   var n=it.snapshotItem(i),row=null,e=n.parentElement;
   for(var k=0;k<5&&e;k++,e=e.parentElement){if(e.children.length===4&&/بروتين/.test(e.textContent)&&/كارب/.test(e.textContent)&&/دهون/.test(e.textContent)){row=e;break;}}
   if(!row||seen.indexOf(row)>=0)continue;seen.push(row);
-  var card=row.parentElement;if(!card||card===document.body)continue;
+  var card=(row.closest&&row.closest('.card'))||row.parentElement;if(!card||card===document.body)continue;
   var t=card.textContent;
-  if(/الإضافات|المكونات/.test(t)&&card.querySelectorAll('img').length>1)continue;
+  
   row.classList.add('oa-row');cards.push(card);
  }
  cards.forEach(function(c,i){if(c.getAttribute('data-oad'))return;var meal=/الوجبة|تم تناولها|قبل التمرين|بعد التمرين/.test(c.textContent.slice(0,140));c.setAttribute('data-oad','1');c.classList.add(meal||i>0?'oa-meal':'oa-day');});
