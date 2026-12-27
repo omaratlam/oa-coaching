@@ -399,3 +399,17 @@ document.head.appendChild(st);
 function up(){document.querySelectorAll('.bpv img').forEach(function(im){if(im.getAttribute('data-hq'))return;var m=(im.getAttribute('src')||'').match(/\/vi\/([\w-]{11})\//);if(!m)return;im.setAttribute('data-hq','1');var id=m[1],list=['maxresdefault','sddefault','hqdefault'],i=0;im.onerror=function(){i++;if(i<list.length)im.src='https://i.ytimg.com/vi/'+id+'/'+list[i]+'.jpg';};im.onload=function(){if(im.naturalWidth&&im.naturalWidth<200&&i<list.length-1){im.onerror();}};im.src='https://i.ytimg.com/vi/'+id+'/'+list[0]+'.jpg';});}
 new MutationObserver(function(){clearTimeout(up._t);up._t=setTimeout(up,80);}).observe(document.documentElement,{childList:true,subtree:true});up();
 }catch(e){}})();
+;(function(){try{
+var orig=window.openVideo;
+function yid(u){var m=String(u||'').match(/(?:v=|youtu\.be\/|shorts\/|embed\/)([\w-]{11})/);return m?m[1]:'';}
+if(!document.getElementById('oa-vm-css')){var s=document.createElement('style');s.id='oa-vm-css';s.textContent='#oaVM{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.45);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);opacity:0;transition:opacity .25s}#oaVM.on{opacity:1}#oaVM .vb{position:relative;width:min(92vw,calc(78vh*9/16));aspect-ratio:9/16;max-height:82vh;border-radius:20px;overflow:hidden;background:#000;box-shadow:0 20px 70px rgba(0,0,0,.7);transform:scale(.6);transition:transform .3s cubic-bezier(.2,.9,.3,1.2)}#oaVM.on .vb{transform:scale(1)}#oaVM iframe{width:100%;height:100%;border:0;display:block}#oaVM .vx{position:absolute;top:8px;inset-inline-end:8px;z-index:2;width:34px;height:34px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:18px;font-weight:900}';document.head.appendChild(s);}
+window.openVideo=function(name,url){
+ var id=yid(url);if(!id){return orig&&orig.apply(this,arguments);}
+ var old=document.getElementById('oaVM');if(old)old.remove();
+ var d=document.createElement('div');d.id='oaVM';
+ d.innerHTML='<div class="vb"><button class="vx" type="button">✕</button><iframe allow="autoplay; encrypted-media; fullscreen" allowfullscreen src="https://www.youtube.com/embed/'+id+'?autoplay=1&rel=0&playsinline=1&modestbranding=1"></iframe></div>';
+ function close(){d.classList.remove('on');setTimeout(function(){d.remove();},250);}
+ d.addEventListener('click',function(e){if(e.target===d||e.target.className==='vx')close();});
+ document.body.appendChild(d);requestAnimationFrame(function(){requestAnimationFrame(function(){d.classList.add('on');});});
+};
+}catch(e){}})();
