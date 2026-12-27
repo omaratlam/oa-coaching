@@ -2959,7 +2959,7 @@ function renderLibrary() {
   g.innerHTML = !list.length ? `<div class="empty" style="grid-column:1/-1">مفيش نتايج. جرّب كلمة تانية</div>` : part.map(x => {
     if (!ex) return `<div class="lib-card food-card" data-fi="${state._fl.indexOf(x)}" style="cursor:pointer"><div class="lib-thumb food-thumb">${foodPhoto(x) ? `<img loading="lazy" referrerpolicy="no-referrer" alt="" src="${esc(foodPhoto(x))}" onerror="this.style.display='none'">` : ""}<b class="food-ph">🍽️</b></div><div style="padding:11px 13px 13px;display:grid;gap:6px"><div dir="auto" style="font-weight:700;font-size:13px">${esc(x[0])}</div><div class="sub-muted">${esc(x[1])} • لكل ${esc(x[2])} ${esc(x[3])}</div><div class="mac num"><span>${x[4]} سعر</span><span class="p">${x[5]} بروتين</span><span class="c">${x[6]} كارب</span><span class="f">${x[7]} دهون</span></div></div></div>`;
     const id = ytId(x[2]);
-    return `<button class="lib-card" data-v="${esc(x[2])}" data-n="${esc(x[0])}"><div class="lib-thumb">${id ? `<img loading="lazy" alt="" src="https://i.ytimg.com/vi/${id}/hqdefault.jpg">` : ""}<span>${IC.play}</span></div><div style="padding:11px 13px 13px"><div dir="auto" style="font-weight:700;font-size:13px">${esc(x[0])}</div><div class="sub-muted">${esc(x[1])}</div></div></button>`;
+    return `<button class="lib-card" data-v="${esc(x[2])}" data-n="${esc(x[0])}"><div class="lib-thumb">${id ? `<img loading="lazy" alt="" src="https://i.ytimg.com/vi/${id}/hqdefault.jpg">` : ""}<span>${IC.play}</span></div><div style="padding:11px 13px 13px"><div dir="auto" style="font-weight:700;font-size:13px">${esc(x[0])}</div><div class="sub-muted">${esc(x[1])}${(PREFS.exSec && PREFS.exSec[x[0]] || []).length ? ` <span style="opacity:.7">+ ${esc(PREFS.exSec[x[0]].join("، "))}</span>` : ""}</div></div></button>`;
   }).join("");
   g.querySelectorAll(".lib-card[data-v]").forEach(b => b.addEventListener("click", () => libChoose("ex", EXERCISES.find(e => e[0] === b.dataset.n) || [b.dataset.n, "", b.dataset.v])));
   g.querySelectorAll(".food-card[data-fi]").forEach(b => b.addEventListener("click", () => libChoose("food", state._fl[+b.dataset.fi])));
@@ -2983,17 +2983,20 @@ function libErr(e) { const m = String(e && e.message || e); toast(/unknown|actio
 function libEditEx(x) {
   const isNew = !x, d = x || ["", "", "", ""], muscles = [...new Set(["Chest","Latiss","Trapezius","Anterior Delt","Middle Delt","Posterior Delt","Biceps","Triceps","Forearm","Abs","Erector Spinae","Quadriceps","Hamstring","Gluteus","Calf","Tibialis","Adductors","Cardio"].concat(EXERCISES.map(e => e[1]).filter(Boolean)))].sort((a, b) => a.localeCompare(b)), curM = (d[1] || "").trim();
   if (curM && !muscles.includes(curM)) muscles.unshift(curM);
+  PREFS.exSec = PREFS.exSec || {}; const secSel = ((x && PREFS.exSec[x[0]]) || []).slice();
   const box = libModal(`<div class="row-between" style="flex-wrap:nowrap"><strong>${isNew ? "➕ تمرين جديد" : "✏️ تعديل تمرين"}</strong><button class="btn btn-icon" data-lclose>✕</button></div>
     <div class="stack" style="gap:10px">
       <div><label class="lbl">اسم التمرين</label><input id="leN" value="${esc(d[0])}"></div>
       <div><label class="lbl">لينك الفيديو (يوتيوب)</label><input id="leV" value="${esc(d[2] || "")}" dir="ltr"><img id="leP" style="margin-top:6px;max-height:110px;border-radius:10px;display:none"></div>
-      <div><label class="lbl">العضلة المستهدفة</label><select id="leMs"><option value="">— اختار العضلة —</option>${muscles.map(m => `<option value="${esc(m)}" ${m === curM ? "selected" : ""}>${esc(m)}</option>`).join("")}<option value="__new">➕ عضلة جديدة…</option></select><input id="leM" value="${esc(curM)}" placeholder="اكتب اسم العضلة" style="display:none;margin-top:6px"></div>
+      <div><label class="lbl">العضلة الأساسية (المستهدفة)</label><select id="leMs"><option value="">— اختار العضلة —</option>${muscles.map(m => `<option value="${esc(m)}" ${m === curM ? "selected" : ""}>${esc(m)}</option>`).join("")}<option value="__new">➕ عضلة جديدة…</option></select><input id="leM" value="${esc(curM)}" placeholder="اكتب اسم العضلة" style="display:none;margin-top:6px"></div>
+      <div><label class="lbl">العضلات الثانوية (اختياري — زي السكوات والديدليفت)</label><div id="leSec" style="display:flex;flex-wrap:wrap;gap:6px">${muscles.filter(m => m !== "Cardio").map(m => `<button type="button" class="badge" data-sm="${esc(m)}" style="cursor:pointer;border:1px solid var(--border);background:${secSel.includes(m) ? "var(--y,#facc15)" : "transparent"};color:${secSel.includes(m) ? "#111" : "inherit"}">${esc(m)}</button>`).join("")}</div></div>
       <div><label class="lbl">بيتسجّل إزاي</label><select id="leT">${LOG_TYPES.map(([v, n]) => `<option value="${v}" ${(d[3] || "") === v ? "selected" : ""}>${n}</option>`).join("")}</select></div>
       ${isNew ? "" : '<div class="sub-muted">لو غيّرت الاسم، بيتغيّر في الشيتات وبرامج العملاء والمسودات والقوالب وسجلات العميل كلها.</div>'}
       <div class="sub-muted">بيتحفظ في شيت My Exercises.</div>
       <div style="display:flex;gap:8px"><button class="btn btn-gold" id="leS" style="flex:1">حفظ</button><button class="btn" data-lclose>إلغاء</button></div></div>`);
   const prev = () => { const id = ytId($("leV").value), im = $("leP"); im.style.display = id ? "" : "none"; if (id) im.src = "https://i.ytimg.com/vi/" + id + "/hqdefault.jpg"; };
   $("leV").addEventListener("input", prev); prev();
+  $("leSec").addEventListener("click", ev => { const b = ev.target.closest("[data-sm]"); if (!b) return; const m = b.dataset.sm, i = secSel.indexOf(m); if (i < 0) secSel.push(m); else secSel.splice(i, 1); const on = i < 0; b.style.background = on ? "var(--y,#facc15)" : "transparent"; b.style.color = on ? "#111" : "inherit"; });
   $("leMs").addEventListener("change", () => { const n = $("leMs").value === "__new"; $("leM").style.display = n ? "" : "none"; if (n) { $("leM").value = ""; $("leM").focus(); } else $("leM").value = $("leMs").value; });
   $("leS").onclick = async () => {
     const v = { orig: isNew ? "" : d[0], name: $("leN").value.trim(), link: $("leV").value.trim(), muscle: $("leM").value.trim(), type: $("leT").value };
@@ -3003,6 +3006,8 @@ function libEditEx(x) {
     try {
       const r = await apiPost("libExSave", v); if (r && r.ok === false) throw new Error(r.error || "فشل");
       const row = [v.name, v.muscle, v.link, v.type];
+      PREFS.exSec = PREFS.exSec || {}; if (!isNew && d[0] !== v.name) delete PREFS.exSec[d[0]];
+      const sv = secSel.filter(m => m !== v.muscle); if (sv.length) PREFS.exSec[v.name] = sv; else delete PREFS.exSec[v.name]; savePrefs();
       libClose(); toast(r && r.renamed ? `✅ اتغيّر في ${r.renamed.cells} خانة` : "✅ اتحفظ في الشيت");
       if (r && r.renamed && state.isLive) { try { await loadWorkspace(); } catch (e) {} }
       const j = EXERCISES.findIndex(e => e[0] === (isNew ? v.name : d[0]) || e[0] === v.name);
