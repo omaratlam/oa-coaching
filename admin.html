@@ -2981,18 +2981,20 @@ function libChoose(kind, x) {
 }
 function libErr(e) { const m = String(e && e.message || e); toast(/unknown|action|غير معروف|not found/i.test(m) ? "التعديل لسه مش متفعّل على السيرفر (بيتفعل لما تفتح اللاب)" : "❌ " + m); }
 function libEditEx(x) {
-  const isNew = !x, d = x || ["", "", "", ""], muscles = [...new Set(EXERCISES.map(e => e[1]).filter(Boolean))];
+  const isNew = !x, d = x || ["", "", "", ""], muscles = [...new Set(["Chest","Latiss","Trapezius","Anterior Delt","Middle Delt","Posterior Delt","Biceps","Triceps","Forearm","Abs","Erector Spinae","Quadriceps","Hamstring","Gluteus","Calf","Tibialis","Adductors","Cardio"].concat(EXERCISES.map(e => e[1]).filter(Boolean)))].sort((a, b) => a.localeCompare(b)), curM = (d[1] || "").trim();
+  if (curM && !muscles.includes(curM)) muscles.unshift(curM);
   const box = libModal(`<div class="row-between" style="flex-wrap:nowrap"><strong>${isNew ? "➕ تمرين جديد" : "✏️ تعديل تمرين"}</strong><button class="btn btn-icon" data-lclose>✕</button></div>
     <div class="stack" style="gap:10px">
       <div><label class="lbl">اسم التمرين</label><input id="leN" value="${esc(d[0])}"></div>
       <div><label class="lbl">لينك الفيديو (يوتيوب)</label><input id="leV" value="${esc(d[2] || "")}" dir="ltr"><img id="leP" style="margin-top:6px;max-height:110px;border-radius:10px;display:none"></div>
-      <div><label class="lbl">العضلة المستهدفة</label><input id="leM" list="leMl" value="${esc(d[1] || "")}"><datalist id="leMl">${muscles.map(m => `<option value="${esc(m)}">`).join("")}</datalist></div>
+      <div><label class="lbl">العضلة المستهدفة</label><select id="leMs"><option value="">— اختار العضلة —</option>${muscles.map(m => `<option value="${esc(m)}" ${m === curM ? "selected" : ""}>${esc(m)}</option>`).join("")}<option value="__new">➕ عضلة جديدة…</option></select><input id="leM" value="${esc(curM)}" placeholder="اكتب اسم العضلة" style="display:none;margin-top:6px"></div>
       <div><label class="lbl">بيتسجّل إزاي</label><select id="leT">${LOG_TYPES.map(([v, n]) => `<option value="${v}" ${(d[3] || "") === v ? "selected" : ""}>${n}</option>`).join("")}</select></div>
       ${isNew ? "" : '<div class="sub-muted">لو غيّرت الاسم، بيتغيّر في الشيتات وبرامج العملاء والمسودات والقوالب وسجلات العميل كلها.</div>'}
       <div class="sub-muted">بيتحفظ في شيت My Exercises.</div>
       <div style="display:flex;gap:8px"><button class="btn btn-gold" id="leS" style="flex:1">حفظ</button><button class="btn" data-lclose>إلغاء</button></div></div>`);
   const prev = () => { const id = ytId($("leV").value), im = $("leP"); im.style.display = id ? "" : "none"; if (id) im.src = "https://i.ytimg.com/vi/" + id + "/hqdefault.jpg"; };
   $("leV").addEventListener("input", prev); prev();
+  $("leMs").addEventListener("change", () => { const n = $("leMs").value === "__new"; $("leM").style.display = n ? "" : "none"; if (n) { $("leM").value = ""; $("leM").focus(); } else $("leM").value = $("leMs").value; });
   $("leS").onclick = async () => {
     const v = { orig: isNew ? "" : d[0], name: $("leN").value.trim(), link: $("leV").value.trim(), muscle: $("leM").value.trim(), type: $("leT").value };
     if (!v.name) { toast("اكتب اسم التمرين"); return; }
