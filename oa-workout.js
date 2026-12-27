@@ -459,3 +459,7 @@ var t;new MutationObserver(function(){clearTimeout(t);t=setTimeout(run,60);}).ob
 }catch(e){}})();
 
 ;(function(){try{var s=document.createElement('style');s.id='oa-v3';s.textContent='.oaw-ph:not(.nopic) .oaw-art{visibility:hidden}.oa-day{border:2px solid #facc15!important;background:linear-gradient(160deg,rgba(250,204,21,.22),rgba(225,29,29,.14) 60%,#0d0d10)!important;box-shadow:0 16px 44px rgba(250,204,21,.22)!important;padding:40px 14px 18px!important;border-radius:26px!important;position:relative!important}.oa-day::before{content:"إجمالي اليوم كله";position:absolute;top:0;inset-inline-start:20px;background:#facc15;color:#111;font-weight:900;font-size:13px;padding:6px 16px;border-radius:0 0 14px 14px}.oa-day .card-t{font-size:26px!important;font-weight:900!important;color:#facc15!important}.oa-day .oa-row{zoom:1.12!important}.oa-meal{border-color:rgba(255,255,255,.08)!important;background:rgba(255,255,255,.025)!important}';document.head.appendChild(s);}catch(e){}})();
+;(function(){try{var s=document.createElement('style');s.id='oa-nomac';s.textContent='.seg-tabs:has([onclick*="mode=\'mac\'"]){display:none!important}';document.head.appendChild(s);
+function fix(){try{if(window.SWAP_CTX&&window.SWAP_CTX.mode==='mac')window.SWAP_CTX.mode='cal';}catch(e){}}
+var f=window.renderSmartSwapModal;if(typeof f==='function'){window.renderSmartSwapModal=function(){fix();return f.apply(this,arguments);};}
+}catch(e){}})();
