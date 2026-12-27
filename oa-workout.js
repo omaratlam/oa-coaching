@@ -394,3 +394,4 @@ st.textContent =
 '.oax-t-reps .lg .lrow,.oax-t-time .lg .lrow,.oax-t-bodyweight .lg .lrow,.oax-t-distance .lg .lrow{grid-template-columns:1fr 1fr!important}';
 document.head.appendChild(st);
 })();
+;(function(){try{if(document.getElementById('oa-vid-fit'))return;var s=document.createElement('style');s.id='oa-vid-fit';s.textContent='.bpv{aspect-ratio:4/5!important;max-height:70vh}.bpv img.fg{object-fit:cover!important;object-position:center!important}';document.head.appendChild(s);}catch(e){}})();
