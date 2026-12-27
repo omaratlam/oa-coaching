@@ -425,3 +425,24 @@ function chk(el){if(!el||el.nodeType!==1||el.id==='oaVM'||el.classList.contains(
  el.classList.add('oa-ov');}
 new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(function(n){chk(n);if(n.nodeType===1&&n.parentNode&&n.parentNode!==document.body)chk(n);});});}).observe(document.body,{childList:true,subtree:true});
 }catch(e){}})();
+;(function(){try{
+if(!document.getElementById('oa-diet-css')){var s=document.createElement('style');s.id='oa-diet-css';
+s.textContent='.oa-day{position:relative;border:1.5px solid rgba(250,204,21,.65)!important;background:linear-gradient(160deg,rgba(250,204,21,.16),rgba(225,29,29,.10) 55%,rgba(13,13,16,.95))!important;box-shadow:0 0 0 1px rgba(250,204,21,.12),0 14px 40px rgba(250,204,21,.14);padding-top:34px!important}.oa-day::before{content:"إجمالي اليوم كله";position:absolute;top:-1px;inset-inline-start:18px;background:#facc15;color:#111;font-weight:900;font-size:12px;padding:5px 14px;border-radius:0 0 12px 12px}.oa-day .oa-row{zoom:1.1}.oa-day .oa-row>*{box-shadow:0 6px 18px rgba(0,0,0,.35)}.oa-meal .oa-row{zoom:.88}.oa-meal .oa-row>*{filter:saturate(.78) brightness(.95)}';
+document.head.appendChild(s);}
+function run(){
+ if(!document.body||document.body.textContent.indexOf('kcal')<0)return;
+ var it=document.evaluate("//*[text()='kcal']",document,null,XPathResult.ORDERED_NODE_SNAPSHOT_TYPE,null);
+ var seen=[],cards=[];
+ for(var i=0;i<it.snapshotLength;i++){
+  var n=it.snapshotItem(i),row=null,e=n.parentElement;
+  for(var k=0;k<5&&e;k++,e=e.parentElement){if(e.children.length===4&&/بروتين/.test(e.textContent)&&/كارب/.test(e.textContent)&&/دهون/.test(e.textContent)){row=e;break;}}
+  if(!row||seen.indexOf(row)>=0)continue;seen.push(row);
+  var card=row.parentElement;if(!card||card===document.body)continue;
+  var t=card.textContent;
+  if(/الإضافات|المكونات/.test(t)&&card.querySelectorAll('img').length>1)continue;
+  row.classList.add('oa-row');cards.push(card);
+ }
+ cards.forEach(function(c,i){if(c.getAttribute('data-oad'))return;var meal=/الوجبة|تم تناولها|قبل التمرين|بعد التمرين/.test(c.textContent.slice(0,140));c.setAttribute('data-oad','1');c.classList.add(meal||i>0?'oa-meal':'oa-day');});
+}
+var t;new MutationObserver(function(){clearTimeout(t);t=setTimeout(run,120);}).observe(document.body,{childList:true,subtree:true});run();
+}catch(e){}})();
