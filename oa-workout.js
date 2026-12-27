@@ -413,3 +413,15 @@ window.openVideo=function(name,url){
  document.body.appendChild(d);requestAnimationFrame(function(){requestAnimationFrame(function(){d.classList.add('on');});});
 };
 }catch(e){}})();
+;(function(){try{
+if(!document.getElementById('oa-ov-css')){var s=document.createElement('style');s.id='oa-ov-css';
+s.textContent='@keyframes oaFade{from{opacity:0}to{opacity:1}}@keyframes oaZoom{from{opacity:0;transform:scale(.82) translateY(14px)}to{opacity:1;transform:none}}.oa-ov{-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);background-color:rgba(0,0,0,.5)!important;animation:oaFade .22s ease-out}.oa-ov>*{animation:oaZoom .32s cubic-bezier(.2,.9,.3,1.15);transform-origin:center;border-radius:22px}';
+document.head.appendChild(s);}
+function chk(el){if(!el||el.nodeType!==1||el.id==='oaVM'||el.classList.contains('oa-ov'))return;
+ var cs=getComputedStyle(el);if(cs.position!=='fixed')return;
+ var r=el.getBoundingClientRect();if(r.width<innerWidth*.9||r.height<innerHeight*.9)return;
+ if(el.classList.contains('top')||el.tagName==='HEADER'||el.tagName==='NAV')return;
+ if(!el.firstElementChild||el.querySelector('input[type=file]')&&false)return;
+ el.classList.add('oa-ov');}
+new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(function(n){chk(n);if(n.nodeType===1&&n.parentNode&&n.parentNode!==document.body)chk(n);});});}).observe(document.body,{childList:true,subtree:true});
+}catch(e){}})();
