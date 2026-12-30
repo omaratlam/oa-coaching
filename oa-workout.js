@@ -469,8 +469,8 @@ var s=document.createElement('style');s.id='oa-tools-split';
 s.textContent='.oa-trk,.oa-alt{position:relative!important;border-radius:28px!important;padding-top:46px!important;overflow:hidden}'
 +'.oa-trk{border:2px solid #facc15!important;background:linear-gradient(165deg,rgba(250,204,21,.20),rgba(225,29,29,.10) 55%,#0d0d10)!important;box-shadow:0 14px 40px rgba(250,204,21,.18)!important;margin-bottom:34px!important}'
 +'.oa-trk::before{content:"🍽️ تغذيتي اليوم";position:absolute;top:0;right:0;left:0;text-align:center;background:linear-gradient(90deg,#facc15,#f59e0b);color:#111;font-weight:900;font-size:15px;padding:9px 0}'
-+'.oa-alt{border:2px solid #38bdf8!important;background:linear-gradient(165deg,rgba(56,189,248,.20),rgba(99,102,241,.12) 55%,#0b0d14)!important;box-shadow:0 14px 40px rgba(56,189,248,.18)!important}'
-+'.oa-alt::before{content:"🔄 أداة بدائل الأكل";position:absolute;top:0;right:0;left:0;text-align:center;background:linear-gradient(90deg,#38bdf8,#6366f1);color:#fff;font-weight:900;font-size:15px;padding:9px 0}'
++'.oa-alt{border:2px solid #ef4444!important;background:linear-gradient(165deg,rgba(239,68,68,.22),rgba(127,29,29,.14) 55%,#0b0d14)!important;box-shadow:0 14px 40px rgba(239,68,68,.20)!important}'
++'.oa-alt::before{content:"🔄 أداة بدائل الأكل";position:absolute;top:0;right:0;left:0;text-align:center;background:linear-gradient(90deg,#ef4444,#b91c1c);color:#fff;font-weight:900;font-size:15px;padding:9px 0}'
 +'.oa-alt .card-t,.oa-alt>h2:first-child,.oa-alt>h3:first-child{display:none!important}';
 document.head.appendChild(s);
 function mark(){
