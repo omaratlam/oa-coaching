@@ -1,0 +1,155 @@
+'use strict';
+const API='https://script.google.com/macros/s/AKfycbygLM5KemDoftYW-JZkN4xjEpOzRFG6SXjTtClvHKX_-CKlwgZeADTt7-sh8GFOOAqa/exec';
+const STARTS=['11','20','29','38','47','56'];
+const TITLES=['Meal 1','Meal 2\nBreakfast','Meal 3\nLunch','Meal 4\nDinner','Meal 5\nDinner 2','Meal 6\nSnack'];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let S={key:'',clients:{},foods:[],cur:'',dirty:{},last:0};
+try{S=Object.assign(S,JSON.parse(localStorage.getItem('oadiet')||'{}'))}catch(e){}
+const persist=()=>{try{localStorage.setItem('oadiet',JSON.stringify(S))}catch(e){alert('مساحة الموبايل مش كفاية للحفظ')}};
+const blank=()=>({profile:{C6:'Male',C7:'',C8:'',C9:'',C10:'',F7:'',F8:1.5,F10:'',F11:'Loss Weight',I8:1.6,I9:0.6},meals:Object.fromEntries(STARTS.map((s,i)=>[s,{name:TITLES[i],rows:[]}]))});
+const data=()=>S.clients[S.cur]&&S.clients[S.cur].data;
+const num=v=>Number(v)||0;
+const food=n=>S.foods.find(f=>f.name===n);
+const img=(f,w)=>f&&f.img?`https://lh3.googleusercontent.com/d/${f.img}=w${w||160}`:'';
+const pic=f=>f&&f.img?`<img crossorigin="anonymous" src="${img(f)}" onerror="this.outerHTML='<span class=ph></span>'">`:'<span class="ph"></span>';
+function macros(name,amt){const f=food(name);if(!f||!num(f.qty))return{k:0,p:0,c:0,f:0};const r=num(amt)/num(f.qty);return{k:f.k*r,p:f.p*r,c:f.c*r,f:f.f*r}}
+const add=(a,b)=>({k:a.k+b.k,p:a.p+b.p,c:a.c+b.c,f:a.f+b.f});
+const zero=()=>({k:0,p:0,c:0,f:0});
+const mealSum=m=>(m.rows||[]).reduce((t,r)=>add(t,macros(r[0],r[1])),zero());
+const daySum=d=>STARTS.reduce((t,s)=>add(t,mealSum(d.meals[s]||{})),zero());
+function calc(p){const w=num(p.C8),h=num(p.C9),a=num(p.C7);
+  const bmr=p.C6==='Female'?10*w+6.25*h-5*a-161:10*w+6.25*h-5*a+5;
+  const tdee=num(p.F7)*num(p.F8),g=String(p.F11).trim().toUpperCase();
+  const target=g==='GAIN WEIGHT'?tdee+num(p.F10):g==='LOSS WEIGHT'?tdee-num(p.F10):tdee;
+  const prot=num(p.I8)*w,fat=num(p.I9)*w;
+  return{bmr,tdee,target,prot,fat,carb:(target-prot*4-fat*9)/4,bmi:h?w/((h/100)**2):0}}
+const r0=v=>Math.round(v),r1=v=>Math.round(v*10)/10;
+const boxes=t=>`<div class="tot"><div><b>${r0(t.k)}</b>سعرات</div><div><b>${r0(t.p)}</b>بروتين</div><div><b>${r0(t.c)}</b>كارب</div><div><b>${r0(t.f)}</b>دهون</div></div>`;
+
+function status(t){const n=Object.keys(S.dirty).length;$('#status').textContent=t||(!navigator.onLine?'بدون نت'+(n?' • تعديلات مستنية':''):n?'تعديلات مستنية المزامنة':S.last?'متزامن ✓':'')}
+let timer;
+function touch(){const c=S.clients[S.cur];c.ts=Date.now();S.dirty[S.cur]=c.ts;persist();status();clearTimeout(timer);timer=setTimeout(sync,5000)}
+let syncing=false;
+async function sync(manual){
+  if(syncing||!S.key)return;
+  if(!navigator.onLine){status();if(manual===true)alert('مفيش نت دلوقتي، تعديلاتك محفوظة على الموبايل وهتترفع بعدين');return}
+  syncing=true;status('بيتزامن…');
+  const sent=Object.assign({},S.dirty);
+  try{
+    const res=await fetch(API,{method:'POST',body:JSON.stringify({key:S.key,changes:Object.keys(sent).map(n=>({name:n,ts:S.clients[n].ts,data:S.clients[n].data}))})});
+    const j=await res.json();
+    if(!j.ok){if(j.error==='key'){S.key='';persist();alert('الرمز السري غلط');render()}throw new Error(j.error)}
+    for(const n in sent)if(S.dirty[n]===sent[n])delete S.dirty[n];
+    for(const n in j.clients)if(!S.dirty[n])S.clients[n]=j.clients[n];
+    S.foods=j.foods;S.last=Date.now();
+    if(!S.clients[S.cur])S.cur=j.shown||Object.keys(S.clients)[0]||'';
+    persist();syncing=false;status();
+    const a=document.activeElement;if(!a||!/INPUT|SELECT/.test(a.tagName))render();
+    cacheImages();
+  }catch(e){syncing=false;status('المزامنة ما نجحتش');if(manual===true&&e.message!=='key')alert('المزامنة ما نجحتش، جرب تاني')}
+}
+async function cacheImages(){if(!('caches'in window))return;const c=await caches.open('oa-diet-img');
+  for(const f of S.foods){if(!f.img)continue;const u=img(f);if(await c.match(u))continue;try{const r=await fetch(u,{mode:'cors'});if(r.ok)await c.put(u,r)}catch(e){}}}
+
+function render(){
+  const m=$('#main');
+  if(!S.key){$('#nav').classList.add('hide');m.innerHTML=`<div class="card"><label>اكتب الرمز السري مرة واحدة (محتاج نت)</label><input id="key" autocapitalize="off" autocorrect="off" dir="ltr"><br><br><button id="ok">دخول</button></div>`;
+    $('#ok').onclick=()=>{S.key=$('#key').value.trim().toLowerCase();persist();render();sync(true)};return}
+  $('#nav').classList.remove('hide');
+  const names=Object.keys(S.clients);
+  if(!S.clients[S.cur])S.cur=names[0]||'';
+  let h=`<div class="card row"><div style="flex:1"><label>العميل</label><select id="client">${names.map(n=>`<option ${n===S.cur?'selected':''}>${esc(n)}</option>`).join('')}</select></div><button id="new" style="width:56px">+</button></div>`;
+  const d=data();
+  if(d){const p=d.profile,c=calc(p);
+    const inp=(k,l,type)=>`<div><label>${l}</label><input data-p="${k}" type="${type||'number'}" inputmode="${type?'text':'decimal'}" step="any" value="${esc(p[k])}"></div>`;
+    const sel=(k,l,o)=>`<div><label>${l}</label><select data-p="${k}">${o.map(([v,t])=>`<option value="${v}" ${p[k]===v?'selected':''}>${t}</option>`).join('')}</select></div>`;
+    h+=`<details class="card" ${p.C8?'':'open'}><summary><b>بيانات العميل</b></summary><div class="grid">${sel('C6','النوع',[['','—'],['Male','ذكر'],['Female','أنثى']])}${inp('C7','السن')}${inp('C8','الوزن (كجم)')}${inp('C9','الطول (سم)')}${inp('C10','قيود الأكل','text')}${inp('F7','Adjusted BMR')}${inp('F8','معامل النشاط')}${inp('F10','الزيادة / العجز')}${sel('F11','الهدف',[['','—'],['Loss Weight','تنشيف'],['Gain Weight','زيادة'],['Maintain','ثبات']])}${inp('I8','بروتين جم/كجم')}${inp('I9','دهون جم/كجم')}</div></details>
+    <div class="card" id="sum"></div>`;
+    STARTS.forEach((s,i)=>{const meal=d.meals[s]||(d.meals[s]={name:TITLES[i],rows:[]});
+      h+=`<div class="card"><input class="mt" data-title="${s}" value="${esc(String(meal.name).replace(/\n/g,' '))}">`;
+      meal.rows.forEach((r,k)=>{if(!r[0])return;const f=food(r[0]);
+        h+=`<div class="item">${pic(f)}<div class="n">${esc(r[0])}<small data-m="${s}-${k}"></small></div><input type="number" inputmode="decimal" step="any" data-a="${s}-${k}" value="${esc(r[1])}" placeholder="${f?esc(f.unit):''}"><button class="alt x" data-del="${s}-${k}">✕</button></div>`});
+      h+=`<div class="ms" data-ms="${s}"></div><button class="alt" data-add="${s}" style="margin-top:8px">+ أكل</button></div>`});
+  }
+  m.innerHTML=h;numbers();
+  $('#client').onchange=e=>{S.cur=e.target.value;persist();render()};
+  $('#new').onclick=()=>{const n=(prompt('اسم العميل الجديد')||'').trim();if(!n)return;if(!S.clients[n]){S.clients[n]={ts:0,data:blank()};S.cur=n;touch()}else{S.cur=n;persist()}render()};
+  m.querySelectorAll('[data-p]').forEach(el=>el.oninput=()=>{const k=el.dataset.p;d.profile[k]=el.type==='number'&&el.value!==''?Number(el.value):el.value;touch();numbers()});
+  m.querySelectorAll('[data-title]').forEach(el=>el.oninput=()=>{d.meals[el.dataset.title].name=el.value;touch()});
+  m.querySelectorAll('[data-a]').forEach(el=>el.oninput=()=>{const[s,k]=el.dataset.a.split('-');d.meals[s].rows[k][1]=el.value===''?'':Number(el.value);touch();numbers()});
+  m.querySelectorAll('[data-del]').forEach(el=>el.onclick=()=>{const[s,k]=el.dataset.del.split('-');d.meals[s].rows.splice(k,1);touch();render()});
+  m.querySelectorAll('[data-add]').forEach(el=>el.onclick=()=>picker(el.dataset.add));
+}
+function numbers(){const d=data();if(!d)return;const c=calc(d.profile),t=daySum(d);
+  $('#sum').innerHTML=`<label>المطلوب (BMR محسوب ${r0(c.bmr)} • BMI ${r1(c.bmi)})</label>${boxes({k:c.target,p:c.prot,c:c.carb,f:c.fat})}<label style="margin-top:8px">المحسوب من الأكل</label>${boxes(t)}<div class="ms">الفرق: ${r0(c.target-t.k)} سعرة</div>`;
+  STARTS.forEach(s=>{const m=d.meals[s],x=mealSum(m);$(`[data-ms="${s}"]`).textContent=`${r0(x.k)} سعرة • بروتين ${r1(x.p)} • كارب ${r1(x.c)} • دهون ${r1(x.f)}`;
+    m.rows.forEach((r,k)=>{const el=$(`[data-m="${s}-${k}"]`);if(el){const f=food(r[0]);el.textContent=`${f?f.unit:''} • ${r0(macros(r[0],r[1]).k)} سعرة`}})})}
+function picker(s){
+  const meal=data().meals[s];const used=meal.rows.filter(r=>r[0]).length;
+  if(used>=7)return alert('الوجبة آخرها 7 أصناف زي الشيت');
+  const md=$('#modal');md.classList.remove('hide');
+  md.innerHTML=`<div class="row"><input id="q" placeholder="دور على الأكل"><button class="alt" id="close" style="width:80px">إغلاق</button></div><div id="list"></div>`;
+  const list=()=>{const q=$('#q').value.trim().toLowerCase();
+    $('#list').innerHTML=S.foods.map((f,i)=>[f,i]).filter(([f])=>!q||(f.name+' '+f.en).toLowerCase().includes(q)).slice(0,60).map(([f,i])=>`<div class="opt" data-i="${i}">${pic(f)}<div>${esc(f.name)}<small style="display:block;color:#777">${f.qty} ${esc(f.unit)} • ${r0(f.k)} سعرة</small></div></div>`).join('');
+    $('#list').querySelectorAll('.opt').forEach(o=>o.onclick=()=>{const f=S.foods[o.dataset.i];const rows=meal.rows.filter(r=>r[0]);rows.push([f.name,num(f.qty)]);meal.rows=rows;md.classList.add('hide');touch();render()})};
+  $('#q').oninput=list;$('#close').onclick=()=>md.classList.add('hide');list();
+}
+
+/* PDF: draw one A4 page on a canvas, wrap the JPEG in a minimal PDF (works offline) */
+const load=u=>new Promise(res=>{if(!u)return res(null);const i=new Image();i.crossOrigin='anonymous';i.onload=()=>res(i);i.onerror=()=>res(null);setTimeout(()=>res(null),6000);i.src=u});
+async function drawPage(){
+  const d=data(),W=1240,H=1754;
+  const meals=STARTS.map(s=>d.meals[s]).filter(m=>m&&m.rows.some(r=>r[0]));
+  const logo=await load('logo.png');
+  const pics={};await Promise.all(meals.flatMap(m=>m.rows).filter(r=>r[0]).map(async r=>{pics[r[0]]=await load(img(food(r[0])))}));
+  const items=meals.reduce((n,m)=>n+m.rows.filter(r=>r[0]).length,0);
+  const top=430,avail=H-top-40;
+  const rowH=Math.min(100,(avail-meals.length*135)/Math.max(items,1));
+  const k=Math.min(1,rowH/70);const headH=70*k,footH=50*k,gap=Math.min(25,15*k);
+  const rh=Math.min(100,(avail-meals.length*(headH+footH+gap))/Math.max(items,1));
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
+  const text=(t,x,y,size,color,bold,align)=>{g.font=`${bold?'700':'400'} ${size}px Cairo,-apple-system,Arial`;g.fillStyle=color||'#18181b';g.textAlign=align||'right';g.direction='rtl';g.fillText(t,x,y,W-100)};
+  g.fillStyle='#fff';g.fillRect(0,0,W,H);
+  g.fillStyle='#C60C0C';g.fillRect(0,0,W,14);
+  if(logo){const w=210;g.drawImage(logo,W/2-w/2,25,w,logo.height*w/logo.width)}
+  text('Omar Atlam  |  Fitness Trainer',W/2,205,30,'#444',true,'center');
+  text('الاسم : '+S.cur,W-50,260,40,'#C60C0C',true);
+  text('نظامك الغذائي',50,260,34,'#18181b',true,'left');
+  const t=daySum(d);
+  [['سعرات',r0(t.k)],['بروتين (جم)',r0(t.p)],['كارب (جم)',r0(t.c)],['دهون (جم)',r0(t.f)]].forEach(([l,v],i)=>{const w=270,x=W-50-w-i*(w+20);g.fillStyle=i?'#fdf2f2':'#C60C0C';g.fillRect(x,290,w,115);text(String(v),x+w/2,348,50,i?'#C60C0C':'#fff',true,'center');text(l,x+w/2,388,26,i?'#444':'#fff',false,'center')});
+  let y=top;
+  meals.forEach(m=>{const x=mealSum(m);
+    g.fillStyle='#18181b';g.fillRect(50,y,W-100,headH);text(String(m.name).replace(/\n/g,' '),W-75,y+headH*.68,Math.max(24,34*k),'#fff',true);y+=headH;
+    m.rows.filter(r=>r[0]).forEach((r,i)=>{const f=food(r[0]);g.fillStyle=i%2?'#fff':'#faf7f2';g.fillRect(50,y,W-100,rh);
+      const s=rh-10,p=pics[r[0]];if(p){const c=Math.min(p.width,p.height);g.drawImage(p,(p.width-c)/2,(p.height-c)/2,c,c,W-65-s,y+5,s,s)}
+      text(`${r[1]===''?'':r[1]+' '}${r[1]!==''&&f?f.unit+' ':''}${r[0]}`,W-85-s,y+rh/2+11,Math.min(34,Math.max(20,rh*.42)));y+=rh});
+    g.fillStyle='#fdf2f2';g.fillRect(50,y,W-100,footH);text(`السعرات ${r0(x.k)}   •   بروتين ${r1(x.p)}   •   كارب ${r1(x.c)}   •   دهون ${r1(x.f)}`,W/2,y+footH*.68,Math.max(19,25*k),'#C60C0C',true,'center');y+=footH+gap});
+  return cv;
+}
+function toPdf(cv){
+  const jpg=atob(cv.toDataURL('image/jpeg',.92).split(',')[1]);
+  const content='q 595 0 0 842 0 0 cm /I Do Q';
+  const objs=['<</Type/Catalog/Pages 2 0 R>>','<</Type/Pages/Kids[3 0 R]/Count 1>>','<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</XObject<</I 4 0 R>>>>/Contents 5 0 R>>',
+    `<</Type/XObject/Subtype/Image/Width ${cv.width}/Height ${cv.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${jpg.length}>>\nstream\n${jpg}\nendstream`,
+    `<</Length ${content.length}>>\nstream\n${content}\nendstream`];
+  let s='%PDF-1.4\n';const off=[];objs.forEach((o,i)=>{off.push(s.length);s+=`${i+1} 0 obj\n${o}\nendobj\n`});
+  const x=s.length;s+=`xref\n0 ${objs.length+1}\n0000000000 65535 f \n`+off.map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<</Size ${objs.length+1}/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`;
+  return new Blob([Uint8Array.from(s,c=>c.charCodeAt(0))],{type:'application/pdf'});
+}
+async function pdf(){
+  if(!data())return;
+  const md=$('#modal');md.classList.remove('hide');md.innerHTML='<p>بيجهز الملف…</p>';
+  try{
+    const cv=await drawPage(),blob=toPdf(cv),name=`Diet ${S.cur}.pdf`,file=new File([blob],name,{type:'application/pdf'}),url=URL.createObjectURL(blob);
+    md.innerHTML=`<div class="row"><button id="share">حفظ / إرسال الملف</button><button class="alt" id="close" style="width:80px">إغلاق</button></div><img style="width:100%;margin-top:10px;border:1px solid #ddd" src="${cv.toDataURL('image/jpeg',.8)}">`;
+    $('#close').onclick=()=>md.classList.add('hide');
+    $('#share').onclick=()=>{if(navigator.canShare&&navigator.canShare({files:[file]}))navigator.share({files:[file]}).catch(()=>{});else{const a=document.createElement('a');a.href=url;a.download=name;a.click()}};
+  }catch(e){md.innerHTML='<p>الملف ما اتجهزش: '+esc(e.message)+'</p><button id="close">إغلاق</button>';$('#close').onclick=()=>md.classList.add('hide')}
+}
+$('#bPdf').onclick=pdf;$('#bSync').onclick=()=>sync(true);
+addEventListener('online',()=>sync());addEventListener('offline',()=>status());
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
+render();status();sync();
