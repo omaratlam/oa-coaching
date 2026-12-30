@@ -463,3 +463,22 @@ var t;new MutationObserver(function(){clearTimeout(t);t=setTimeout(run,60);}).ob
 function fix(){try{if(window.SWAP_CTX&&window.SWAP_CTX.mode==='mac')window.SWAP_CTX.mode='cal';}catch(e){}}
 var f=window.renderSmartSwapModal;if(typeof f==='function'){window.renderSmartSwapModal=function(){fix();return f.apply(this,arguments);};}
 }catch(e){}})();
+
+;(function(){try{
+var s=document.createElement('style');s.id='oa-tools-split';
+s.textContent='.oa-trk,.oa-alt{position:relative!important;border-radius:28px!important;padding-top:46px!important;overflow:hidden}'
++'.oa-trk{border:2px solid #facc15!important;background:linear-gradient(165deg,rgba(250,204,21,.20),rgba(225,29,29,.10) 55%,#0d0d10)!important;box-shadow:0 14px 40px rgba(250,204,21,.18)!important;margin-bottom:34px!important}'
++'.oa-trk::before{content:"🍽️ تغذيتي اليوم";position:absolute;top:0;right:0;left:0;text-align:center;background:linear-gradient(90deg,#facc15,#f59e0b);color:#111;font-weight:900;font-size:15px;padding:9px 0}'
++'.oa-alt{border:2px solid #38bdf8!important;background:linear-gradient(165deg,rgba(56,189,248,.20),rgba(99,102,241,.12) 55%,#0b0d14)!important;box-shadow:0 14px 40px rgba(56,189,248,.18)!important}'
++'.oa-alt::before{content:"🔄 أداة بدائل الأكل";position:absolute;top:0;right:0;left:0;text-align:center;background:linear-gradient(90deg,#38bdf8,#6366f1);color:#fff;font-weight:900;font-size:15px;padding:9px 0}'
++'.oa-alt .card-t,.oa-alt>h2:first-child,.oa-alt>h3:first-child{display:none!important}';
+document.head.appendChild(s);
+function mark(){
+ var cs=document.querySelectorAll('.card:not([data-oats])');
+ for(var i=0;i<cs.length;i++){var c=cs[i],t=c.textContent||'';
+  if(c.querySelector('.card .card'))continue;
+  if(t.indexOf('أداة بدائل الأكل')>-1&&t.indexOf('بتاكل إيه')>-1){c.classList.add('oa-alt');c.setAttribute('data-oats','1');}
+  else if(t.indexOf('أكلات اليوم المسجلة')>-1&&t.indexOf('أداة بدائل الأكل')<0){c.classList.add('oa-trk');c.setAttribute('data-oats','1');}
+ }}
+var tm;new MutationObserver(function(){clearTimeout(tm);tm=setTimeout(mark,100);}).observe(document.documentElement,{childList:true,subtree:true});mark();
+}catch(e){}})();
