@@ -1,5 +1,5 @@
-const C='oa-diet-v1';
-const SHELL=['./','index.html','app.js','manifest.json','logo.png','icon-192.png','apple.png'];
+const C='oa-diet-v2';
+const SHELL=['./','index.html','app.js','manifest.json','logo.png','icon2-192.png','apple2.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('oa-diet-v')&&n!==C).map(n=>caches.delete(n)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
