@@ -565,6 +565,10 @@ details.card>summary{list-style:none}details.card>summary::-webkit-details-marke
       <div><label class="lbl">بداية الاشتراك</label><input id="ncStart" type="date" /></div>
     </div>
     <div class="grid-2">
+      <div><label class="lbl">تاريخ الدفع</label><input id="ncPay" type="date" /></div>
+      <div></div>
+    </div>
+    <div class="grid-2">
       <div><label class="lbl">دفع كام؟</label><input id="ncPaid" type="number" min="0" step="any" inputmode="decimal" dir="ltr" placeholder="مثلاً 1500" /></div>
       <div><label class="lbl">العملة</label><select id="ncCur"><option value="EGP">EGP</option><option value="USD">USD</option><option value="SAR">SAR</option><option value="AED">AED</option><option value="EUR">EUR</option><option value="KWD">KWD</option><option value="QAR">QAR</option></select></div>
     </div>
@@ -916,7 +920,7 @@ function waLink(c) {
 const DRAFT_PREFIX = "oa_draft_";
 const EMPTY6 = {"1":[],"2":[],"3":[],"4":[],"5":[],"6":[]};
 const DRAFT_FIELDS = {
-  pkg:["الباقة",""], start:["بداية الاشتراك",""], end:["نهاية الاشتراك",""], freeze:["الفريز",0], paid:["المبلغ المدفوع",""], cur:["العملة","EGP"], reqForm:["الفورم المطلوب",""],
+  pkg:["الباقة",""], start:["بداية الاشتراك",""], end:["نهاية الاشتراك",""], freeze:["الفريز",0], paid:["المبلغ المدفوع",""], cur:["العملة","EGP"], payDate:["تاريخ الدفع",""], reqForm:["الفورم المطلوب",""],
   msg:["رسالة الكوتش",""], notes:["الملاحظات",""], cal:["السعرات",{ adj:0, act:1.4, goal:"Loss Weight", delta:350, prot:2.2, fat:0.9 }],
   dayNames:["أسماء الأيام",["","","","","",""]], days:["التمارين",EMPTY6],
   mealSubs:["أسماء الوجبات",["(قبل التمرين)","(الفطار)","(سناك)","(الغداء)","(سناك)","(العشاء)"]], oneMeals:["Diet Plan",EMPTY6], meals:["دايت High Carb",EMPTY6], modMeals:["دايت Mod Carb",EMPTY6], restMeals:["دايت Low Carb",EMPTY6], art:["الصور",{}]
@@ -1432,6 +1436,7 @@ function renderTabOverview(c, box) {
         <div><label class="lbl">الباقة</label><select id="ovPkg"><option value="">بدون</option>${["1 Month","2 Months","3 Months","6 Months"].map(p=>`<option value="${p}" ${c.pkg===p?"selected":""}>${p}</option>`).join("")}</select></div>
         <div><label class="lbl">بداية الاشتراك</label><input id="ovStart" type="date" value="${esc(c.start)}" /></div>
         <div><label class="lbl">فريز (أيام)</label><input id="ovFreeze" type="number" min="0" value="${c.freeze||0}" /></div>
+        <div><label class="lbl">تاريخ الدفع</label><input id="ovPay" type="date" value="${esc(c.payDate||c.start||"")}" /></div>
         <div><label class="lbl">دفع كام</label><input id="ovPaid" type="number" min="0" step="any" dir="ltr" value="${esc(c.paid||"")}" /></div>
         <div><label class="lbl">العملة</label><select id="ovCur">${["EGP","USD","SAR","AED","EUR","KWD","QAR"].map(x=>`<option ${((c.cur||"EGP")===x)?"selected":""}>${x}</option>`).join("")}</select></div>
         <div><label class="lbl">طريقة الدفع</label><select id="ovPm"><option value="">غير محدد</option>${(typeof FIN_METHODS!=="undefined"?FIN_METHODS:[]).map(x=>`<option ${(PREFS.pm&&PREFS.pm[c.code])===x?"selected":""}>${x}</option>`).join("")}</select></div>
@@ -1455,11 +1460,11 @@ function renderTabOverview(c, box) {
     sel.dispatchEvent(new Event("change"));
     toast("✅ اتحدد Assessment جديد للعميل — اضغط «ابعت للعميل» عشان يوصله");
   });
-  ["ovPkg","ovStart","ovFreeze","ovPaid","ovCur","ovPm","ovForm","ovMsg","ovNotes"].forEach(id => {
+  ["ovPkg","ovStart","ovPay","ovFreeze","ovPaid","ovCur","ovPm","ovForm","ovMsg","ovNotes"].forEach(id => {
     document.getElementById(id).addEventListener("change", () => {
       pushUndo("تعديل الاشتراك");
       c.pkg = document.getElementById("ovPkg").value;
-      c.start = document.getElementById("ovStart").value;
+      c.start = document.getElementById("ovStart").value; c.payDate = document.getElementById("ovPay").value;
       c.freeze = Number(document.getElementById("ovFreeze").value) || 0;
       c.paid = document.getElementById("ovPaid").value.trim(); c.cur = document.getElementById("ovCur").value;
       c.end = calcEndDate(c.start, c.pkg, c.freeze) || c.end;
@@ -2381,7 +2386,7 @@ function finRate(cur) { const r = PREFS.rates && Number(PREFS.rates[cur]); retur
 function finEgp(p) { return (Number(p.amt) || 0) * (p.cur === "EGP" ? 1 : finRate(p.cur)); }
 function finAllPays() {
   const out = (PREFS.pays || []).map(x => Object.assign({}, x));
-  CLIENTS.forEach(c => { const a = Number(c.paid), d = String(c.start || "").slice(0,10); if (a > 0 && /^\d{4}-\d{2}-\d{2}$/.test(d)) out.push({ id:"s_" + c.code, s:1, code:c.code, name:c.name || c.code, d, amt:a, cur:c.cur || "EGP", pkg:c.pkg || "", type:"new", m:(PREFS.pm && PREFS.pm[c.code]) || "" }); });
+  CLIENTS.forEach(c => { const a = Number(c.paid), d = String(c.payDate || c.start || "").slice(0,10); if (a > 0 && /^\d{4}-\d{2}-\d{2}$/.test(d)) out.push({ id:"s_" + c.code, s:1, code:c.code, name:c.name || c.code, d, amt:a, cur:c.cur || "EGP", pkg:c.pkg || "", type:"new", m:(PREFS.pm && PREFS.pm[c.code]) || "" }); });
   return out.filter(p => /^\d{4}-\d{2}-\d{2}$/.test(String(p.d))).sort((a,b) => a.d < b.d ? 1 : a.d > b.d ? -1 : 0);
 }
 function finRange() {
@@ -3294,7 +3299,7 @@ document.getElementById("discardBtn").addEventListener("click", () => {
 // Add Client
 document.getElementById("addClientBtn").addEventListener("click", () => {
   ["ncUser","ncPass","ncName","ncPaid"].forEach(id => { $(id).value = ""; });
-  document.getElementById("ncStart").value = todayStr();
+  document.getElementById("ncStart").value = todayStr(); document.getElementById("ncPay").value = todayStr();
   $("ncPkg").value = PREFS.defPkg; $("ncCur").value = PREFS.defCur; $("ncMsg").value = PREFS.defMsg; $("ncForm").value = PREFS.defForm;
   document.getElementById("addModal").classList.remove("hidden");
 });
@@ -3307,7 +3312,7 @@ document.getElementById("confirmAddBtn").addEventListener("click", async () => {
   const pkg = document.getElementById("ncPkg").value, start = document.getElementById("ncStart").value;
   { const pv = $("ncPm").value; if (pv) { PREFS.pm = PREFS.pm || {}; PREFS.pm[code] = pv; savePrefs(); } }
   const nc = {
-    code, name, username, hasAccount: true, pkg, paid: $("ncPaid").value.trim(), cur: $("ncCur").value, start, end: calcEndDate(start, pkg, 0), freeze: 0,
+    code, name, username, hasAccount: true, pkg, paid: $("ncPaid").value.trim(), cur: $("ncCur").value, payDate: ($("ncPay").value || start), start, end: calcEndDate(start, pkg, 0), freeze: 0,
     msg: document.getElementById("ncMsg").value.trim(),
     reqForm: $("ncForm").value,
     notes:"", email:"", phone:"", gender:"Male", age:25, height:null, weight:null,
