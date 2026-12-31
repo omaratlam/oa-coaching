@@ -198,6 +198,48 @@ function picker(s){
 
 /* PDF: draw one A4 page on a canvas, wrap the JPEG in a minimal PDF (works offline) */
 const load=u=>new Promise(res=>{if(!u)return res(null);const i=new Image();i.crossOrigin='anonymous';i.onload=()=>res(i);i.onerror=()=>res(null);setTimeout(()=>res(null),6000);i.src=u});
+/* the 5 closest alternatives from the food's own category, at the same calories: the coach's picks first, then by nearest macros */
+function top5(name,q){
+  const f=food(name)||{},cat=catOf(name),qty=q===''||!num(q)?num(f.qty):num(q),m=macros(name,qty);
+  if(!(m.k>=10))return null;
+  const amount=a=>{const x=m.k/(a.k/a.qty);return a.u==='g'||a.u==='ml'?Math.round(x):Math.round(x*2)/2};
+  /* the same food under another wording is not an alternative */
+  const same=n=>String(n).replace(/الطبخ/g,'الطهي').trim();
+  const base=altOf(name),picks=base?base.s:[];
+  const dist=a=>{const k=m.k/a.k;return Math.abs(a.p*k-m.p)+Math.abs(a.c*k-m.c)+2*Math.abs(a.f*k-m.f)};
+  const list=ALT.filter(a=>a.cat===cat&&a.k>0&&same(a.name)!==same(name)&&amount(a)>0)
+    .map(a=>({a,v:dist(a)-(picks.some(x=>altOf(x)===a)?1e6:0)})).sort((x,y)=>x.v-y.v).slice(0,5);
+  return list.length?{title:`${qty} ${f.unit||''} ${name}`,cat,rows:list.map(({a})=>[a.name,`${amount(a)} ${UN[a.u]||a.u}`])}:null;
+}
+/* pages after the diet itself: one box per food */
+function altPages(){
+  const d=view(),seen=new Set(),blocks=[];
+  STARTS.forEach(s=>{const m=d.meals[s];if(m)m.rows.forEach(r=>{if(!r[0]||seen.has(r[0]+'|'+r[1]))return;seen.add(r[0]+'|'+r[1]);const b=top5(r[0],r[1]);if(b)blocks.push(b)})});
+  const W=1240,H=1754,M=48,gap=18,cw=(W-2*M-gap)/2,top=170,bottom=H-76,pages=[];
+  let g,col=2,y=0;
+  const text=(t,x,y,size,color,weight,align,max)=>{g.font=`${weight||700} ${size}px Cairo,-apple-system,Arial`;g.fillStyle=color;g.textAlign=align||'right';g.direction='rtl';g.fillText(t,x,y,max)};
+  const grad=(x,w)=>{const q=g.createLinearGradient(x,0,x+w,0);q.addColorStop(0,'#e11d0f');q.addColorStop(1,'#ff8a00');return q};
+  const glow=(x,y,r,c)=>{const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,c);q.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=q;g.fillRect(x-r,y-r,2*r,2*r)};
+  const page=()=>{const cv=document.createElement('canvas');cv.width=W;cv.height=H;g=cv.getContext('2d');pages.push(cv);
+    g.fillStyle='#050506';g.fillRect(0,0,W,H);glow(W,0,720,'rgba(225,29,15,.34)');glow(0,H,760,'rgba(255,176,0,.22)');
+    g.fillStyle=grad(0,W);g.fillRect(0,0,W,12);
+    text('البدائل',W-M,92,50,'#facc15',900,'right',300);
+    text('نفس الفئة ونفس السعرات • اختار واحد بس بدل الأكلة',W-M,138,26,'#94a3b8',700,'right',800);
+    text('Coach Omar Atlam',M,92,32,'#ffb000',900,'left',420);
+    g.fillStyle=grad(W/2-90,180);g.fillRect(W/2-90,H-58,180,4);text('omaratlam.com',W/2,H-20,24,'#94a3b8',700,'center',300)};
+  blocks.forEach(b=>{const h=108+b.rows.length*40;
+    if(col>1||y+h>bottom){col++;y=top;if(col>1){page();col=0}}
+    const x=col?M:W-M-cw,x2=x+cw;
+    g.beginPath();g.moveTo(x+24,y);g.arcTo(x2,y,x2,y+h,24);g.arcTo(x2,y+h,x,y+h,24);g.arcTo(x,y+h,x,y,24);g.arcTo(x,y,x2,y,24);g.closePath();
+    g.fillStyle='#111319';g.fill();g.strokeStyle='#262a38';g.lineWidth=2;g.stroke();
+    g.fillStyle='#e11d0f';g.fillRect(x2-22,y+20,7,32);
+    text(b.title,x2-40,y+46,28,'#f8fafc',900,'right',cw-64);
+    text('بدائل '+b.cat,x2-40,y+82,21,'#ffb000',700,'right',cw-64);
+    b.rows.forEach(([n,a],i)=>{const yy=y+100+i*40;g.fillStyle='#222634';g.fillRect(x+20,yy,cw-40,2);
+      text(n,x2-24,yy+30,23,'#e2e8f0',700,'right',cw-200);text(a,x+22,yy+30,23,'#ffb000',900,'left',140)});
+    y+=h+gap});
+  return pages;
+}
 async function drawPage(){
   const d=view(),W=1240,H=1754,M=48;
   const meals=STARTS.map(s=>d.meals[s]).filter(m=>m&&m.rows.some(r=>r[0]));
@@ -261,12 +303,13 @@ async function drawPage(){
   text('omaratlam.com',W/2,H-20,24,'#94a3b8',700,'center');
   return cv;
 }
-function toPdf(cv){
-  const jpg=atob(cv.toDataURL('image/jpeg',.92).split(',')[1]);
+function toPdf(pages){
   const content='q 595 0 0 842 0 0 cm /I Do Q';
-  const objs=['<</Type/Catalog/Pages 2 0 R>>','<</Type/Pages/Kids[3 0 R]/Count 1>>','<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</XObject<</I 4 0 R>>>>/Contents 5 0 R>>',
-    `<</Type/XObject/Subtype/Image/Width ${cv.width}/Height ${cv.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${jpg.length}>>\nstream\n${jpg}\nendstream`,
-    `<</Length ${content.length}>>\nstream\n${content}\nendstream`];
+  const objs=['<</Type/Catalog/Pages 2 0 R>>',`<</Type/Pages/Kids[${pages.map((_,i)=>`${3+i*3} 0 R`).join(' ')}]/Count ${pages.length}>>`];
+  pages.forEach((cv,i)=>{const n=3+i*3,jpg=atob(cv.toDataURL('image/jpeg',.92).split(',')[1]);
+    objs.push(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</XObject<</I ${n+1} 0 R>>>>/Contents ${n+2} 0 R>>`,
+      `<</Type/XObject/Subtype/Image/Width ${cv.width}/Height ${cv.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${jpg.length}>>\nstream\n${jpg}\nendstream`,
+      `<</Length ${content.length}>>\nstream\n${content}\nendstream`)});
   let s='%PDF-1.4\n';const off=[];objs.forEach((o,i)=>{off.push(s.length);s+=`${i+1} 0 obj\n${o}\nendobj\n`});
   const x=s.length;s+=`xref\n0 ${objs.length+1}\n0000000000 65535 f \n`+off.map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<</Size ${objs.length+1}/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`;
   return new Blob([Uint8Array.from(s,c=>c.charCodeAt(0))],{type:'application/pdf'});
@@ -275,8 +318,8 @@ async function pdf(){
   if(!data())return;
   const md=$('#modal');md.classList.remove('hide');md.innerHTML='<p>بيجهز الملف…</p>';
   try{
-    const cv=await drawPage(),blob=toPdf(cv),name=`Diet ${S.cur}${moreDays(data()).length?' - '+dayNames(data())[curDay(data())]:''}.pdf`,file=new File([blob],name,{type:'application/pdf'}),url=URL.createObjectURL(blob);
-    md.innerHTML=`<div class="row"><button id="share">حفظ / إرسال الملف</button><button class="alt" id="close" style="width:80px">إغلاق</button></div><img style="width:100%;margin-top:10px;border:1px solid #ddd" src="${cv.toDataURL('image/jpeg',.8)}">`;
+    const pages=[await drawPage(),...altPages()],blob=toPdf(pages),name=`Diet ${S.cur}${moreDays(data()).length?' - '+dayNames(data())[curDay(data())]:''}.pdf`,file=new File([blob],name,{type:'application/pdf'}),url=URL.createObjectURL(blob);
+    md.innerHTML=`<div class="row"><button id="share">حفظ / إرسال الملف</button><button class="alt" id="close" style="width:80px">إغلاق</button></div>`+pages.map(cv=>`<img style="width:100%;margin-top:10px;border:1px solid #ddd" src="${cv.toDataURL('image/jpeg',.8)}">`).join('');
     $('#close').onclick=()=>md.classList.add('hide');
     $('#share').onclick=()=>{if(navigator.canShare&&navigator.canShare({files:[file]}))navigator.share({files:[file]}).catch(()=>{});else{const a=document.createElement('a');a.href=url;a.download=name;a.click()}};
   }catch(e){md.innerHTML='<p>الملف ما اتجهزش: '+esc(e.message)+'</p><button id="close">إغلاق</button>';$('#close').onclick=()=>md.classList.add('hide')}
