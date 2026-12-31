@@ -17,7 +17,7 @@
     "#oaFaq>div,#contact a.lx-card,.lx-glass,.ln-card,.fl-row,.vd-card,.fl-card{" + glass + "}" +
     /* new blocks */
     ".lx{box-sizing:border-box;max-width:520px;margin:30px auto 6px;text-align:center}.lx *{box-sizing:border-box}" +
-    ".lx-stats{display:grid;grid-template-columns:1fr 1fr;gap:9px}" +
+    ".lx-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}" +
     ".lx-stat{border-radius:18px;padding:16px 6px 13px;" + glass + "}.lx-stat b{display:block;font-size:34px;line-height:1.15;font-weight:900;font-variant-numeric:tabular-nums;direction:ltr;background:linear-gradient(100deg," + RED + "," + ORANGE + " 50%," + AMBER + ");-webkit-background-clip:text;background-clip:text;color:transparent}.lx-stat span{display:block;margin-top:3px;font-size:12.5px;line-height:1.5;font-weight:700;color:#d9d5d0}" +
     ".lx-h{font-size:27px;font-weight:900;color:#fff;margin:0 0 20px;line-height:1.5}" +
     ".lx-way{padding:0 18px;margin-top:56px;margin-bottom:40px}" +
@@ -35,7 +35,7 @@
   function el(tag, cls, html) { var e = document.createElement(tag); e.className = cls; e.innerHTML = html; return e; }
 
   function stats() {
-    return el("div", "lx lx-stats", [["6", "+", "سنوات خبرة"], ["9", "", "شهادات معتمدة"]].map(function (s) {
+    return el("div", "lx lx-stats", [["6", "+", "سنوات خبرة"], ["9", "", "شهادات معتمدة"], ["150", "+", "عميل مرّنتهم"]].map(function (s) {
       return '<div class="lx-stat"><b data-n="' + s[0] + '" data-s="' + s[1] + '">' + s[0] + s[1] + "</b><span>" + s[2] + "</span></div>";
     }).join(""));
   }
