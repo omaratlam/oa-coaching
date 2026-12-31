@@ -198,7 +198,7 @@ function picker(s){
 
 /* PDF: draw one A4 page on a canvas, wrap the JPEG in a minimal PDF (works offline) */
 const load=u=>new Promise(res=>{if(!u)return res(null);const i=new Image();i.crossOrigin='anonymous';i.onload=()=>res(i);i.onerror=()=>res(null);setTimeout(()=>res(null),6000);i.src=u});
-/* the 5 closest alternatives from the food's own category, at the same calories: the coach's picks first, then by nearest macros */
+/* the 3 closest alternatives from the food's own category, at the same calories: the coach's picks first, then by nearest macros */
 function top5(name,q){
   const f=food(name)||{},cat=catOf(name),qty=q===''||!num(q)?num(f.qty):num(q),m=macros(name,qty);
   if(!(m.k>=10))return null;
@@ -208,37 +208,8 @@ function top5(name,q){
   const base=altOf(name),picks=base?base.s:[];
   const dist=a=>{const k=m.k/a.k;return Math.abs(a.p*k-m.p)+Math.abs(a.c*k-m.c)+2*Math.abs(a.f*k-m.f)};
   const list=ALT.filter(a=>a.cat===cat&&a.k>0&&same(a.name)!==same(name)&&amount(a)>0)
-    .map(a=>({a,v:dist(a)-(picks.some(x=>altOf(x)===a)?1e6:0)})).sort((x,y)=>x.v-y.v).slice(0,5);
-  return list.length?{title:`${qty} ${f.unit||''} ${name}`,cat,rows:list.map(({a})=>[a.name,`${amount(a)} ${UN[a.u]||a.u}`])}:null;
-}
-/* pages after the diet itself: one box per food */
-function altPages(){
-  const d=view(),seen=new Set(),blocks=[];
-  STARTS.forEach(s=>{const m=d.meals[s];if(m)m.rows.forEach(r=>{if(!r[0]||seen.has(r[0]+'|'+r[1]))return;seen.add(r[0]+'|'+r[1]);const b=top5(r[0],r[1]);if(b)blocks.push(b)})});
-  const W=1240,H=1754,M=48,gap=18,cw=(W-2*M-gap)/2,top=170,bottom=H-76,pages=[];
-  let g,col=2,y=0;
-  const text=(t,x,y,size,color,weight,align,max)=>{g.font=`${weight||700} ${size}px Cairo,-apple-system,Arial`;g.fillStyle=color;g.textAlign=align||'right';g.direction='rtl';g.fillText(t,x,y,max)};
-  const grad=(x,w)=>{const q=g.createLinearGradient(x,0,x+w,0);q.addColorStop(0,'#e11d0f');q.addColorStop(1,'#ff8a00');return q};
-  const glow=(x,y,r,c)=>{const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,c);q.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=q;g.fillRect(x-r,y-r,2*r,2*r)};
-  const page=()=>{const cv=document.createElement('canvas');cv.width=W;cv.height=H;g=cv.getContext('2d');pages.push(cv);
-    g.fillStyle='#050506';g.fillRect(0,0,W,H);glow(W,0,720,'rgba(225,29,15,.34)');glow(0,H,760,'rgba(255,176,0,.22)');
-    g.fillStyle=grad(0,W);g.fillRect(0,0,W,12);
-    text('البدائل',W-M,92,50,'#facc15',900,'right',300);
-    text('نفس الفئة ونفس السعرات • اختار واحد بس بدل الأكلة',W-M,138,26,'#94a3b8',700,'right',800);
-    text('Coach Omar Atlam',M,92,32,'#ffb000',900,'left',420);
-    g.fillStyle=grad(W/2-90,180);g.fillRect(W/2-90,H-58,180,4);text('omaratlam.com',W/2,H-20,24,'#94a3b8',700,'center',300)};
-  blocks.forEach(b=>{const h=108+b.rows.length*40;
-    if(col>1||y+h>bottom){col++;y=top;if(col>1){page();col=0}}
-    const x=col?M:W-M-cw,x2=x+cw;
-    g.beginPath();g.moveTo(x+24,y);g.arcTo(x2,y,x2,y+h,24);g.arcTo(x2,y+h,x,y+h,24);g.arcTo(x,y+h,x,y,24);g.arcTo(x,y,x2,y,24);g.closePath();
-    g.fillStyle='#111319';g.fill();g.strokeStyle='#262a38';g.lineWidth=2;g.stroke();
-    g.fillStyle='#e11d0f';g.fillRect(x2-22,y+20,7,32);
-    text(b.title,x2-40,y+46,28,'#f8fafc',900,'right',cw-64);
-    text('بدائل '+b.cat,x2-40,y+82,21,'#ffb000',700,'right',cw-64);
-    b.rows.forEach(([n,a],i)=>{const yy=y+100+i*40;g.fillStyle='#222634';g.fillRect(x+20,yy,cw-40,2);
-      text(n,x2-24,yy+30,23,'#e2e8f0',700,'right',cw-200);text(a,x+22,yy+30,23,'#ffb000',900,'left',140)});
-    y+=h+gap});
-  return pages;
+    .map(a=>({a,v:dist(a)-(picks.some(x=>altOf(x)===a)?1e6:0)})).sort((x,y)=>x.v-y.v).slice(0,3);
+  return list.length?list.map(({a})=>`${amount(a)} ${UN[a.u]||a.u} ${a.name}`):null;
 }
 async function drawPage(){
   const d=view(),W=1240,H=1754,M=48;
@@ -268,36 +239,38 @@ async function drawPage(){
   [['سعرات',r0(t.k)],['بروتين',r0(t.p)],['كارب',r0(t.c)],['دهون',r0(t.f)]].forEach(([l,v],i)=>{const x=W-M-bw-i*(bw+18);
     box(x,372,bw,128,28,i?'#111319':grad(x,bw),i?'#262a38':null,i?null:'rgba(225,29,15,.55)');
     text(String(v),x+bw/2,436,52,i?'#ffb000':'#fff',900,'center',bw-20);text(l,x+bw/2,478,26,i?'#94a3b8':'#fff',700,'center')});
-  /* meals: one column, or two when the day is long; rows grow or shrink to fill the page */
-  const top=532,bottom=H-76,gap=18;
-  const rows=m=>m.rows.filter(r=>r[0]);
-  const height=(m,rh)=>64+rows(m).length*rh+52;
-  const split=n=>{const cols=Array.from({length:n},()=>[]);if(n===1){cols[0]=meals;return cols}
-    let cut=1,best=1e9;for(let i=1;i<meals.length;i++){const h=a=>a.reduce((s,m)=>s+height(m,70)+gap,0),v=Math.max(h(meals.slice(0,i)),h(meals.slice(i)));if(v<best){best=v;cut=i}}
-    return[meals.slice(0,cut),meals.slice(cut)]};
-  const fit=cols=>Math.min(...cols.filter(c=>c.length).map(c=>(bottom-top-c.length*(116+gap))/c.reduce((n,m)=>n+rows(m).length,0)));
-  let cols=split(1),rh=fit(cols);
-  if(rh<66&&meals.length>1){cols=split(2);rh=fit(cols)}
-  rh=Math.min(108,rh);
-  const k=Math.min(1,rh/52);
-  const cw=cols.length===1?W-2*M:(W-2*M-gap)/2;
+  /* meals: each food in bold with its 3 alternatives small underneath; one column, or two when the day is long */
+  const top=532,bottom=H-76,gap=18,rows=m=>m.rows.filter(r=>r[0]);
+  const font=(size,weight)=>g.font=`${weight} ${size}px Cairo,-apple-system,Arial`;
+  const lines=(list,size,max)=>{font(size,700);const out=[];list.forEach((t,i)=>{const piece=(i?'أو ':'بداله: ')+t,last=out[out.length-1];
+    if(last&&g.measureText(last+'  •  '+piece).width<=max)out[out.length-1]=last+'  •  '+piece;else out.push(piece)});return out};
+  /* heights of everything at scale z */
+  const measure=(m,cw,z)=>{const s=76*z,max=cw-s-84,items=rows(m).map(r=>{const alt=top5(r[0],r[1]),ls=alt?lines(alt,19*z,max):[];return{r,ls,h:Math.max(s+16*z,(50+ls.length*27+10)*z)}});
+    return{m,s,max,items,h:116*z+items.reduce((n,x)=>n+x.h,0)}};
+  const tall=col=>col.reduce((n,x)=>n+x.h+gap,-gap);
+  const layout=(n,z)=>{const cw=n===1?W-2*M:(W-2*M-gap)/2,all=meals.map(m=>measure(m,cw,z));let cols=[all];
+    if(n===2){let cut=1,best=1e9;for(let i=1;i<all.length;i++){const v=Math.max(tall(all.slice(0,i)),tall(all.slice(i)));if(v<best){best=v;cut=i}}cols=[all.slice(0,cut),all.slice(cut)]}
+    return{cw,cols,z,h:Math.max(...cols.map(tall))}};
+  let L=layout(1,1);
+  if(L.h>bottom-top){const n=meals.length>1?2:1;let z=1;L=layout(n,z);while(L.h>bottom-top&&z>.4){z-=.03;L=layout(n,z)}}
+  const{cw,cols,z}=L;
   cols.forEach((col,ci)=>{const x=cols.length===1?M:W-M-cw-ci*(cw+gap);let y=top;
-    col.forEach(m=>{const h=(64+52)*k+rows(m).length*rh,x2=x+cw;
+    /* spare room is shared between the foods so the page looks full */
+    const extra=Math.max(0,Math.min(30,(bottom-top-tall(col))/col.reduce((n,c)=>n+c.items.length,0)));
+    col.forEach(c=>{const{m,s,max,items}=c,h=c.h+extra*items.length,x2=x+cw;
       box(x,y,cw,h,28,'rgba(17,19,25,.92)','#262a38');
-      box(x2-24,y+16*k,8,34*k,4,'#e11d0f');
-      text(String(m.name).replace(/\n/g,' '),x2-44,y+44*k,31*k,'#facc15',900,'right',cw-70);
-      let yy=y+64*k;
-      rows(m).forEach(r=>{const f=food(r[0]),s=Math.min(rh-12,84),px=x2-22-s,py=yy+(rh-s)/2,p=pics[r[0]];
+      box(x2-24,y+16*z,8,34*z,4,'#e11d0f');
+      text(String(m.name).replace(/\n/g,' '),x2-44,y+44*z,31*z,'#facc15',900,'right',cw-70);
+      let yy=y+64*z;
+      items.forEach(({r,ls,h:ih})=>{const f=food(r[0]),rh=ih+extra,px=x2-22-s,py=yy+(rh-s)/2,p=pics[r[0]],tx=px-18,block=(36+ls.length*27)*z,ty=yy+(rh-block)/2;
         g.fillStyle='#222634';g.fillRect(x+22,yy,cw-44,2);
         box(px,py,s,s,16,p?'#fff':'#171a24');
-        if(p){const c=Math.min(p.width,p.height);g.save();g.beginPath();g.rect(px+4,py+4,s-8,s-8);g.clip();g.drawImage(p,(p.width-c)/2,(p.height-c)/2,c,c,px,py,s,s);g.restore()}
-        const size=Math.min(cols.length===1?34:27,Math.max(15,rh*.4)),amt=r[1]===''?'':`${r[1]} ${f?f.unit:''}`;
-        const aw=amt?(cols.length===1?220:150):0;
-        text(r[0],px-18,yy+rh/2+size*.36,size,'#f8fafc',700,'right',cw-s-aw-80);
-        if(amt)text(amt,x+26,yy+rh/2+size*.36,size,'#ffb000',900,'left',aw);
+        if(p){const d0=Math.min(p.width,p.height);g.save();g.beginPath();g.rect(px+4,py+4,s-8,s-8);g.clip();g.drawImage(p,(p.width-d0)/2,(p.height-d0)/2,d0,d0,px,py,s,s);g.restore()}
+        text(`${r[1]===''?'':r[1]+' '+(f?f.unit:'')+' '}${r[0]}`,tx,ty+27*z,28*z,'#fff',900,'right',max);
+        ls.forEach((l,i)=>text(l,tx,ty+(62+i*27)*z,19*z,'#a9b4c7',700,'right',max));
         yy+=rh});
-      const s=mealSum(m);g.fillStyle='#222634';g.fillRect(x+22,yy,cw-44,2);
-      text(`${r0(s.k)} سعرة  •  بروتين ${r1(s.p)}  •  كارب ${r1(s.c)}  •  دهون ${r1(s.f)}`,x+cw/2,yy+35*k,(cols.length===1?25:20)*k,'#94a3b8',700,'center',cw-40);
+      const t2=mealSum(m);g.fillStyle='#222634';g.fillRect(x+22,yy,cw-44,2);
+      text(`${r0(t2.k)} سعرة  •  بروتين ${r1(t2.p)}  •  كارب ${r1(t2.c)}  •  دهون ${r1(t2.f)}`,x+cw/2,yy+35*z,(cols.length===1?25:20)*z,'#ffb000',700,'center',cw-40);
       y+=h+gap})});
   g.fillStyle=grad(W/2-90,180);g.fillRect(W/2-90,H-58,180,4);
   text('omaratlam.com',W/2,H-20,24,'#94a3b8',700,'center');
@@ -318,7 +291,7 @@ async function pdf(){
   if(!data())return;
   const md=$('#modal');md.classList.remove('hide');md.innerHTML='<p>بيجهز الملف…</p>';
   try{
-    const pages=[await drawPage(),...altPages()],blob=toPdf(pages),name=`Diet ${S.cur}${moreDays(data()).length?' - '+dayNames(data())[curDay(data())]:''}.pdf`,file=new File([blob],name,{type:'application/pdf'}),url=URL.createObjectURL(blob);
+    const pages=[await drawPage()],blob=toPdf(pages),name=`Diet ${S.cur}${moreDays(data()).length?' - '+dayNames(data())[curDay(data())]:''}.pdf`,file=new File([blob],name,{type:'application/pdf'}),url=URL.createObjectURL(blob);
     md.innerHTML=`<div class="row"><button id="share">حفظ / إرسال الملف</button><button class="alt" id="close" style="width:80px">إغلاق</button></div>`+pages.map(cv=>`<img style="width:100%;margin-top:10px;border:1px solid #ddd" src="${cv.toDataURL('image/jpeg',.8)}">`).join('');
     $('#close').onclick=()=>md.classList.add('hide');
     $('#share').onclick=()=>{if(navigator.canShare&&navigator.canShare({files:[file]}))navigator.share({files:[file]}).catch(()=>{});else{const a=document.createElement('a');a.href=url;a.download=name;a.click()}};
