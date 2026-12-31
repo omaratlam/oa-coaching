@@ -10,7 +10,13 @@ const persist=()=>{try{localStorage.setItem('oadiet',JSON.stringify(S))}catch(e)
 const blank=()=>({profile:{C6:'Male',C7:'',C8:'',C9:'',C10:'',F7:'',F8:1.5,F10:'',F11:'Loss Weight',I8:1.6,I9:0.6},meals:Object.fromEntries(STARTS.map((s,i)=>[s,{name:TITLES[i],rows:[]}]))});
 const data=()=>S.clients[S.cur]&&S.clients[S.cur].data;
 const num=v=>Number(v)||0;
-const food=n=>S.foods.find(f=>f.name===n);
+const UN={g:'جم',ml:'مل',scoop:'سكوب',large:'حباية كبيرة',piece:'قطعة',slice:'شريحة'};
+const altOf=n=>ALT.find(f=>f.name.trim()===String(n).trim());
+const food=n=>S.foods.find(f=>f.name===n)||(a=>a&&{...a,unit:UN[a.u]||a.u})(altOf(n));
+/* the plan as shown: for a client, with the swaps they chose on this phone */
+function view(){const d=data();if(!d||S.role!=='client')return d;
+  return{profile:d.profile,meals:Object.fromEntries(STARTS.map(s=>{const m=d.meals[s]||{name:'',rows:[]};
+    return[s,{name:m.name,rows:m.rows.map((r,k)=>{const w=(S.swaps||{})[s+'-'+k];return w&&w.from===r[0]&&w.fromAmt===r[1]?[w.to,w.amt]:r})}]}))}}
 const img=(f,w)=>f&&f.img?`https://lh3.googleusercontent.com/d/${f.img}=w${w||160}`:'';
 const pic=f=>f&&f.img?`<img crossorigin="anonymous" src="${img(f)}" onerror="this.outerHTML='<span class=ph></span>'">`:'<span class="ph"></span>';
 function macros(name,amt){const f=food(name);if(!f||!num(f.qty))return{k:0,p:0,c:0,f:0};const r=num(amt)/num(f.qty);return{k:f.k*r,p:f.p*r,c:f.c*r,f:f.f*r}}
@@ -33,15 +39,19 @@ function touch(){const c=S.clients[S.cur];c.ts=Date.now();S.dirty[S.cur]=c.ts;pe
 let syncing=false;
 async function sync(manual){
   if(syncing||!S.key)return;
+  const key=S.key;
   if(!navigator.onLine){status();if(manual===true)alert('مفيش نت دلوقتي، تعديلاتك محفوظة على الموبايل وهتترفع بعدين');return}
   syncing=true;status('بيتزامن…');
   const sent=Object.assign({},S.dirty);
   try{
     const res=await fetch(API,{method:'POST',body:JSON.stringify({key:S.key,changes:Object.keys(sent).map(n=>({name:n,ts:S.clients[n].ts,data:S.clients[n].data}))})});
     const j=await res.json();
-    if(!j.ok){if(j.error==='key'){S.key='';persist();alert('الرمز السري غلط');render()}throw new Error(j.error)}
+    if(key!==S.key){syncing=false;return}
+    if(!j.ok){if(j.error==='key'){reset();alert('الكود غلط');render()}throw new Error(j.error)}
+    S.role=j.role||'';S.book=j.book||'';S.ownerCode=j.ownerCode||'';
+    if(S.role==='client'){S.clients={};S.dirty={};S.cur=j.shown}
     for(const n in sent)if(S.dirty[n]===sent[n])delete S.dirty[n];
-    for(const n in j.clients)if(!S.dirty[n])S.clients[n]=j.clients[n];
+    for(const n in j.clients){if(!S.dirty[n])S.clients[n]=j.clients[n];else S.clients[n].code=j.clients[n].code}
     S.foods=j.foods;S.last=Date.now();
     if(!S.clients[S.cur])S.cur=j.shown||Object.keys(S.clients)[0]||'';
     persist();syncing=false;status();
@@ -52,15 +62,65 @@ async function sync(manual){
 async function cacheImages(){if(!('caches'in window))return;const c=await caches.open('oa-diet-img');
   for(const f of S.foods){if(!f.img)continue;const u=img(f);if(await c.match(u))continue;try{const r=await fetch(u,{mode:'cors'});if(r.ok)await c.put(u,r)}catch(e){}}}
 
+function reset(){S={key:'',role:'',clients:{},foods:[],cur:'',dirty:{},swaps:{},last:0};persist()}
+function logout(){if(Object.keys(S.dirty).length&&!confirm('في تعديلات لسه ما اتزامنتش وهتتمسح. تخرج؟'))return;reset();render();status()}
+const bookBtn=()=>S.book?`<a class="card book" href="${esc(S.book)}" target="_blank" rel="noopener">📗 كتاب وصفات الأكل الصحية</a>`:'';
+function renderClient(m){const d=view();
+  if(!d){m.innerHTML='<div class="card">بيحمّل نظامك…</div>';return}
+  const c=calc(d.profile),orig=data();
+  let h=`<div class="card"><label>الاسم</label><b>${esc(S.cur)}</b></div><div class="card"><label>المطلوب في اليوم</label>${boxes({k:c.target,p:c.prot,c:c.carb,f:c.fat})}<label style="margin-top:8px">أكلك في اليوم</label>${boxes(daySum(d))}</div>${bookBtn()}`;
+  STARTS.forEach(s=>{const meal=d.meals[s];if(!meal.rows.some(r=>r[0]))return;const x=mealSum(meal);
+    h+=`<div class="card"><div class="mt">${esc(String(meal.name).replace(/\n/g,' '))}</div>`;
+    meal.rows.forEach((r,k)=>{if(!r[0])return;const f=food(r[0]),o=orig.meals[s].rows[k],swapped=r!==o;
+      h+=`<div class="item">${pic(f)}<div class="n">${esc(r[0])}<small>${esc(r[1])} ${f?esc(f.unit):''}${swapped?' • بدل '+esc(o[0]):''}</small></div>${macros(o[0],o[1]).k>0?`<button class="alt sw" data-sw="${s}-${k}">🔄 بدّل</button>`:''}</div>`});
+    h+=`<div class="ms">${r0(x.k)} سعرة • بروتين ${r1(x.p)} • كارب ${r1(x.c)} • دهون ${r1(x.f)}</div></div>`});
+  m.innerHTML=h+'<button class="alt" id="out">خروج</button>';$('#out').onclick=logout;
+  m.querySelectorAll('[data-sw]').forEach(el=>el.onclick=()=>swapper(el.dataset.sw))}
+function swapper(key){
+  const[s,k]=key.split('-'),o=data().meals[s].rows[k],kcal=macros(o[0],o[1]).k,base=altOf(o[0]);
+  const amount=a=>{const x=kcal/(a.k/a.qty);return a.u==='g'||a.u==='ml'?Math.round(x):Math.round(x*2)/2};
+  const ok=a=>a&&a.k>0&&a.name.trim()!==String(o[0]).trim()&&amount(a)>0;
+  const sugg=base?base.s.map(altOf).filter(ok):[];
+  const md=$('#modal');md.classList.remove('hide');
+  md.innerHTML=`<div class="row"><b style="flex:1">بدّل ${esc(o[1])} ${esc((food(o[0])||{}).unit||'')} ${esc(o[0])}</b><button class="alt" id="close" style="width:80px">إغلاق</button></div>${(S.swaps||{})[key]?'<button class="alt" id="back" style="margin-top:8px">رجّع الأصلي</button>':''}<input id="q" placeholder="دور على أكلة تانية" style="margin-top:8px"><div id="list"></div>`;
+  const opt=a=>`<div class="opt" data-n="${esc(a.name)}">${pic(food(a.name))}<div>${esc(a.name)}<small style="display:block;color:#C60C0C;font-weight:700">${amount(a)} ${esc(UN[a.u]||a.u)}</small></div></div>`;
+  const list=()=>{const q=$('#q').value.trim().toLowerCase();
+    const same=ALT.filter(a=>ok(a)&&(q?(a.name+' '+a.en).toLowerCase().includes(q):(!base||a.g===base.g)&&!sugg.includes(a))).slice(0,60);
+    $('#list').innerHTML=(!q&&sugg.length?'<label style="margin-top:10px">البديل المقترح من الكوتش (نفس السعرات)</label>'+sugg.map(opt).join(''):'')+'<label style="margin-top:10px">'+(q?'نتايج البحث':'أكل تاني بنفس السعرات')+'</label>'+same.map(opt).join('');
+    $('#list').querySelectorAll('.opt').forEach(el=>el.onclick=()=>{const a=altOf(el.dataset.n);(S.swaps=S.swaps||{})[key]={from:o[0],fromAmt:o[1],to:a.name,amt:amount(a)};persist();md.classList.add('hide');render()})};
+  $('#q').oninput=list;$('#close').onclick=()=>md.classList.add('hide');if($('#back'))$('#back').onclick=()=>{delete S.swaps[key];persist();md.classList.add('hide');render()};list()}
+function settings(){
+  const md=$('#modal');md.classList.remove('hide');
+  const ready=!!S.ownerCode,names=Object.keys(S.clients);
+  const field=(id,l,v)=>`<div class="card"><label>${esc(l)}</label><input ${id} value="${esc(v||'')}" dir="ltr" autocapitalize="off" autocorrect="off" ${ready?'':'disabled'}></div>`;
+  md.innerHTML=`<div class="row"><b style="flex:1">⚙️ الأكواد</b><button class="alt" id="close" style="width:80px">إغلاق</button></div>`+
+    (ready?'':'<div class="card">تعديل الأكواد هيشتغل بعد تحديث سكريبت الشيت.</div>')+field('id="mine"','الكود بتاعي (أنا)',S.ownerCode)+
+    names.map(n=>field(`data-c="${esc(n)}"`,n,S.clients[n].code)).join('')+(ready?'<button id="save">حفظ الأكواد</button>':'');
+  $('#close').onclick=()=>md.classList.add('hide');
+  if(ready)$('#save').onclick=async()=>{
+    const codes={};md.querySelectorAll('[data-c]').forEach(el=>codes[el.dataset.c]=el.value.trim().toLowerCase());
+    const mine=$('#mine').value.trim().toLowerCase();
+    await sync();if(Object.keys(S.dirty).length||syncing)return alert('استنى المزامنة تخلص وجرب تاني');
+    $('#save').textContent='بيحفظ…';
+    try{const j=await(await fetch(API,{method:'POST',body:JSON.stringify({key:S.key,codes,ownerCode:mine===S.ownerCode?'':mine})})).json();
+      if(!j.ok){$('#save').textContent='حفظ الأكواد';return alert(j.message||'ما اتحفظش، جرب تاني')}
+      if(mine!==S.ownerCode)S.key=mine;S.ownerCode=j.ownerCode;for(const n in j.clients)if(S.clients[n])S.clients[n].code=j.clients[n].code;
+      persist();md.classList.add('hide');render();alert('اتحفظت ✓')
+    }catch(e){$('#save').textContent='حفظ الأكواد';alert('محتاج نت عشان تحفظ الأكواد')}}}
 function render(){
   const m=$('#main');
-  if(!S.key){$('#nav').classList.add('hide');m.innerHTML=`<div class="card"><label>اكتب الرمز السري مرة واحدة (محتاج نت)</label><input id="key" autocapitalize="off" autocorrect="off" dir="ltr"><br><br><button id="ok">دخول</button></div>`;
-    $('#ok').onclick=()=>{S.key=$('#key').value.trim().toLowerCase();persist();render();sync(true)};return}
+  if(!S.key){$('#nav').classList.add('hide');m.innerHTML=`<div class="card"><label>اكتب الكود بتاعك مرة واحدة (محتاج نت)</label><input id="key" autocapitalize="off" autocorrect="off" dir="ltr"><br><br><button id="ok">دخول</button></div>`;
+    $('#ok').onclick=()=>{const k=$('#key').value.trim().toLowerCase();if(!k)return;reset();S.key=k;persist();render();sync(true)};return}
   $('#nav').classList.remove('hide');
+  if(S.role==='client')return renderClient(m);
   const names=Object.keys(S.clients);
   if(!S.clients[S.cur])S.cur=names[0]||'';
   let h=`<div class="card row"><div style="flex:1"><label>العميل</label><select id="client">${names.map(n=>`<option ${n===S.cur?'selected':''}>${esc(n)}</option>`).join('')}</select></div><button id="new" style="width:56px">+</button></div>`;
   const d=data();
+  h+=`<button class="alt" id="set" style="margin-bottom:10px">⚙️ الإعدادات: أكواد العملاء</button>`;
+  const code=d&&S.clients[S.cur].code;
+  if(code)h+=`<div class="card row"><div style="flex:1"><label>كود العميل</label><b dir="ltr">${esc(code)}</b></div><button class="alt" id="send" style="width:130px">ابعته للعميل</button></div>`;
+  h+=bookBtn();
   if(d){const p=d.profile,c=calc(p);
     const inp=(k,l,type)=>`<div><label>${l}</label><input data-p="${k}" type="${type||'number'}" inputmode="${type?'text':'decimal'}" step="any" value="${esc(p[k])}"></div>`;
     const sel=(k,l,o)=>`<div><label>${l}</label><select data-p="${k}">${o.map(([v,t])=>`<option value="${v}" ${p[k]===v?'selected':''}>${t}</option>`).join('')}</select></div>`;
@@ -72,7 +132,9 @@ function render(){
         h+=`<div class="item">${pic(f)}<div class="n">${esc(r[0])}<small data-m="${s}-${k}"></small></div><input type="number" inputmode="decimal" step="any" data-a="${s}-${k}" value="${esc(r[1])}" placeholder="${f?esc(f.unit):''}"><button class="alt x" data-del="${s}-${k}">✕</button></div>`});
       h+=`<div class="ms" data-ms="${s}"></div><button class="alt" data-add="${s}" style="margin-top:8px">+ أكل</button></div>`});
   }
-  m.innerHTML=h;numbers();
+  m.innerHTML=h+'<button class="alt" id="out">خروج</button>';numbers();
+  $('#out').onclick=logout;$('#set').onclick=settings;
+  if(code)$('#send').onclick=()=>{const t=`نظامك الغذائي:\n${location.origin+location.pathname}\nالكود بتاعك: ${code}`;if(navigator.share)navigator.share({text:t}).catch(()=>{});else navigator.clipboard.writeText(t).then(()=>alert('اتنسخ'))};
   $('#client').onchange=e=>{S.cur=e.target.value;persist();render()};
   $('#new').onclick=()=>{const n=(prompt('اسم العميل الجديد')||'').trim();if(!n)return;if(!S.clients[n]){S.clients[n]={ts:0,data:blank()};S.cur=n;touch()}else{S.cur=n;persist()}render()};
   m.querySelectorAll('[data-p]').forEach(el=>el.oninput=()=>{const k=el.dataset.p;d.profile[k]=el.type==='number'&&el.value!==''?Number(el.value):el.value;touch();numbers()});
@@ -99,7 +161,7 @@ function picker(s){
 /* PDF: draw one A4 page on a canvas, wrap the JPEG in a minimal PDF (works offline) */
 const load=u=>new Promise(res=>{if(!u)return res(null);const i=new Image();i.crossOrigin='anonymous';i.onload=()=>res(i);i.onerror=()=>res(null);setTimeout(()=>res(null),6000);i.src=u});
 async function drawPage(){
-  const d=data(),W=1240,H=1754;
+  const d=view(),W=1240,H=1754;
   const meals=STARTS.map(s=>d.meals[s]).filter(m=>m&&m.rows.some(r=>r[0]));
   const logo=await load('logo.png');
   const pics={};await Promise.all(meals.flatMap(m=>m.rows).filter(r=>r[0]).map(async r=>{pics[r[0]]=await load(img(food(r[0])))}));
