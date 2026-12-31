@@ -97,30 +97,31 @@ function renderClient(m){const d=view();
     h+=`<div class="ms">${r0(x.k)} سعرة • بروتين ${r1(x.p)} • كارب ${r1(x.c)} • دهون ${r1(x.f)}</div></div>`});
   m.innerHTML=h+'<button class="alt" id="out">خروج</button>';$('#out').onclick=logout;bindDays(m);
   m.querySelectorAll('[data-sw]').forEach(el=>el.onclick=()=>swapper(el.dataset.sw))}
-/* alternatives for one food: same kind first, then the other kinds. Read only. */
-const GROUPS={fruit:'الفاكهة',protein:'البروتين',carb:'النشويات',fat:'الدهون',veg:'الخضار'};
-function groupOf(name){const a=altOf(name);if(a)return a.g;const f=food(name);if(!f)return'carb';
-  const p=num(f.p)*4,c=num(f.c)*4,x=num(f.f)*9;return p>=c&&p>=x?'protein':x>=c?'fat':'carb'}
+/* alternatives for one food: its own category first (the coach's advice), then the others. Read only. */
+const CATS=['بروتين حيواني','بروتين نباتي','ألبان','نشويات وحبوب','خضار','فاكهة','دهون ومكسرات'];
+function catOf(name){const a=altOf(name);if(a)return a.cat;const f=food(name);if(!f)return'نشويات وحبوب';
+  const p=num(f.p)*4,c=num(f.c)*4,x=num(f.f)*9;return p>=c&&p>=x?'بروتين حيواني':x>=c?'دهون ومكسرات':'نشويات وحبوب'}
 function swapper(key){
-  const[s,k]=key.split('-'),o=day().meals[s].rows[k],f=food(o[0])||{},own=groupOf(o[0]);
+  const[s,k]=key.split('-'),o=day().meals[s].rows[k],f=food(o[0])||{},own=catOf(o[0]);
   /* a food with no amount typed is compared by its usual portion */
   const qty=o[1]===''||!num(o[1])?num(f.qty):num(o[1]),kcal=macros(o[0],qty).k;
   const amount=a=>{const x=kcal/(a.k/a.qty);return a.u==='g'||a.u==='ml'?Math.round(x):Math.round(x*2)/2};
   const ok=a=>a&&a.k>0&&a.name.trim()!==String(o[0]).trim()&&amount(a)>0;
-  const base=altOf(o[0]),sugg=base?base.s.map(altOf).filter(ok):[];
+  const base=altOf(o[0]),sugg=base?base.s.map(altOf).filter(a=>ok(a)&&a.cat===own):[];
   const md=$('#modal');md.classList.remove('hide');
   md.innerHTML=`<div class="row"><b style="flex:1">بدائل ${esc(qty||'')} ${esc(f.unit||'')} ${esc(o[0])}</b><button class="alt" id="close" style="width:80px">إغلاق</button></div>`+
     (kcal<10?'<div class="card" style="margin-top:12px">ده تقريباً من غير سعرات، مش محتاج تحسب له بديل 👌</div>':
-    `<div class="days" style="margin-top:12px">${[own,...Object.keys(GROUPS).filter(g=>g!==own)].map((g,i)=>`<button class="${i?'alt':''}" data-g="${g}">${i?GROUPS[g]:'من نفس الصنف ('+GROUPS[g]+') ⭐'}</button>`).join('')}</div><input id="q" placeholder="دور على أكلة"><div id="list"></div>`);
+    `<div class="cats">${[own,...CATS.filter(c=>c!==own)].map((c,i)=>`<button class="${i?'':'on'}" data-g="${c}">${i?'':'⭐ '}${c}</button>`).join('')}</div><div id="tip" class="tip">👈 كوتش عمر بيقولك: الأفضل تختار من هنا</div><input id="q" placeholder="دور على أكلة"><div id="list"></div>`);
   $('#close').onclick=()=>md.classList.add('hide');
   if(kcal<10)return;
   let g=own;
   const opt=a=>`<div class="opt">${pic(food(a.name))}<div>${esc(a.name)}<small class="amt">${amount(a)} ${esc(UN[a.u]||a.u)}</small></div></div>`;
-  const list=()=>{const q=$('#q').value.trim().toLowerCase(),top=!q&&g===own?sugg.filter(a=>a.g===own):[];
-    const rest=ALT.filter(a=>ok(a)&&(q?(a.name+' '+a.en).toLowerCase().includes(q):a.g===g&&!top.includes(a)));
+  const list=()=>{const q=$('#q').value.trim().toLowerCase(),top=!q&&g===own?sugg:[];
+    const rest=ALT.filter(a=>ok(a)&&(q?(a.name+' '+a.en).toLowerCase().includes(q):a.cat===g&&!top.includes(a)));
+    $('#tip').style.display=!q&&g===own?'':'none';
     $('#list').innerHTML=(top.length?'<label style="margin-top:10px">ترشيح الكوتش</label>'+top.map(opt).join(''):'')+
-      '<label style="margin-top:10px">'+(q?'نتايج البحث':g===own?'الأفضل تبدّل من هنا (نفس السعرات)':GROUPS[g]+' بنفس السعرات')+'</label>'+rest.map(opt).join('')};
-  md.querySelectorAll('[data-g]').forEach(el=>el.onclick=()=>{g=el.dataset.g;$('#q').value='';md.querySelectorAll('[data-g]').forEach(b=>b.className=b===el?'':'alt');list()});
+      '<label style="margin-top:10px">'+(q?'نتايج البحث':g+' بنفس السعرات')+'</label>'+(rest.map(opt).join('')||(top.length?'':'<p>مفيش بدائل هنا</p>'))};
+  md.querySelectorAll('[data-g]').forEach(el=>el.onclick=()=>{g=el.dataset.g;$('#q').value='';md.querySelectorAll('[data-g]').forEach(b=>b.className=b===el?'on':'');list()});
   $('#q').oninput=list;list()}
 function settings(){
   const md=$('#modal');md.classList.remove('hide');
