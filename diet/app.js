@@ -33,37 +33,45 @@ function calc(p){const w=num(p.C8),h=num(p.C9),a=num(p.C7);
 const r0=v=>Math.round(v),r1=v=>Math.round(v*10)/10;
 const boxes=t=>`<div class="tot"><div><b>${r0(t.k)}</b>سعرات</div><div><b>${r0(t.p)}</b>بروتين</div><div><b>${r0(t.c)}</b>كارب</div><div><b>${r0(t.f)}</b>دهون</div></div>`;
 
-function status(t){const n=Object.keys(S.dirty).length;$('#status').textContent=t||(!navigator.onLine?'بدون نت'+(n?' • تعديلات مستنية':''):n?'تعديلات مستنية المزامنة':S.last?'متزامن ✓':'')}
+function status(t){const n=Object.keys(S.dirty).length+(S.pending?1:0);$('#status').textContent=t||(!navigator.onLine?'بدون نت'+(n?' • تعديلات مستنية':''):n?'تعديلات مستنية المزامنة':S.last?'متزامن ✓':'')}
 let timer;
 function touch(){const c=S.clients[S.cur];c.ts=Date.now();S.dirty[S.cur]=c.ts;persist();status();clearTimeout(timer);timer=setTimeout(sync,5000)}
-let syncing=false;
+let syncing=false,again=false;
 async function sync(manual){
-  if(syncing||!S.key)return;
+  if(!S.key)return;
+  if(syncing){again=true;return}
   const key=S.key;
   if(!navigator.onLine){status();if(manual===true)alert('مفيش نت دلوقتي، تعديلاتك محفوظة على الموبايل وهتترفع بعدين');return}
   syncing=true;status('بيتزامن…');
-  const sent=Object.assign({},S.dirty);
+  const sent=Object.assign({},S.dirty),codes=S.pending;
   try{
-    const res=await fetch(API,{method:'POST',body:JSON.stringify({key:S.key,changes:Object.keys(sent).map(n=>({name:n,ts:S.clients[n].ts,data:S.clients[n].data}))})});
+    const res=await fetch(API,{method:'POST',body:JSON.stringify({key:S.key,...codes,changes:Object.keys(sent).map(n=>({name:n,ts:S.clients[n].ts,data:S.clients[n].data}))})});
     const j=await res.json();
     if(key!==S.key){syncing=false;return}
-    if(!j.ok){if(j.error==='key'){reset();alert('الكود غلط');render()}throw new Error(j.error)}
+    if(!j.ok){
+      if(j.error==='code'&&codes){if(S.pending===codes)delete S.pending;persist();syncing=false;alert(j.message);return sync()}
+      /* the new coach code was saved but the reply got lost */
+      if(j.error==='key'&&S.pending&&S.pending.ownerCode&&S.key!==S.pending.ownerCode){S.key=S.pending.ownerCode;delete S.pending.ownerCode;persist();syncing=false;return sync()}
+      if(j.error==='key'){reset();alert('الكود غلط');render()}throw new Error(j.error)}
     S.role=j.role||'';S.book=j.book||'';S.ownerCode=j.ownerCode||'';
     if(S.role==='client'){S.clients={};S.dirty={};S.cur=j.shown}
     for(const n in sent)if(S.dirty[n]===sent[n])delete S.dirty[n];
     for(const n in j.clients){if(!S.dirty[n])S.clients[n]=j.clients[n];else S.clients[n].code=j.clients[n].code}
     S.foods=j.foods;S.last=Date.now();
+    if(codes&&S.pending===codes){if(codes.ownerCode){S.key=codes.ownerCode;S.ownerCode=codes.ownerCode}delete S.pending}
+    if(S.pending)for(const n in S.pending.codes)if(S.clients[n])S.clients[n].code=S.pending.codes[n];
     if(!S.clients[S.cur])S.cur=j.shown||Object.keys(S.clients)[0]||'';
     persist();syncing=false;status();
     const a=document.activeElement;if(!a||!/INPUT|SELECT/.test(a.tagName))render();
     cacheImages();
+    if(again){again=false;sync()}
   }catch(e){syncing=false;status('المزامنة ما نجحتش');if(manual===true&&e.message!=='key')alert('المزامنة ما نجحتش، جرب تاني')}
 }
 async function cacheImages(){if(!('caches'in window))return;const c=await caches.open('oa-diet-img');
   for(const f of S.foods){if(!f.img)continue;const u=img(f);if(await c.match(u))continue;try{const r=await fetch(u,{mode:'cors'});if(r.ok)await c.put(u,r)}catch(e){}}}
 
 function reset(){S={key:'',role:'',clients:{},foods:[],cur:'',dirty:{},swaps:{},last:0};persist()}
-function logout(){if(Object.keys(S.dirty).length&&!confirm('في تعديلات لسه ما اتزامنتش وهتتمسح. تخرج؟'))return;reset();render();status()}
+function logout(){if((Object.keys(S.dirty).length||S.pending)&&!confirm('في تعديلات لسه ما اتزامنتش وهتتمسح. تخرج؟'))return;reset();render();status()}
 const bookBtn=()=>S.book?`<a class="card book" href="${esc(S.book)}" target="_blank" rel="noopener">📗 كتاب وصفات الأكل الصحية</a>`:'';
 function renderClient(m){const d=view();
   if(!d){m.innerHTML='<div class="card">بيحمّل نظامك…</div>';return}
@@ -94,19 +102,19 @@ function settings(){
   const ready=!!S.ownerCode,names=Object.keys(S.clients);
   const field=(id,l,v)=>`<div class="card"><label>${esc(l)}</label><input ${id} value="${esc(v||'')}" dir="ltr" autocapitalize="off" autocorrect="off" ${ready?'':'disabled'}></div>`;
   md.innerHTML=`<div class="row"><b style="flex:1">⚙️ الأكواد</b><button class="alt" id="close" style="width:80px">إغلاق</button></div>`+
-    (ready?'':'<div class="card">تعديل الأكواد هيشتغل بعد تحديث سكريبت الشيت.</div>')+field('id="mine"','الكود بتاعي (أنا)',S.ownerCode)+
+    (ready?'':'<div class="card">تعديل الأكواد هيشتغل بعد تحديث سكريبت الشيت.</div>')+field('id="mine"','الكود بتاعي (أنا)',(S.pending&&S.pending.ownerCode)||S.ownerCode)+
     names.map(n=>field(`data-c="${esc(n)}"`,n,S.clients[n].code)).join('')+(ready?'<button id="save">حفظ الأكواد</button>':'');
   $('#close').onclick=()=>md.classList.add('hide');
-  if(ready)$('#save').onclick=async()=>{
-    const codes={};md.querySelectorAll('[data-c]').forEach(el=>codes[el.dataset.c]=el.value.trim().toLowerCase());
-    const mine=$('#mine').value.trim().toLowerCase();
-    await sync();if(Object.keys(S.dirty).length||syncing)return alert('استنى المزامنة تخلص وجرب تاني');
-    $('#save').textContent='بيحفظ…';
-    try{const j=await(await fetch(API,{method:'POST',body:JSON.stringify({key:S.key,codes,ownerCode:mine===S.ownerCode?'':mine})})).json();
-      if(!j.ok){$('#save').textContent='حفظ الأكواد';return alert(j.message||'ما اتحفظش، جرب تاني')}
-      if(mine!==S.ownerCode)S.key=mine;S.ownerCode=j.ownerCode;for(const n in j.clients)if(S.clients[n])S.clients[n].code=j.clients[n].code;
-      persist();md.classList.add('hide');render();alert('اتحفظت ✓')
-    }catch(e){$('#save').textContent='حفظ الأكواد';alert('محتاج نت عشان تحفظ الأكواد')}}}
+  /* checked and kept on the phone at once, uploaded in the background */
+  if(ready)$('#save').onclick=()=>{
+    const codes={},mine=$('#mine').value.trim().toLowerCase(),seen=new Set(),ok=c=>/^[a-z0-9]{6,20}$/.test(c);
+    if(!ok(mine))return alert('كودك لازم 6 حروف أو أرقام إنجليزي على الأقل');seen.add(mine);
+    for(const el of md.querySelectorAll('[data-c]')){const n=el.dataset.c,c=el.value.trim().toLowerCase();
+      if(!ok(c))return alert('كود '+n+' لازم 6 حروف أو أرقام إنجليزي على الأقل');
+      if(seen.has(c))return alert('كود '+n+' متكرر');seen.add(c);codes[n]=c}
+    for(const n in codes)S.clients[n].code=codes[n];
+    S.pending={codes,ownerCode:mine===S.ownerCode?'':mine};
+    persist();md.classList.add('hide');render();status();sync()}}
 function render(){
   const m=$('#main');
   if(!S.key){$('#nav').classList.add('hide');m.innerHTML=`<div class="hero"><img src="logo.png" alt="OA"><h1>نظامك الغذائي<span>في مكان واحد</span></h1><p>أكلك وسعراتك وبدائلك معاك حتى من غير نت</p></div><div class="card"><label>اكتب الكود بتاعك مرة واحدة (محتاج نت)</label><input id="key" autocapitalize="off" autocorrect="off" dir="ltr"><br><br><button id="ok">دخول</button></div>`;
@@ -134,7 +142,7 @@ function render(){
   }
   m.innerHTML=h+'<button class="alt" id="out">خروج</button>';numbers();
   $('#out').onclick=logout;$('#set').onclick=settings;
-  if(code)$('#send').onclick=()=>{const t=`نظامك الغذائي:\n${location.origin+location.pathname}\nالكود بتاعك: ${code}`;if(navigator.share)navigator.share({text:t}).catch(()=>{});else navigator.clipboard.writeText(t).then(()=>alert('اتنسخ'))};
+  if(code)$('#send').onclick=()=>{if(S.pending)return alert('الأكواد لسه بتترفع، استنى لما يظهر متزامن');const t=`نظامك الغذائي:\n${location.origin+location.pathname}\nالكود بتاعك: ${code}`;if(navigator.share)navigator.share({text:t}).catch(()=>{});else navigator.clipboard.writeText(t).then(()=>alert('اتنسخ'))};
   $('#client').onchange=e=>{S.cur=e.target.value;persist();render()};
   $('#new').onclick=()=>{const n=(prompt('اسم العميل الجديد')||'').trim();if(!n)return;if(!S.clients[n]){S.clients[n]={ts:0,data:blank()};S.cur=n;touch()}else{S.cur=n;persist()}render()};
   m.querySelectorAll('[data-p]').forEach(el=>el.oninput=()=>{const k=el.dataset.p;d.profile[k]=el.type==='number'&&el.value!==''?Number(el.value):el.value;touch();numbers()});
