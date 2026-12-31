@@ -18,11 +18,11 @@
 :root{--card:#111319;--line:#222634;--mute:#94a3b8;--y:#facc15;--o:#ffb000;--r:#dc1010;--g:linear-gradient(100deg,#e11d0f,#ff8a00)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{background:#000}
-body{margin:0;min-height:100vh;font-family:Cairo,-apple-system,sans-serif;background:radial-gradient(420px 320px at 50% 0,#1f1706 0,#000 100%) no-repeat #000;color:#f8fafc;line-height:1.6;padding:0 0 calc(100px + env(safe-area-inset-bottom))}
+body{margin:0;min-height:100vh;font-family:Cairo,-apple-system,sans-serif;overflow-x:clip;color:#f8fafc;line-height:1.6;padding:0 0 calc(100px + env(safe-area-inset-bottom))}
 header{position:sticky;top:0;z-index:2;background:#000000e6;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:calc(8px + env(safe-area-inset-top)) 14px 8px;display:flex;direction:ltr;align-items:center;gap:8px}
 header img{height:30px}header b{font-size:18px;font-weight:900;color:var(--o)}#status{margin-left:auto;font-size:12px;font-weight:700;color:#4ade80;direction:rtl}
 main{padding:12px;max-width:640px;margin:auto}
-.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;margin-bottom:12px}
+.card{background:#111319c7;border:1px solid #ffffff14;box-shadow:inset 0 1px 0 #ffffff0f,0 10px 30px #00000066;border-radius:20px;padding:14px;margin-bottom:12px}
 label{display:block;font-size:12px;font-weight:700;color:var(--mute);margin-bottom:4px}
 input,select,button{font:inherit;font-size:16px;border-radius:14px;border:1px solid #2a3040;padding:9px 12px;width:100%;background:#0b0d12;color:#f8fafc}
 input:focus,select:focus{outline:0;border-color:var(--o)}input:disabled{opacity:.55}
@@ -42,7 +42,18 @@ nav{position:fixed;bottom:0;left:0;right:0;background:#0b0d12f2;border-top:1px s
 .hero{text-align:center;padding:6px 0 14px}.hero img{width:130px;filter:drop-shadow(0 0 22px #facc1566)}.hero h1{margin:10px 0 0;font-size:28px;font-weight:900;line-height:1.5;color:var(--r)}.hero h1 span{display:block;color:var(--o)}.hero p{margin:4px 0;color:var(--mute);font-weight:700}
 .hello{font-size:22px;font-weight:900;line-height:1.5}.hello span{color:var(--o)}
 .days{display:flex;gap:8px;overflow-x:auto;margin-bottom:12px;padding-bottom:2px}.days button{width:auto;flex:none;padding:7px 16px}
-.big{margin-bottom:12px}.big .tot{grid-template-columns:1fr 1fr;gap:10px}.big .tot div{padding:18px 4px;font-size:15px;border-radius:20px;background:var(--card)}.big .tot b{font-size:36px}.big .tot div:first-child{background:var(--g)}
+.big{margin-bottom:12px}.big .tot{gap:7px}.big .tot div{padding:12px 2px;font-size:12px;border-radius:18px;background:#111319cc;box-shadow:inset 0 1px 0 #ffffff14}.big .tot b{font-size:24px;line-height:1.35}.big .tot div:first-child{background:var(--g);box-shadow:0 8px 24px #e11d0f55}
+/* soft lights behind everything */
+body::before,body::after{content:'';position:fixed;z-index:-1;pointer-events:none;width:130vw;height:130vw;max-width:700px;max-height:700px;border-radius:50%;will-change:transform}
+body::before{top:-45vw;right:-60vw;background:radial-gradient(closest-side,#e11d0f4d,#e11d0f1a 55%,transparent);animation:drift 14s ease-in-out infinite alternate}
+body::after{bottom:-50vw;left:-65vw;background:radial-gradient(closest-side,#ffb00038,#ffb00012 55%,transparent);animation:drift 18s ease-in-out -6s infinite alternate-reverse}
+@keyframes drift{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(-14vw,18vw,0) scale(1.18)}}
+/* content slides in as you scroll, both ways */
+.rv{opacity:0;transform:translateX(34px) scale(.96);transition:opacity .5s ease,transform .6s cubic-bezier(.2,.8,.2,1)}.rv.in{opacity:1;transform:none}
+.hero img{animation:float 3.4s ease-in-out infinite}@keyframes float{50%{transform:translateY(-8px) scale(1.04);filter:drop-shadow(0 0 34px #facc1599)}}
+#bPdf,#ok{position:relative;overflow:hidden}#bPdf::after,#ok::after{content:'';position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,#ffffff55,transparent);transform:skewX(-20deg);animation:shine 3.6s ease-in-out infinite}
+@keyframes shine{0%,60%{left:-60%}100%{left:130%}}
+@media (prefers-reduced-motion:reduce){body::before,body::after,.hero img,#bPdf::after,#ok::after{animation:none}.rv{opacity:1;transform:none;transition:none}}
 .hide{display:none}
 .sw{width:auto;flex:none;padding:5px 10px;font-size:12px}.book{display:block;text-align:center;font-weight:800;color:var(--y);text-decoration:none;border-color:#facc1555}
 </style>

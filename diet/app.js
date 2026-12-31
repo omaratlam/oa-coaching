@@ -242,3 +242,17 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
 render();status();sync();
+
+/* motion: cards and foods appear as they scroll into view; day totals count up */
+if('IntersectionObserver'in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  const io=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('in',e.isIntersecting)));
+  let last='';
+  const fx=()=>{io.disconnect();
+    const key=[S.key,S.role,S.cur,S.day].join('|'),same=key===last;last=key;
+    const els=[...$('#main').querySelectorAll(':scope>*,.item')];
+    /* a background refresh of the same screen must not flash what is already showing */
+    const seen=same?els.map(el=>{const r=el.getBoundingClientRect();return r.top<innerHeight&&r.bottom>0}):[];
+    els.forEach((el,i)=>{el.classList.add('rv');if(seen[i])el.classList.add('in');else el.style.transitionDelay=same?'':Math.min(i*45,360)+'ms';io.observe(el)});
+    if(!same)$('#main').querySelectorAll('.big b').forEach(b=>{const to=Number(b.textContent),t0=performance.now();
+      const step=t=>{const p=Math.min(1,(t-t0)/800);b.textContent=Math.round(to*(1-(1-p)**3));if(p<1)requestAnimationFrame(step)};requestAnimationFrame(step)})};
+  new MutationObserver(fx).observe($('#main'),{childList:true});fx()}
