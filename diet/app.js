@@ -145,15 +145,16 @@ function render(){
   const m=$('#main');
   if(!S.key){$('#nav').classList.add('hide');m.innerHTML=`<div class="hero"><img src="logo.png" alt="OA"><h1>نظامك الغذائي<span>في مكان واحد</span></h1><p>أكلك، سعراتك، بدائلك ووصفاتك الصحية.. كل اللي محتاجه هتلاقيه هنا 💪</p></div><div class="card"><label>اكتب الكود اللي كوتش عمر بعتهولك</label><input id="key" autocapitalize="off" autocorrect="off" dir="ltr"><br><br><button id="ok">دخول</button></div>`;
     $('#ok').onclick=()=>{const k=$('#key').value.trim().toLowerCase();if(!k)return;reset();S.key=k;persist();render();sync(true)};return}
-  $('#nav').classList.remove('hide');
+  /* the floating PDF button is the client's; the coach sends from the card next to the code */
+  $('#nav').classList.toggle('hide',S.role!=='client');
   if(S.role==='client')return renderClient(m);
   const names=Object.keys(S.clients);
   if(!S.clients[S.cur])S.cur=names[0]||'';
   let h=`<div class="card row"><div style="flex:1"><label>العميل</label><select id="client">${names.map(n=>`<option ${n===S.cur?'selected':''}>${esc(n)}</option>`).join('')}</select></div><button id="new" style="width:56px">+</button></div>`;
   const d=day(),full=data();
   h+=`<button class="alt" id="set" style="margin-bottom:10px">⚙️ الإعدادات: أكواد العملاء</button>`;
-  const code=d&&S.clients[S.cur].code;
-  if(code)h+=`<div class="card row"><div style="flex:1"><label>كود العميل</label><b dir="ltr">${esc(code)}</b></div><button class="alt" id="send" style="width:130px">ابعته للعميل</button></div>`;
+  const d0=data(),code=d&&S.clients[S.cur].code;
+  if(d0)h+=`<div class="card">${code?`<label>كود العميل</label><b dir="ltr">${esc(code)}</b>`:''}<div class="row" style="margin-top:8px;align-items:stretch"><button class="alt" id="sendPdf">📄 ابعته PDF</button>${code?'<button class="alt" id="send">📱 ابعت التطبيق</button>':''}</div></div>`;
   h+=bookBtn();
   if(S.oldScript)h+='<div class="card" style="border-color:#facc15">⚠️ الأيام الزيادة متسجلة على موبايلك بس، والعميل مش هيشوفها غير بعد تحديث سكريبت الشيت.</div>';
   if(d){const p=d.profile,c=calc(p);
@@ -170,6 +171,7 @@ function render(){
   }
   m.innerHTML=h+'<button class="alt" id="out">خروج</button>';numbers();
   $('#out').onclick=logout;$('#set').onclick=settings;bindDays(m);
+  if($('#sendPdf'))$('#sendPdf').onclick=pdf;
   if(code)$('#send').onclick=()=>{if(S.pending)return alert('الأكواد لسه بتترفع، استنى ثواني واضغط تحديث');const t=`نظامك الغذائي:\n${location.origin+location.pathname}\nالكود بتاعك: ${code}`;if(navigator.share)navigator.share({text:t}).catch(()=>{});else navigator.clipboard.writeText(t).then(()=>alert('اتنسخ'))};
   $('#client').onchange=e=>{S.cur=e.target.value;S.day=0;persist();render()};
   $('#new').onclick=()=>{const n=(prompt('اسم العميل الجديد')||'').trim();if(!n)return;S.day=0;if(!S.clients[n]){S.clients[n]={ts:0,data:blank()};S.cur=n;touch()}else{S.cur=n;persist()}render()};
