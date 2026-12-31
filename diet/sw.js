@@ -1,4 +1,4 @@
-const C='oa-diet-v14';
+const C='oa-diet-v15';
 const SHELL=['./','index.html','app.js','alt.js','manifest.json','logo.png','icon3-192.png','apple3.png','cairo-ar.woff2','cairo-lat.woff2'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(SHELL.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('oa-diet-v')&&n!==C).map(n=>caches.delete(n)))).then(()=>self.clients.claim()))});
