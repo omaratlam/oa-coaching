@@ -4,37 +4,49 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#C60C0C">
+<meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="OA Diet">
 <title>OA Diet</title>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" sizes="180x180" href="apple3.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon3-192.png">
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:Cairo,-apple-system,sans-serif;background:#f4f4f5;color:#18181b;padding:0 0 calc(90px + env(safe-area-inset-bottom))}
-header{position:sticky;top:0;z-index:2;background:#C60C0C;color:#fff;padding:calc(10px + env(safe-area-inset-top)) 12px 10px}
-header b{font-size:18px}#status{font-size:12px;opacity:.9;float:left}
-main{padding:10px;max-width:640px;margin:auto}
-.card{background:#fff;border-radius:14px;padding:12px;margin-bottom:10px;box-shadow:0 1px 3px #0001}
-label{display:block;font-size:12px;color:#666;margin-bottom:2px}
-input,select,button{font:inherit;font-size:16px;border-radius:10px;border:1px solid #ddd;padding:9px;width:100%;background:#fff;color:#18181b}
-button{background:#C60C0C;color:#fff;border:0;font-weight:700}button.alt{background:#eee;color:#18181b}
-.row{display:flex;gap:8px;align-items:end}.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.tot{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;gap:4px}.tot div{background:#fdf2f2;border-radius:10px;padding:6px 2px;font-size:11px}.tot b{display:block;font-size:17px;color:#C60C0C}
-.item{display:flex;gap:6px;align-items:center;margin-top:6px}.item img,.ph{width:40px;height:40px;border-radius:8px;object-fit:cover;background:#eee;flex:none}
-.item .n{flex:1;font-size:14px}.item small{display:block;color:#777;font-size:11px}.item input{width:74px}.x{width:38px;flex:none;padding:6px}
-.mt{font-weight:700;border:0;border-bottom:2px solid #C60C0C;border-radius:0;padding:4px 0}
-.ms{font-size:12px;color:#555;margin-top:6px}
-nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #ddd;display:flex;gap:8px;padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
-.sheet{position:fixed;inset:0;background:#fff;z-index:5;overflow:auto;padding:calc(12px + env(safe-area-inset-top)) 12px 40px}
-.opt{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #eee}.opt img,.opt .ph{width:44px;height:44px;border-radius:8px;object-fit:cover}
+@font-face{font-family:Cairo;font-weight:200 1000;font-display:swap;src:url(cairo-ar.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:Cairo;font-weight:200 1000;font-display:swap;src:url(cairo-lat.woff2) format('woff2');unicode-range:U+0000-00FF,U+2013-2014,U+2018-201E,U+2022,U+2026,U+20AC,U+2122}
+:root{--card:#111319;--line:#222634;--mute:#94a3b8;--y:#facc15;--o:#ffb000;--r:#dc1010;--g:linear-gradient(100deg,#e11d0f,#ff8a00)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:#000}
+body{margin:0;min-height:100vh;font-family:Cairo,-apple-system,sans-serif;background:radial-gradient(420px 320px at 50% 0,#1f1706 0,#000 100%) no-repeat #000;color:#f8fafc;line-height:1.6;padding:0 0 calc(100px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:2;background:#000000e6;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:calc(8px + env(safe-area-inset-top)) 14px 8px;display:flex;direction:ltr;align-items:center;gap:8px}
+header img{height:30px}header b{font-size:18px;font-weight:900;color:var(--o)}#status{margin-left:auto;font-size:12px;font-weight:700;color:#4ade80;direction:rtl}
+main{padding:12px;max-width:640px;margin:auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;margin-bottom:12px}
+label{display:block;font-size:12px;font-weight:700;color:var(--mute);margin-bottom:4px}
+input,select,button{font:inherit;font-size:16px;border-radius:14px;border:1px solid #2a3040;padding:9px 12px;width:100%;background:#0b0d12;color:#f8fafc}
+input:focus,select:focus{outline:0;border-color:var(--o)}input:disabled{opacity:.55}
+button{background:var(--g);color:#fff;border:0;font-weight:800;box-shadow:0 6px 18px #e11d0f40}button:active{transform:scale(.98)}
+button.alt{background:#171a24;border:1px solid #2a3040;box-shadow:none;color:#f8fafc}
+.row{display:flex;gap:8px;align-items:end}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}summary{color:var(--y)}
+.tot{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;gap:6px}.tot div{background:#0b0d12;border:1px solid var(--line);border-radius:14px;padding:6px 2px;font-size:11px;font-weight:700;color:var(--mute)}.tot b{display:block;font-size:19px;font-weight:900;color:var(--o)}
+.tot div:first-child{background:var(--g);border:0;color:#fff}.tot div:first-child b{color:#fff}
+.item{display:flex;gap:8px;align-items:center;margin-top:8px;padding-top:8px;border-top:1px solid #1b1f2b}.item img,.ph{width:46px;height:46px;border-radius:12px;object-fit:cover;background:#fff;flex:none}.ph{background:#171a24}
+.item .n{flex:1;font-size:14px;font-weight:700;line-height:1.5}.item small{display:block;color:var(--mute);font-size:11px;font-weight:600}.item input{width:74px;text-align:center}.x{width:38px;flex:none;padding:6px}
+.mt{font-size:17px;font-weight:900;color:var(--y);border:0;border-right:4px solid var(--r);border-radius:0;background:none;padding:0 10px}input.mt:focus{border-color:var(--r)}
+.ms{font-size:12px;font-weight:700;color:var(--o);margin-top:10px;text-align:center}
+nav{position:fixed;bottom:0;left:0;right:0;background:#0b0d12f2;border-top:1px solid var(--line);display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+.sheet{position:fixed;inset:0;background:#000;z-index:5;overflow:auto;padding:calc(12px + env(safe-area-inset-top)) 12px 40px}
+.opt{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-weight:700}.opt img,.opt .ph{width:48px;height:48px;border-radius:12px;object-fit:cover}
+.opt small{display:block;color:var(--mute)}.opt small.amt{color:var(--o)}
+.hero{text-align:center;padding:6px 0 14px}.hero img{width:130px;filter:drop-shadow(0 0 22px #facc1566)}.hero h1{margin:10px 0 0;font-size:28px;font-weight:900;line-height:1.5;color:var(--r)}.hero h1 span{display:block;color:var(--o)}.hero p{margin:4px 0;color:var(--mute);font-weight:700}
+.hello{font-size:22px;font-weight:900;line-height:1.5}.hello span{color:var(--o)}
 .hide{display:none}
-.sw{width:auto;flex:none;padding:6px 8px;font-size:13px}.book{display:block;text-align:center;font-weight:700;color:#C60C0C;text-decoration:none}
+.sw{width:auto;flex:none;padding:5px 10px;font-size:12px}.book{display:block;text-align:center;font-weight:800;color:var(--y);text-decoration:none;border-color:#facc1555}
 </style>
 </head>
 <body>
-<header><span id="status"></span><b>OA Diet</b></header>
+<header><img src="logo.png" alt="OA"><b>Diet</b><span id="status"></span></header>
 <main id="main"></main>
 <nav id="nav" class="hide"><button id="bPdf">📄 ملف الدايت PDF</button><button id="bSync" class="alt" style="width:40%">🔄 مزامنة</button></nav>
 <div id="modal" class="sheet hide"></div>

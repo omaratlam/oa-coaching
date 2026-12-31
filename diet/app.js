@@ -68,7 +68,7 @@ const bookBtn=()=>S.book?`<a class="card book" href="${esc(S.book)}" target="_bl
 function renderClient(m){const d=view();
   if(!d){m.innerHTML='<div class="card">بيحمّل نظامك…</div>';return}
   const c=calc(d.profile),orig=data();
-  let h=`<div class="card"><label>الاسم</label><b>${esc(S.cur)}</b></div><div class="card"><label>المطلوب في اليوم</label>${boxes({k:c.target,p:c.prot,c:c.carb,f:c.fat})}<label style="margin-top:8px">أكلك في اليوم</label>${boxes(daySum(d))}</div>${bookBtn()}`;
+  let h=`<div class="card hello">أهلاً بيك 👋 <span>${esc(S.cur)}</span></div><div class="card"><label>المطلوب في اليوم</label>${boxes({k:c.target,p:c.prot,c:c.carb,f:c.fat})}<label style="margin-top:8px">أكلك في اليوم</label>${boxes(daySum(d))}</div>${bookBtn()}`;
   STARTS.forEach(s=>{const meal=d.meals[s];if(!meal.rows.some(r=>r[0]))return;const x=mealSum(meal);
     h+=`<div class="card"><div class="mt">${esc(String(meal.name).replace(/\n/g,' '))}</div>`;
     meal.rows.forEach((r,k)=>{if(!r[0])return;const f=food(r[0]),o=orig.meals[s].rows[k],swapped=r!==o;
@@ -83,7 +83,7 @@ function swapper(key){
   const sugg=base?base.s.map(altOf).filter(ok):[];
   const md=$('#modal');md.classList.remove('hide');
   md.innerHTML=`<div class="row"><b style="flex:1">بدّل ${esc(o[1])} ${esc((food(o[0])||{}).unit||'')} ${esc(o[0])}</b><button class="alt" id="close" style="width:80px">إغلاق</button></div>${(S.swaps||{})[key]?'<button class="alt" id="back" style="margin-top:8px">رجّع الأصلي</button>':''}<input id="q" placeholder="دور على أكلة تانية" style="margin-top:8px"><div id="list"></div>`;
-  const opt=a=>`<div class="opt" data-n="${esc(a.name)}">${pic(food(a.name))}<div>${esc(a.name)}<small style="display:block;color:#C60C0C;font-weight:700">${amount(a)} ${esc(UN[a.u]||a.u)}</small></div></div>`;
+  const opt=a=>`<div class="opt" data-n="${esc(a.name)}">${pic(food(a.name))}<div>${esc(a.name)}<small class="amt">${amount(a)} ${esc(UN[a.u]||a.u)}</small></div></div>`;
   const list=()=>{const q=$('#q').value.trim().toLowerCase();
     const same=ALT.filter(a=>ok(a)&&(q?(a.name+' '+a.en).toLowerCase().includes(q):(!base||a.g===base.g)&&!sugg.includes(a))).slice(0,60);
     $('#list').innerHTML=(!q&&sugg.length?'<label style="margin-top:10px">البديل المقترح من الكوتش (نفس السعرات)</label>'+sugg.map(opt).join(''):'')+'<label style="margin-top:10px">'+(q?'نتايج البحث':'أكل تاني بنفس السعرات')+'</label>'+same.map(opt).join('');
@@ -109,7 +109,7 @@ function settings(){
     }catch(e){$('#save').textContent='حفظ الأكواد';alert('محتاج نت عشان تحفظ الأكواد')}}}
 function render(){
   const m=$('#main');
-  if(!S.key){$('#nav').classList.add('hide');m.innerHTML=`<div class="card"><label>اكتب الكود بتاعك مرة واحدة (محتاج نت)</label><input id="key" autocapitalize="off" autocorrect="off" dir="ltr"><br><br><button id="ok">دخول</button></div>`;
+  if(!S.key){$('#nav').classList.add('hide');m.innerHTML=`<div class="hero"><img src="logo.png" alt="OA"><h1>نظامك الغذائي<span>في مكان واحد</span></h1><p>أكلك وسعراتك وبدائلك معاك حتى من غير نت</p></div><div class="card"><label>اكتب الكود بتاعك مرة واحدة (محتاج نت)</label><input id="key" autocapitalize="off" autocorrect="off" dir="ltr"><br><br><button id="ok">دخول</button></div>`;
     $('#ok').onclick=()=>{const k=$('#key').value.trim().toLowerCase();if(!k)return;reset();S.key=k;persist();render();sync(true)};return}
   $('#nav').classList.remove('hide');
   if(S.role==='client')return renderClient(m);
@@ -153,7 +153,7 @@ function picker(s){
   const md=$('#modal');md.classList.remove('hide');
   md.innerHTML=`<div class="row"><input id="q" placeholder="دور على الأكل"><button class="alt" id="close" style="width:80px">إغلاق</button></div><div id="list"></div>`;
   const list=()=>{const q=$('#q').value.trim().toLowerCase();
-    $('#list').innerHTML=S.foods.map((f,i)=>[f,i]).filter(([f])=>!q||(f.name+' '+f.en).toLowerCase().includes(q)).slice(0,60).map(([f,i])=>`<div class="opt" data-i="${i}">${pic(f)}<div>${esc(f.name)}<small style="display:block;color:#777">${f.qty} ${esc(f.unit)} • ${r0(f.k)} سعرة</small></div></div>`).join('');
+    $('#list').innerHTML=S.foods.map((f,i)=>[f,i]).filter(([f])=>!q||(f.name+' '+f.en).toLowerCase().includes(q)).slice(0,60).map(([f,i])=>`<div class="opt" data-i="${i}">${pic(f)}<div>${esc(f.name)}<small>${f.qty} ${esc(f.unit)} • ${r0(f.k)} سعرة</small></div></div>`).join('');
     $('#list').querySelectorAll('.opt').forEach(o=>o.onclick=()=>{const f=S.foods[o.dataset.i];const rows=meal.rows.filter(r=>r[0]);rows.push([f.name,num(f.qty)]);meal.rows=rows;md.classList.add('hide');touch();render()})};
   $('#q').oninput=list;$('#close').onclick=()=>md.classList.add('hide');list();
 }
@@ -164,6 +164,7 @@ async function drawPage(){
   const d=view(),W=1240,H=1754;
   const meals=STARTS.map(s=>d.meals[s]).filter(m=>m&&m.rows.some(r=>r[0]));
   const logo=await load('logo.png');
+  if(document.fonts)await Promise.all(['400','700','900'].flatMap(w=>['سعرات','OA 123'].map(t=>document.fonts.load(w+' 30px Cairo',t)))).catch(()=>{});
   const pics={};await Promise.all(meals.flatMap(m=>m.rows).filter(r=>r[0]).map(async r=>{pics[r[0]]=await load(img(food(r[0])))}));
   const items=meals.reduce((n,m)=>n+m.rows.filter(r=>r[0]).length,0);
   const top=430,avail=H-top-40;
@@ -173,20 +174,20 @@ async function drawPage(){
   const cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
   const text=(t,x,y,size,color,bold,align)=>{g.font=`${bold?'700':'400'} ${size}px Cairo,-apple-system,Arial`;g.fillStyle=color||'#18181b';g.textAlign=align||'right';g.direction='rtl';g.fillText(t,x,y,W-100)};
   g.fillStyle='#fff';g.fillRect(0,0,W,H);
-  g.fillStyle='#C60C0C';g.fillRect(0,0,W,14);
+  const grad=g.createLinearGradient(0,0,W,0);grad.addColorStop(0,'#ff8a00');grad.addColorStop(1,'#e11d0f');g.fillStyle=grad;g.fillRect(0,0,W,16);
   if(logo){const w=210;g.drawImage(logo,W/2-w/2,25,w,logo.height*w/logo.width)}
   text('Omar Atlam  |  Fitness Trainer',W/2,205,30,'#444',true,'center');
-  text('الاسم : '+S.cur,W-50,260,40,'#C60C0C',true);
+  text('الاسم : '+S.cur,W-50,260,40,'#dc1010',true);
   text('نظامك الغذائي',50,260,34,'#18181b',true,'left');
   const t=daySum(d);
-  [['سعرات',r0(t.k)],['بروتين (جم)',r0(t.p)],['كارب (جم)',r0(t.c)],['دهون (جم)',r0(t.f)]].forEach(([l,v],i)=>{const w=270,x=W-50-w-i*(w+20);g.fillStyle=i?'#fdf2f2':'#C60C0C';g.fillRect(x,290,w,115);text(String(v),x+w/2,348,50,i?'#C60C0C':'#fff',true,'center');text(l,x+w/2,388,26,i?'#444':'#fff',false,'center')});
+  [['سعرات',r0(t.k)],['بروتين (جم)',r0(t.p)],['كارب (جم)',r0(t.c)],['دهون (جم)',r0(t.f)]].forEach(([l,v],i)=>{const w=270,x=W-50-w-i*(w+20);g.fillStyle=i?'#fff6e0':grad;g.fillRect(x,290,w,115);text(String(v),x+w/2,348,50,i?'#dc1010':'#fff',true,'center');text(l,x+w/2,388,26,i?'#444':'#fff',false,'center')});
   let y=top;
   meals.forEach(m=>{const x=mealSum(m);
-    g.fillStyle='#18181b';g.fillRect(50,y,W-100,headH);text(String(m.name).replace(/\n/g,' '),W-75,y+headH*.68,Math.max(24,34*k),'#fff',true);y+=headH;
+    g.fillStyle='#111319';g.fillRect(50,y,W-100,headH);g.fillStyle='#ffb000';g.fillRect(W-62,y,12,headH);text(String(m.name).replace(/\n/g,' '),W-75,y+headH*.68,Math.max(24,34*k),'#ffb000',true);y+=headH;
     m.rows.filter(r=>r[0]).forEach((r,i)=>{const f=food(r[0]);g.fillStyle=i%2?'#fff':'#faf7f2';g.fillRect(50,y,W-100,rh);
       const s=rh-10,p=pics[r[0]];if(p){const c=Math.min(p.width,p.height);g.drawImage(p,(p.width-c)/2,(p.height-c)/2,c,c,W-65-s,y+5,s,s)}
       text(`${r[1]===''?'':r[1]+' '}${r[1]!==''&&f?f.unit+' ':''}${r[0]}`,W-85-s,y+rh/2+11,Math.min(34,Math.max(20,rh*.42)));y+=rh});
-    g.fillStyle='#fdf2f2';g.fillRect(50,y,W-100,footH);text(`السعرات ${r0(x.k)}   •   بروتين ${r1(x.p)}   •   كارب ${r1(x.c)}   •   دهون ${r1(x.f)}`,W/2,y+footH*.68,Math.max(19,25*k),'#C60C0C',true,'center');y+=footH+gap});
+    g.fillStyle='#fff6e0';g.fillRect(50,y,W-100,footH);text(`السعرات ${r0(x.k)}   •   بروتين ${r1(x.p)}   •   كارب ${r1(x.c)}   •   دهون ${r1(x.f)}`,W/2,y+footH*.68,Math.max(19,25*k),'#dc1010',true,'center');y+=footH+gap});
   return cv;
 }
 function toPdf(cv){
