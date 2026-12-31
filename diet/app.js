@@ -91,8 +91,8 @@ function logout(){if((Object.keys(S.dirty).length||S.pending)&&!confirm('في ت
 const bookBtn=()=>S.book?`<a class="card book" href="${esc(S.book)}" target="_blank" rel="noopener">📗 كتاب وصفات الأكل الصحية</a>`:'';
 function renderClient(m){const d=view();
   if(!d){m.innerHTML='<div class="card">بيحمّل نظامك…</div>';return}
-  const c=calc(d.profile),orig=day(),full=data();
-  let h=`<div class="card hello">أهلاً بيك 👋 <span>${esc(S.cur)}</span></div><div class="card"><label>المطلوب في اليوم</label>${boxes({k:c.target,p:c.prot,c:c.carb,f:c.fat})}<label style="margin-top:8px">أكلك في اليوم</label>${boxes(daySum(d))}</div>${bookBtn()}${moreDays(full).length?dayTabs(full):''}`;
+  const orig=day(),full=data();
+  let h=`<div class="card hello">أهلاً بيك 👋 <span>${esc(S.cur)}</span></div><div class="big">${boxes(daySum(d))}</div>${bookBtn()}${moreDays(full).length?dayTabs(full):''}`;
   STARTS.forEach(s=>{const meal=d.meals[s];if(!meal.rows.some(r=>r[0]))return;const x=mealSum(meal);
     h+=`<div class="card"><div class="mt">${esc(String(meal.name).replace(/\n/g,' '))}</div>`;
     meal.rows.forEach((r,k)=>{if(!r[0])return;const f=food(r[0]),o=orig.meals[s].rows[k],swapped=r!==o;
