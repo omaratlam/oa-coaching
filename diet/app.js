@@ -196,33 +196,66 @@ function picker(s){
 /* PDF: draw one A4 page on a canvas, wrap the JPEG in a minimal PDF (works offline) */
 const load=u=>new Promise(res=>{if(!u)return res(null);const i=new Image();i.crossOrigin='anonymous';i.onload=()=>res(i);i.onerror=()=>res(null);setTimeout(()=>res(null),6000);i.src=u});
 async function drawPage(){
-  const d=view(),W=1240,H=1754;
+  const d=view(),W=1240,H=1754,M=48;
   const meals=STARTS.map(s=>d.meals[s]).filter(m=>m&&m.rows.some(r=>r[0]));
   const logo=await load('logo.png');
   if(document.fonts)await Promise.all(['400','700','900'].flatMap(w=>['سعرات','OA 123'].map(t=>document.fonts.load(w+' 30px Cairo',t)))).catch(()=>{});
   const pics={};await Promise.all(meals.flatMap(m=>m.rows).filter(r=>r[0]).map(async r=>{pics[r[0]]=await load(img(food(r[0])))}));
-  const items=meals.reduce((n,m)=>n+m.rows.filter(r=>r[0]).length,0);
-  const top=430,avail=H-top-40;
-  const rowH=Math.min(100,(avail-meals.length*135)/Math.max(items,1));
-  const k=Math.min(1,rowH/70);const headH=70*k,footH=50*k,gap=Math.min(25,15*k);
-  const rh=Math.min(100,(avail-meals.length*(headH+footH+gap))/Math.max(items,1));
   const cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
-  const text=(t,x,y,size,color,bold,align)=>{g.font=`${bold?'700':'400'} ${size}px Cairo,-apple-system,Arial`;g.fillStyle=color||'#18181b';g.textAlign=align||'right';g.direction='rtl';g.fillText(t,x,y,W-100)};
-  g.fillStyle='#fff';g.fillRect(0,0,W,H);
-  const grad=g.createLinearGradient(0,0,W,0);grad.addColorStop(0,'#ff8a00');grad.addColorStop(1,'#e11d0f');g.fillStyle=grad;g.fillRect(0,0,W,16);
-  if(logo){const w=210;g.drawImage(logo,W/2-w/2,25,w,logo.height*w/logo.width)}
-  text('Omar Atlam  |  Fitness Trainer',W/2,205,30,'#444',true,'center');
-  text('الاسم : '+S.cur,W-50,260,40,'#dc1010',true);
-  text(moreDays(data()).length?dayNames(data())[curDay(data())]:'نظامك الغذائي',50,260,34,'#18181b',true,'left');
-  const t=daySum(d);
-  [['سعرات',r0(t.k)],['بروتين (جم)',r0(t.p)],['كارب (جم)',r0(t.c)],['دهون (جم)',r0(t.f)]].forEach(([l,v],i)=>{const w=270,x=W-50-w-i*(w+20);g.fillStyle=i?'#fff6e0':grad;g.fillRect(x,290,w,115);text(String(v),x+w/2,348,50,i?'#dc1010':'#fff',true,'center');text(l,x+w/2,388,26,i?'#444':'#fff',false,'center')});
-  let y=top;
-  meals.forEach(m=>{const x=mealSum(m);
-    g.fillStyle='#111319';g.fillRect(50,y,W-100,headH);g.fillStyle='#ffb000';g.fillRect(W-62,y,12,headH);text(String(m.name).replace(/\n/g,' '),W-75,y+headH*.68,Math.max(24,34*k),'#ffb000',true);y+=headH;
-    m.rows.filter(r=>r[0]).forEach((r,i)=>{const f=food(r[0]);g.fillStyle=i%2?'#fff':'#faf7f2';g.fillRect(50,y,W-100,rh);
-      const s=rh-10,p=pics[r[0]];if(p){const c=Math.min(p.width,p.height);g.drawImage(p,(p.width-c)/2,(p.height-c)/2,c,c,W-65-s,y+5,s,s)}
-      text(`${r[1]===''?'':r[1]+' '}${r[1]!==''&&f?f.unit+' ':''}${r[0]}`,W-85-s,y+rh/2+11,Math.min(34,Math.max(20,rh*.42)));y+=rh});
-    g.fillStyle='#fff6e0';g.fillRect(50,y,W-100,footH);text(`السعرات ${r0(x.k)}   •   بروتين ${r1(x.p)}   •   كارب ${r1(x.c)}   •   دهون ${r1(x.f)}`,W/2,y+footH*.68,Math.max(19,25*k),'#dc1010',true,'center');y+=footH+gap});
+  const text=(t,x,y,size,color,weight,align,max)=>{g.font=`${weight||700} ${size}px Cairo,-apple-system,Arial`;g.fillStyle=color||'#f8fafc';g.textAlign=align||'right';g.direction='rtl';g.fillText(t,x,y,max||W-2*M)};
+  const box=(x,y,w,h,r,fill,line,shadow)=>{g.save();g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();
+    if(shadow){g.shadowColor=shadow;g.shadowBlur=36}g.fillStyle=fill;g.fill();g.shadowBlur=0;if(line){g.strokeStyle=line;g.lineWidth=2;g.stroke()}g.restore()};
+  const grad=(x,w)=>{const x2=g.createLinearGradient(x,0,x+w,0);x2.addColorStop(0,'#e11d0f');x2.addColorStop(1,'#ff8a00');return x2};
+  const glow=(x,y,r,c)=>{const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,c);q.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=q;g.fillRect(x-r,y-r,2*r,2*r)};
+  /* background with the app's soft lights */
+  g.fillStyle='#050506';g.fillRect(0,0,W,H);
+  glow(W,0,720,'rgba(225,29,15,.34)');glow(0,H,760,'rgba(255,176,0,.22)');glow(W/2,110,330,'rgba(250,204,21,.16)');
+  g.fillStyle=grad(0,W);g.fillRect(0,0,W,12);
+  if(logo){const w=190;g.drawImage(logo,W/2-w/2,38,w,logo.height*w/logo.width)}
+  text('Coach Omar Atlam',W/2,218,40,'#ffb000',900,'center');
+  /* client name and day */
+  text('نظامك الغذائي',W-M,278,28,'#94a3b8',700);
+  text(S.cur,W-M,332,50,'#f8fafc',900,'right',700);
+  const dayName=moreDays(data()).length?dayNames(data())[curDay(data())]:'';
+  if(dayName){g.font='900 30px Cairo,-apple-system,Arial';const w=Math.min(420,g.measureText(dayName).width+70);box(M,282,w,62,31,grad(M,w),null,'rgba(225,29,15,.55)');text(dayName,M+w/2,324,30,'#fff',900,'center',w-30)}
+  /* the four totals of the day */
+  const t=daySum(d),bw=(W-2*M-3*18)/4;
+  [['سعرات',r0(t.k)],['بروتين',r0(t.p)],['كارب',r0(t.c)],['دهون',r0(t.f)]].forEach(([l,v],i)=>{const x=W-M-bw-i*(bw+18);
+    box(x,372,bw,128,28,i?'#111319':grad(x,bw),i?'#262a38':null,i?null:'rgba(225,29,15,.55)');
+    text(String(v),x+bw/2,436,52,i?'#ffb000':'#fff',900,'center',bw-20);text(l,x+bw/2,478,26,i?'#94a3b8':'#fff',700,'center')});
+  /* meals: one column, or two when the day is long; rows grow or shrink to fill the page */
+  const top=532,bottom=H-76,gap=18;
+  const rows=m=>m.rows.filter(r=>r[0]);
+  const height=(m,rh)=>64+rows(m).length*rh+52;
+  const split=n=>{const cols=Array.from({length:n},()=>[]);if(n===1){cols[0]=meals;return cols}
+    let cut=1,best=1e9;for(let i=1;i<meals.length;i++){const h=a=>a.reduce((s,m)=>s+height(m,70)+gap,0),v=Math.max(h(meals.slice(0,i)),h(meals.slice(i)));if(v<best){best=v;cut=i}}
+    return[meals.slice(0,cut),meals.slice(cut)]};
+  const fit=cols=>Math.min(...cols.filter(c=>c.length).map(c=>(bottom-top-c.length*(116+gap))/c.reduce((n,m)=>n+rows(m).length,0)));
+  let cols=split(1),rh=fit(cols);
+  if(rh<66&&meals.length>1){cols=split(2);rh=fit(cols)}
+  rh=Math.min(108,rh);
+  const k=Math.min(1,rh/52);
+  const cw=cols.length===1?W-2*M:(W-2*M-gap)/2;
+  cols.forEach((col,ci)=>{const x=cols.length===1?M:W-M-cw-ci*(cw+gap);let y=top;
+    col.forEach(m=>{const h=(64+52)*k+rows(m).length*rh,x2=x+cw;
+      box(x,y,cw,h,28,'rgba(17,19,25,.92)','#262a38');
+      box(x2-24,y+16*k,8,34*k,4,'#e11d0f');
+      text(String(m.name).replace(/\n/g,' '),x2-44,y+44*k,31*k,'#facc15',900,'right',cw-70);
+      let yy=y+64*k;
+      rows(m).forEach(r=>{const f=food(r[0]),s=Math.min(rh-12,84),px=x2-22-s,py=yy+(rh-s)/2,p=pics[r[0]];
+        g.fillStyle='#222634';g.fillRect(x+22,yy,cw-44,2);
+        box(px,py,s,s,16,p?'#fff':'#171a24');
+        if(p){const c=Math.min(p.width,p.height);g.save();g.beginPath();g.rect(px+4,py+4,s-8,s-8);g.clip();g.drawImage(p,(p.width-c)/2,(p.height-c)/2,c,c,px,py,s,s);g.restore()}
+        const size=Math.min(cols.length===1?34:27,Math.max(15,rh*.4)),amt=r[1]===''?'':`${r[1]} ${f?f.unit:''}`;
+        const aw=amt?(cols.length===1?220:150):0;
+        text(r[0],px-18,yy+rh/2+size*.36,size,'#f8fafc',700,'right',cw-s-aw-80);
+        if(amt)text(amt,x+26,yy+rh/2+size*.36,size,'#ffb000',900,'left',aw);
+        yy+=rh});
+      const s=mealSum(m);g.fillStyle='#222634';g.fillRect(x+22,yy,cw-44,2);
+      text(`${r0(s.k)} سعرة  •  بروتين ${r1(s.p)}  •  كارب ${r1(s.c)}  •  دهون ${r1(s.f)}`,x+cw/2,yy+35*k,(cols.length===1?25:20)*k,'#94a3b8',700,'center',cw-40);
+      y+=h+gap})});
+  g.fillStyle=grad(W/2-90,180);g.fillRect(W/2-90,H-58,180,4);
+  text('omaratlam.com',W/2,H-20,24,'#94a3b8',700,'center');
   return cv;
 }
 function toPdf(cv){
