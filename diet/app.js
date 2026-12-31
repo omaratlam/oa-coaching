@@ -33,7 +33,7 @@ function calc(p){const w=num(p.C8),h=num(p.C9),a=num(p.C7);
 const r0=v=>Math.round(v),r1=v=>Math.round(v*10)/10;
 const boxes=t=>`<div class="tot"><div><b>${r0(t.k)}</b>سعرات</div><div><b>${r0(t.p)}</b>بروتين</div><div><b>${r0(t.c)}</b>كارب</div><div><b>${r0(t.f)}</b>دهون</div></div>`;
 
-function status(t){const n=Object.keys(S.dirty).length+(S.pending?1:0);$('#status').textContent=t||(!navigator.onLine?'بدون نت'+(n?' • تعديلات مستنية':''):n?'تعديلات مستنية المزامنة':S.last?'متزامن ✓':'')}
+function status(t){const n=Object.keys(S.dirty).length+(S.pending?1:0);$('#status').textContent=t||(!navigator.onLine?'محفوظ على الموبايل'+(n?' • تعديلات مستنية':''):n?'تعديلات مستنية المزامنة':S.last?'متزامن ✓':'')}
 let timer;
 function touch(){const c=S.clients[S.cur];c.ts=Date.now();S.dirty[S.cur]=c.ts;persist();status();clearTimeout(timer);timer=setTimeout(sync,5000)}
 let syncing=false,again=false;
@@ -41,7 +41,7 @@ async function sync(manual){
   if(!S.key)return;
   if(syncing){again=true;return}
   const key=S.key;
-  if(!navigator.onLine){status();if(manual===true)alert('مفيش نت دلوقتي، تعديلاتك محفوظة على الموبايل وهتترفع بعدين');return}
+  if(!navigator.onLine){status();if(manual===true)alert('تعديلاتك محفوظة على الموبايل وهتترفع بعدين');return}
   syncing=true;status('بيتزامن…');
   const sent=Object.assign({},S.dirty),codes=S.pending;
   try{
@@ -117,7 +117,7 @@ function settings(){
     persist();md.classList.add('hide');render();status();sync()}}
 function render(){
   const m=$('#main');
-  if(!S.key){$('#nav').classList.add('hide');m.innerHTML=`<div class="hero"><img src="logo.png" alt="OA"><h1>نظامك الغذائي<span>في مكان واحد</span></h1><p>أكلك وسعراتك وبدائلك معاك حتى من غير نت</p></div><div class="card"><label>اكتب الكود بتاعك مرة واحدة (محتاج نت)</label><input id="key" autocapitalize="off" autocorrect="off" dir="ltr"><br><br><button id="ok">دخول</button></div>`;
+  if(!S.key){$('#nav').classList.add('hide');m.innerHTML=`<div class="hero"><img src="logo.png" alt="OA"><h1>نظامك الغذائي<span>في مكان واحد</span></h1><p>أكلك، سعراتك، بدائلك ووصفاتك الصحية.. كل اللي محتاجه هتلاقيه هنا 💪</p></div><div class="card"><label>اكتب الكود اللي كوتش عمر بعتهولك</label><input id="key" autocapitalize="off" autocorrect="off" dir="ltr"><br><br><button id="ok">دخول</button></div>`;
     $('#ok').onclick=()=>{const k=$('#key').value.trim().toLowerCase();if(!k)return;reset();S.key=k;persist();render();sync(true)};return}
   $('#nav').classList.remove('hide');
   if(S.role==='client')return renderClient(m);
