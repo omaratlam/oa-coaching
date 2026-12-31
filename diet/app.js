@@ -143,7 +143,7 @@ function settings(){
     persist();md.classList.add('hide');render();status();sync()}}
 function render(){
   const m=$('#main');
-  if(!S.key){$('#nav').classList.add('hide');m.innerHTML=`<div class="hero"><img src="logo.png" alt="OA"><h1>نظامك الغذائي<span>في مكان واحد</span></h1><p>أكلك، سعراتك، بدائلك ووصفاتك الصحية.. كل اللي محتاجه هتلاقيه هنا 💪</p></div><div class="card"><label>اكتب الكود اللي كوتش عمر بعتهولك</label><input id="key" autocapitalize="off" autocorrect="off" dir="ltr"><br><br><button id="ok">دخول</button></div>`;
+  if(!S.key){$('#nav').classList.add('hide');m.innerHTML=`<div class="hero"><img src="logo.png" alt="OA"><h1>نظامك الغذائي<span>في مكان واحد</span></h1><p style="color:#fff;font-weight:900;font-size:19px;white-space:nowrap">أكلك • سعراتك • بدائلك • وصفاتك</p></div><div class="card"><label>اكتب الكود اللي كوتش عمر بعتهولك</label><input id="key" autocapitalize="off" autocorrect="off" dir="ltr"><br><br><button id="ok">دخول</button></div>`;
     $('#ok').onclick=()=>{const k=$('#key').value.trim().toLowerCase();if(!k)return;reset();S.key=k;persist();render();sync(true)};return}
   /* the floating PDF button is the client's; the coach sends from the card next to the code */
   $('#nav').classList.toggle('hide',S.role!=='client');
