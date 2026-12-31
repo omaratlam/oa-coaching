@@ -62,8 +62,24 @@ body::after{bottom:-50vw;left:-65vw;background:radial-gradient(closest-side,#ffb
 .hide{display:none}
 .sw{width:auto;flex:none;padding:5px 10px;font-size:12px}.book{display:block;text-align:center;font-weight:800;color:var(--y);text-decoration:none;border-color:#facc1555}
 </style>
+<style>
+/* same opening as the workout app */
+#oaBoot{position:fixed;inset:0;z-index:10000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(circle at center,#181207 0%,#000 72%);transition:opacity .22s ease;overflow:hidden}
+#oaBoot img{height:88px;width:auto;transform-origin:28% 50%;animation:oaBootP 1.7s ease-in-out infinite;will-change:transform,filter}
+#oaBoot i{width:34px;height:34px;border-radius:50%;border:3px solid #242731;border-top-color:#facc15;animation:oaBootS .8s linear infinite}
+#oaBoot.out{opacity:0;pointer-events:none}
+#oaBoot.zoom{pointer-events:none;animation:oaBootF .2s linear forwards}
+#oaBoot.zoom img{animation:oaBootZ .2s cubic-bezier(.6,0,.95,.5) forwards}
+#oaBoot.zoom i{opacity:0}
+@keyframes oaBootZ{from{transform:scale(1);filter:drop-shadow(0 0 14px rgba(250,204,21,.6))}to{transform:scale(26);filter:drop-shadow(0 0 4px rgba(250,204,21,.2))}}
+@keyframes oaBootF{0%,62%{opacity:1}100%{opacity:0}}
+@keyframes oaBootP{0%,100%{transform:scale(.92);filter:drop-shadow(0 0 10px rgba(250,204,21,.45))}50%{transform:scale(1.08);filter:drop-shadow(0 0 26px rgba(250,204,21,.8))}}
+@keyframes oaBootS{to{transform:rotate(360deg)}}
+</style>
 </head>
 <body>
+<div id="oaBoot"><img alt="" src="logo.png"><i></i></div>
+<script>setTimeout(function(){var b=document.getElementById("oaBoot");b.classList.add("zoom");setTimeout(function(){b.remove()},350)},1800)</script>
 <header><img src="logo.png" alt="OA"><b>Coach Omar Atlam</b><button id="status" class="alt" dir="rtl" hidden>تحديث</button></header>
 <main id="main"></main>
 <nav id="nav" class="hide"><button id="bPdf">📄 ملف الدايت PDF</button></nav>
