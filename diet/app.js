@@ -119,8 +119,7 @@ function swapper(key){
   const list=()=>{const q=$('#q').value.trim().toLowerCase(),top=!q&&g===own?sugg:[];
     const rest=ALT.filter(a=>ok(a)&&(q?(a.name+' '+a.en).toLowerCase().includes(q):a.cat===g&&!top.includes(a)));
     $('#tip').style.display=!q&&g===own?'':'none';
-    $('#list').innerHTML=(top.length?'<label style="margin-top:10px">ترشيح الكوتش</label>'+top.map(opt).join(''):'')+
-      '<label style="margin-top:10px">'+(q?'نتايج البحث':g+' بنفس السعرات')+'</label>'+(rest.map(opt).join('')||(top.length?'':'<p>مفيش بدائل هنا</p>'))};
+    $('#list').innerHTML='<label style="margin-top:10px">'+(q?'نتايج البحث':g+' بنفس السعرات')+'</label>'+([...top,...rest].map(opt).join('')||'<p>مفيش بدائل هنا</p>')};
   md.querySelectorAll('[data-g]').forEach(el=>el.onclick=()=>{g=el.dataset.g;$('#q').value='';md.querySelectorAll('[data-g]').forEach(b=>b.className=b===el?'on':'');list()});
   $('#q').oninput=list;list()}
 function settings(){
