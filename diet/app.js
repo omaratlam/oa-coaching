@@ -44,7 +44,7 @@ function calc(p){const w=num(p.C8),h=num(p.C9),a=num(p.C7);
 const r0=v=>Math.round(v),r1=v=>Math.round(v*10)/10;
 const boxes=t=>`<div class="tot"><div><b>${r0(t.k)}</b>سعرات</div><div><b>${r0(t.p)}</b>بروتين</div><div><b>${r0(t.c)}</b>كارب</div><div><b>${r0(t.f)}</b>دهون</div></div>`;
 
-function status(t){const n=Object.keys(S.dirty).length+(S.pending?1:0);$('#status').textContent=t||(!navigator.onLine?'محفوظ على الموبايل'+(n?' • تعديلات مستنية':''):n?'تعديلات مستنية المزامنة':S.last?'متزامن ✓':'')}
+function status(){const b=$('#status');b.hidden=!S.key;b.textContent=syncing?'بيحدّث…':'تحديث'}
 let timer;
 function touch(){const c=S.clients[S.cur];c.ts=Date.now();S.dirty[S.cur]=c.ts;persist();status();clearTimeout(timer);timer=setTimeout(sync,5000)}
 let syncing=false,again=false;
@@ -78,7 +78,7 @@ async function sync(manual){
     const a=document.activeElement;if(!a||!/INPUT|SELECT/.test(a.tagName))render();
     cacheImages();
     if(again){again=false;sync()}
-  }catch(e){syncing=false;status('المزامنة ما نجحتش');if(manual===true&&e.message!=='key')alert('المزامنة ما نجحتش، جرب تاني')}
+  }catch(e){syncing=false;status('المزامنة ما نجحتش');if(manual===true&&e.message!=='key')alert('التحديث ما نجحش، جرب تاني')}
 }
 async function cacheImages(){if(!('caches'in window))return;const c=await caches.open('oa-diet-img');
   for(const f of S.foods){if(!f.img)continue;const u=img(f);if(await c.match(u))continue;try{const r=await fetch(u,{mode:'cors'});if(r.ok)await c.put(u,r)}catch(e){}}}
@@ -169,7 +169,7 @@ function render(){
   }
   m.innerHTML=h+'<button class="alt" id="out">خروج</button>';numbers();
   $('#out').onclick=logout;$('#set').onclick=settings;bindDays(m);
-  if(code)$('#send').onclick=()=>{if(S.pending)return alert('الأكواد لسه بتترفع، استنى لما يظهر متزامن');const t=`نظامك الغذائي:\n${location.origin+location.pathname}\nالكود بتاعك: ${code}`;if(navigator.share)navigator.share({text:t}).catch(()=>{});else navigator.clipboard.writeText(t).then(()=>alert('اتنسخ'))};
+  if(code)$('#send').onclick=()=>{if(S.pending)return alert('الأكواد لسه بتترفع، استنى ثواني واضغط تحديث');const t=`نظامك الغذائي:\n${location.origin+location.pathname}\nالكود بتاعك: ${code}`;if(navigator.share)navigator.share({text:t}).catch(()=>{});else navigator.clipboard.writeText(t).then(()=>alert('اتنسخ'))};
   $('#client').onchange=e=>{S.cur=e.target.value;S.day=0;persist();render()};
   $('#new').onclick=()=>{const n=(prompt('اسم العميل الجديد')||'').trim();if(!n)return;S.day=0;if(!S.clients[n]){S.clients[n]={ts:0,data:blank()};S.cur=n;touch()}else{S.cur=n;persist()}render()};
   m.querySelectorAll('[data-p]').forEach(el=>el.oninput=()=>{const k=el.dataset.p;d.profile[k]=el.type==='number'&&el.value!==''?Number(el.value):el.value;touch();numbers()});
@@ -245,7 +245,7 @@ async function pdf(){
     $('#share').onclick=()=>{if(navigator.canShare&&navigator.canShare({files:[file]}))navigator.share({files:[file]}).catch(()=>{});else{const a=document.createElement('a');a.href=url;a.download=name;a.click()}};
   }catch(e){md.innerHTML='<p>الملف ما اتجهزش: '+esc(e.message)+'</p><button id="close">إغلاق</button>';$('#close').onclick=()=>md.classList.add('hide')}
 }
-$('#bPdf').onclick=pdf;$('#bSync').onclick=()=>sync(true);
+$('#bPdf').onclick=pdf;$('#status').onclick=async()=>{const before=S.last;await sync(true);if(S.last!==before){$('#status').textContent='اتحدّث ✓';setTimeout(status,1500)}};
 addEventListener('online',()=>sync());addEventListener('offline',()=>status());
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');

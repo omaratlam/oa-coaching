@@ -20,7 +20,7 @@
 html{background:#000}
 body{margin:0;min-height:100vh;font-family:Cairo,-apple-system,sans-serif;overflow-x:clip;color:#f8fafc;line-height:1.6;padding:0 0 calc(100px + env(safe-area-inset-bottom))}
 header{position:sticky;top:0;z-index:2;background:#000000e6;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:calc(8px + env(safe-area-inset-top)) 14px 8px;display:flex;direction:ltr;align-items:center;gap:8px}
-header img{height:30px}header b{font-size:18px;font-weight:900;color:var(--o)}#status{margin-left:auto;font-size:12px;font-weight:700;color:#4ade80;direction:rtl}
+header img{height:30px}header b{font-size:18px;font-weight:900;color:var(--o)}#status{margin-left:auto;width:auto;padding:4px 16px;font-size:13px}#status[hidden]{display:none}
 main{padding:12px;max-width:640px;margin:auto}
 .card{background:#111319c7;border:1px solid #ffffff14;box-shadow:inset 0 1px 0 #ffffff0f,0 10px 30px #00000066;border-radius:20px;padding:14px;margin-bottom:12px}
 label{display:block;font-size:12px;font-weight:700;color:var(--mute);margin-bottom:4px}
@@ -35,7 +35,9 @@ button.alt{background:#171a24;border:1px solid #2a3040;box-shadow:none;color:#f8
 .item .n{flex:1;font-size:14px;font-weight:700;line-height:1.5}.item small{display:block;color:var(--mute);font-size:11px;font-weight:600}.item input{width:74px;text-align:center}.x{width:38px;flex:none;padding:6px}
 .mt{font-size:17px;font-weight:900;color:var(--y);border:0;border-right:4px solid var(--r);border-radius:0;background:none;padding:0 10px}input.mt:focus{border-color:var(--r)}
 .ms{font-size:12px;font-weight:700;color:var(--o);margin-top:10px;text-align:center}
-nav{position:fixed;bottom:0;left:0;right:0;background:#0b0d12f2;border-top:1px solid var(--line);display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;padding:26px 12px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#000 75%);pointer-events:none}
+#bPdf{pointer-events:auto;width:auto;min-width:230px;padding:12px 34px;font-size:17px;border-radius:999px;border:1px solid #ffffff38;animation:glow 2.4s ease-in-out infinite}
+@keyframes glow{0%,100%{box-shadow:0 0 14px #ff8a0066,0 0 30px #e11d0f55}50%{box-shadow:0 0 24px #ffb000aa,0 0 52px #e11d0f99}}
 .sheet{position:fixed;inset:0;background:#000;z-index:5;overflow:auto;padding:calc(12px + env(safe-area-inset-top)) 12px 40px}
 .opt{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-weight:700}.opt img,.opt .ph{width:48px;height:48px;border-radius:12px;object-fit:cover}
 .opt small{display:block;color:var(--mute)}.opt small.amt{color:var(--o)}
@@ -53,16 +55,16 @@ body::after{bottom:-50vw;left:-65vw;background:radial-gradient(closest-side,#ffb
 .hero img{animation:float 3.4s ease-in-out infinite}@keyframes float{50%{transform:translateY(-8px) scale(1.04);filter:drop-shadow(0 0 34px #facc1599)}}
 #bPdf,#ok{position:relative;overflow:hidden}#bPdf::after,#ok::after{content:'';position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,#ffffff55,transparent);transform:skewX(-20deg);animation:shine 3.6s ease-in-out infinite}
 @keyframes shine{0%,60%{left:-60%}100%{left:130%}}
-@media (prefers-reduced-motion:reduce){body::before,body::after,.hero img,#bPdf::after,#ok::after{animation:none}.rv{opacity:1;transform:none;transition:none}}
+@media (prefers-reduced-motion:reduce){#bPdf{animation:none;box-shadow:0 0 20px #ff8a0088}body::before,body::after,.hero img,#bPdf::after,#ok::after{animation:none}.rv{opacity:1;transform:none;transition:none}}
 .sheet .days{flex-wrap:wrap}
 .hide{display:none}
 .sw{width:auto;flex:none;padding:5px 10px;font-size:12px}.book{display:block;text-align:center;font-weight:800;color:var(--y);text-decoration:none;border-color:#facc1555}
 </style>
 </head>
 <body>
-<header><img src="logo.png" alt="OA"><b>Coach Omar Atlam</b><span id="status"></span></header>
+<header><img src="logo.png" alt="OA"><b>Coach Omar Atlam</b><button id="status" class="alt" dir="rtl" hidden>تحديث</button></header>
 <main id="main"></main>
-<nav id="nav" class="hide"><button id="bPdf">📄 ملف الدايت PDF</button><button id="bSync" class="alt" style="width:40%">🔄 مزامنة</button></nav>
+<nav id="nav" class="hide"><button id="bPdf">📄 ملف الدايت PDF</button></nav>
 <div id="modal" class="sheet hide"></div>
 <script src="alt.js"></script>
 <script src="app.js"></script>
